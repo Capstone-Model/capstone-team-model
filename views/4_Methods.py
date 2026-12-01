@@ -125,11 +125,14 @@ with tabs[0]:
       at 2% a year before cut ratios are computed (workbook *Settings* sheet).
     - **GDP.** The header shows IMF World Economic Outlook (WEO) GDP for {FACT_YEAR} in current US$ (an IMF
       projection; latest earlier year if missing). In *Revenue and Spending*, GDP is in constant 2023 US$: the 2023
-      WEO value, moved to other years by IHME real GDP per person x IMF population (`add_constant_dollars.py`).
+      WEO value, moved to other years by IHME real GDP per person x IMF population (formula below).
     - **Study costs** are brought to 2023 US$ with the US CPI-U from each study's cost year (x{hm.CPI_U[2023] / hm.CPI_U[2018]:.3f}
       from 2018; x{hm.CPI_U[2023] / hm.CPI_U[2014]:.3f} from 2014).
     - Displayed amounts are rounded ($1.2M, $3.4B); calculations use unrounded values.
     """)
+    st.latex(r"\text{GDP}_y=\text{GDP}^{\text{WEO}}_{2023}\times\frac{g_y\,N_y}{g_{2023}\,N_{2023}},\qquad "
+             r"\text{cost}_{2023}=\text{cost}_t\times\frac{\text{CPI-U}_{2023}}{\text{CPI-U}_t}")
+    md("g = IHME real GDP per person; N = IMF population; t = the study's cost year.")
     th.section_header("schedule", "Time Periods")
     md("""
     | What | Years |
@@ -275,7 +278,7 @@ with tabs[1]:
     | Can [Country] Fill the Gap? | Pills: government health spending 2023 (IHME); average yearly gross aid lost ÷ government health spending 2023; the same ÷ government revenue (GDP x World Bank WDI revenue excluding grants, % of GDP; IMF revenue file if missing); health share of government spending (*Funding Paths*). Chart: averages a year 2026-2030 (and 2030 when different) of the gap before replacement, the part the government fills (chosen response plus any budget increase) and the gap left. Under Announced donor cuts, where the workbook covers the country, these use **all health aid lost**, so they exceed the HIV, TB, malaria and vaccine figures above. The dashed line is fiscal space (*Step 2*), drawn when within 4x the gap |
     | Scenario A vs B (Advanced → Compare) | Aid at risk (gross loss), replaced by government, net aid lost and people losing a service for both scenarios, and net aid lost by disease |
     | All Countries page | Totals add country results; people losing a service per 100,000 = people-equivalents a year ÷ population x 100,000; budget exposure = gross loss ÷ government health spending |
-    | Reallocation page | The team allocation model: the selected source's projected 2026 aid pool, re-divided so each country's cut = λ x its capacity to replace aid (new tax revenue for health plus a budget shift) x 1/(1 + 4 x need) x 1/(1 + 4 x efficiency), never more than its 2023 aid; λ makes the cuts sum to the projected 2026 total. Efficiency = lives saved per US$1M in this model. Built by `allocation_model.py` |
+    | Reallocation page | The team allocation model: the selected source's projected 2026 aid pool, re-divided so each country's cut = λ x its capacity to replace aid (new tax revenue for health plus a budget shift) x 1/(1 + 4 x need) x 1/(1 + 4 x efficiency), never more than its 2023 aid; λ makes the cuts sum to the projected 2026 total. Efficiency = lives saved per US$1M in this model |
 
     **People-equivalents** are the services the lost money would have paid for in a year (money lost ÷ cost per
     person), not a headcount; for HIV treatment, patient-years of ART.
@@ -384,7 +387,7 @@ with tabs[2]:
     **Scenarios offered.** Announced donor cuts (default) and Custom (above). The code also keeps six presets for
     validation and sensitivity runs, not offered on the Dashboard: US bilateral exit + multilateral withdrawals;
     America First MOUs; IHME 2025 preliminary estimates; OECD-reported 2025 total-aid cuts; Global Fund & Gavi
-    shortfalls; combined retreat (`scenarios.py`).
+    shortfalls; combined retreat.
     """)
 
     th.section_header("account_balance", "Step 2: Fiscal Response (What the Government Replaces)")
@@ -426,6 +429,13 @@ with tabs[2]:
     {TH_HI:+.2f}, combining the two standard errors without their covariance): governments did not, on average,
     replace falling aid.
 
+    """)
+    st.latex(r"\Delta\text{GHES}_{it}=b_{\text{fall}}\,\text{fall}_{it}+b_{\text{fall,lag}}\,\text{fall}_{i,t-1}"
+             r"+b_{\text{rise}}\,\text{rise}_{it}+c\,\Delta\text{GDP}_{it}+\alpha_i+\gamma_t+\varepsilon_{it},\qquad "
+             r"\theta=-(b_{\text{fall}}+b_{\text{fall,lag}})")
+    md("All per person; fall and rise = the year's decrease and increase in aid per person; α, γ = country and year "
+       "fixed effects.")
+    md("""
     **Where replacement money goes** (Advanced). *Pro-rata* (default): in proportion to each service's loss.
     *Hypothetical best case (triage)*: lines are refilled in order of the model's deaths averted per dollar (usually
     TB treatment, vaccines and HIV treatment first); an optimisation rule, not observed government behaviour.
@@ -445,6 +455,10 @@ with tabs[2]:
     """)
     st.latex(r"\text{donor-funded}_{\ell}=\min\!\Big(\text{people covered}_{\ell}\times\text{external share}_{d(\ell)},\ \frac{\text{aid now}_{\ell}}{\text{cost per person}_{\ell}}\Big)")
     st.latex(r"\text{people losing service}_{\ell}=\text{donor-funded}_{\ell}\times\frac{\text{aid lost}_{\ell}}{\text{aid now}_{\ell}}\times(1-\text{continuity})")
+    st.latex(r"\Delta\text{coverage}_{\ell}\ (\text{points})=100\times\frac{\text{people losing service}_{\ell}}{\text{people in need}_{\ell}},"
+             r"\qquad \text{cost}_{\text{site}\to\text{full}}=\frac{\text{site cost}}{1-\text{above-service share}}")
+    st.latex(r"\text{ART cost}=m\times\operatorname{clip}\!\big(\max(\min(a,\,b),\ \text{floor}),\ 50,\ 600\big),\qquad "
+             r"\text{HIV prevention cost}=\text{CPIA}_{\text{ref}}\times\Big(\frac{1}{\text{incidence per 1,000}}\Big)^{0.5}")
     md("""
     When donor aid buys less than the donor-funded pool (most lines), this is aid lost ÷ cost per person. When it
     buys more (for example HIV treatment in Honduras, about twice the cost of ART for all patients), the excess is
@@ -490,11 +504,9 @@ with tabs[2]:
     **People in need and current coverage.** HIV and malaria figures are the current WHO / UNAIDS estimates from
     the WHO Global Health Observatory (people living with HIV, ART and PMTCT coverage: UNAIDS 2025 round; malaria
     deaths and population at risk: World Malaria Report, 2024). Malaria coverage (treatment, bednets, spraying) and
-    cases are Malaria Atlas Project 2025 values (data.malariaatlas.org, downloaded 13 October 2026; built by
-    `malaria_inputs.py`). Where WHO publishes no estimate for a country
-    the older derived value is kept and flagged in `country_inputs.csv` (column `<input>_source`); this applies to
-    people living with HIV in Côte d'Ivoire, Guatemala, Iraq, Jordan and Nicaragua. The download and patch are done by
-    `who_inputs.py`.
+    cases are Malaria Atlas Project 2025 values (data.malariaatlas.org, downloaded 13 October 2026). Where WHO
+    publishes no estimate for a country the older derived value is kept and flagged with its source; this applies to
+    people living with HIV in Côte d'Ivoire, Guatemala, Iraq, Jordan and Nicaragua.
 
     | Service | People in need | Current coverage |
     |---|---|---|
@@ -539,6 +551,11 @@ with tabs[2]:
     st.latex(r"\text{deaths}_{y}=\sum_{c} n_c\, h_{a(c,y)}\, m,\qquad h=(0.013,\,0.025,\,0.037,\,0.049,\,0.060,\,0.068,\,0.072,\,0.073,\,0.071,\,0.067)")
     md("n_c = people who stopped ART in year c; a(c, y) = years since stopping. Deaths from the infections they "
        "transmit are added (see *New HIV infections*).")
+    st.latex(r"I^{(1)}_y=\text{person-years off ART}_y\times\tau_c\times m_\tau,\qquad "
+             r"I^{(2)}_y=\sum_{s<y} I^{(1)}_s\,w_{y-s}\,\tau_c\ \ \big(\textstyle\sum_k w_k=\text{years unsuppressed}\big)")
+    st.latex(r"\text{PMTCT deaths}=\text{mothers losing PMTCT}\times\Delta v\times q_{2}")
+    md("τ_c = the country's new infections per person with unsuppressed viral load; Δv = transmission averted by PMTCT; "
+       "q₂ = death by age 2 if infected.")
     md(f"""
     **Mother-to-child transmission.** The PMTCT cost includes the mother's ART, so women on PMTCT are counted once:
     PMTCT money pays for them, they are taken out of the people the HIV treatment line's money can pay for or lose
@@ -576,13 +593,15 @@ with tabs[2]:
        expected and full Global Fund cuts, the US cuts; by income group and WHO region), each predicted from the
        study's own country budget cuts (its code repository) weighted by TB deaths:
     """)
+    st.latex(r"f_y=\min\!\Big(\text{ext}\times\frac{\text{donor TB aid lost}_y}{\text{donor TB aid}},\ "
+             r"\frac{\text{donor TB aid lost}_y}{\text{programme funding}}\Big)(1-\text{continuity}),\qquad "
+             r"\text{TB deaths}_y=\min\big(D_{TB}\,g(f_y),\ \text{not started}_y\times\Delta\text{CFR}\big)")
     st.latex(r"g(f)=m\,\big(0.371\,f+0.736\,f^{2}\big)")
     md(f"""
     So losing 10% of the programme raises TB deaths about 4%, 25% about 14%, half about 37%, all of it about 111%. A
     smaller cut does proportionally less harm because most people whose treatment start is delayed are still treated
     later; a cut to a programme's whole budget leaves many untreated. The fit is close (chi-squared 16.2 on 20 degrees
-    of freedom; all 22 fitted values inside the published 95% intervals; `audit/tb_programme.py`,
-    `audit/logic_review/tb_clark_fit.csv`). m = {rng_txt('tb_resp_mult')}: the low end is the study's uncertainty
+    of freedom; all 22 fitted values inside the published 95% intervals). m = {rng_txt('tb_resp_mult')}: the low end is the study's uncertainty
     intervals; the high end, twice the curve, covers the higher published evidence (Mandal et al. 2025; WHO's estimates
     for the COVID-19 disruption, about 0.15-0.2 TB deaths per missed diagnosis), so the ranges shown are wider above
     the central estimate than below it.
@@ -644,6 +663,9 @@ with tabs[2]:
       {rng_txt('mal_resurgence')} a year (*assumption*; the direction is documented, the speed varies widely). Lost
       malaria treatment is not affected.
     """)
+    st.latex(r"C_v = 1-(1-\text{ITN use})(1-\text{IRS coverage}),\qquad "
+             r"C_1 = C_0-\frac{\text{people losing the service}}{\text{people in need}},\qquad "
+             r"\text{deaths}^{\,\text{vector}}_{t}\times(1+r)^{\,t-1}")
     st.table(_u5_share_table())
     md(f"""
     **Routine immunization.** Deaths averted per fully immunized child, by country, from the Vaccine Impact Modelling
@@ -737,6 +759,12 @@ with tabs[2]:
     infections, TB transmission, missed vaccine cohorts) are reported separately from the 2026-2030 total. Because
     they depend mainly on `art_reengage`, the dashboard also shows them at its low and high values.
     """)
+    st.latex(r"\text{vaccine deaths}_t=\sum_{s\le t}\text{children missed}_s\times\text{deaths per child}\times w_{t-s},"
+             r"\qquad D_y = D_0\,(1+\text{trend})^{\,y-1}")
+    st.latex(r"\text{HIV infection deaths}_y=\sum_{s\le y} I_s\,\big[F(y-s)-F(y-s-1)\big]\big(\text{cov}_y\,p_T+(1-\text{cov}_y)\,p_U\big),"
+             r"\quad F(t)=1-e^{-(t/\lambda)^{k}},\ \lambda=\frac{\text{median}}{(\ln 2)^{1/k}}")
+    md("w = the VIMC share of a cohort's deaths at each lag; I_s = new HIV infections in year s; k = the Weibull shape; "
+       "p_T, p_U = the chance of eventually dying of HIV with and without treatment.")
 
     th.section_header("timeline", "Funding Paths Over 2026-2030")
     md("""
@@ -784,6 +812,8 @@ with tabs[2]:
     **Assumptions.** New government money is spent as efficiently as donor money. The benchmark under the sliders is the country's fastest sustained rise in health's share of
     government spending: the 90th percentile of its 2001-2023 yearly changes (WDI).
     """)
+    st.latex(r"A(t)=\frac{\text{points}(t)}{100}\times\frac{\text{GHES}_{2023}}{\text{health share}},\qquad"
+             r"\text{break-even } s^{*}=\min\big\{s:\ \text{net gap}(t\mid \text{points}(t)=s\,t)\le 0\ \ \forall t\big\}")
 
     th.section_header("casino", "Uncertainty")
     md("""
@@ -798,6 +828,8 @@ with tabs[2]:
     that of aid amounts, people in need or coverage, nor structural uncertainty (for example, whether lost money
     means people stopping treatment entirely). They are not confidence intervals.
     """)
+    st.latex(r"\theta_k \sim \text{Triangular}(\text{low}_k,\ \text{central}_k,\ \text{high}_k),\quad k=1..K;\qquad"
+             r"\text{range}=\Big[P_{2.5},\ P_{97.5}\Big]\Big(\big\{\textstyle\sum_{c} \text{deaths}_c(\theta^{(i)})\big\}_{i=1}^{400}\Big)")
 
 # =========================================================================== #
 # DATA SOURCES

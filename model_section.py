@@ -1022,6 +1022,16 @@ def money_words(x: float) -> str:
     return f"${x:,.0f}"
 
 
+# numbers in the headline sentence (money amounts and counts of people), coloured by theme.py's .ed-num
+_HEAD_NUM = re.compile(r"\$[\d.,]+(?: (?:thousand|million|billion|trillion))?"
+                       r"|(?<![\w$])\d[\d,.]*(?: (?:thousand|million|billion))?(?= people)")
+
+
+def _num_spans(text: str) -> str:
+    """Wrap the headline's money amounts and people counts (not years) in <span class='ed-num'>."""
+    return _HEAD_NUM.sub(lambda m: f"<span class='ed-num'>{m.group(0)}</span>", text)
+
+
 def story_lede(iso3: str, country_name: str, ctl: dict, sk: str) -> str:
     """HTML for the top of the Dashboard: a one-sentence headline and three cards (aid lost, people losing a service,
     extra deaths) with the same numbers as the service table."""
@@ -1045,7 +1055,7 @@ def story_lede(iso3: str, country_name: str, ctl: dict, sk: str) -> str:
             head = (f"{phrase}, {country_name} would lose {money_words(T['gross'])} a year of HIV, TB, malaria and "
                     f"vaccine aid, and about {approx_words(people_lost(res))} people a year would lose a service")
             dek = ""
-    lede = (f"<div class='ed-lede'><div class='ed-headline'>{e(head)}</div>"
+    lede = (f"<div class='ed-lede'><div class='ed-headline'>{_num_spans(e(head))}</div>"
             + (f"<p class='ed-dek'>{e(dek)}</p>" if dek else "") + "</div>")
     if dek:                                    # nothing is lost: no cards
         return lede.replace("$", "&#36;")
