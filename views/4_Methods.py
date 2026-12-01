@@ -738,6 +738,53 @@ with tabs[2]:
     they depend mainly on `art_reengage`, the dashboard also shows them at its low and high values.
     """)
 
+    th.section_header("science", "Experimental: Maternal and Child Health, and Health Systems")
+    md(f"""
+    A separate module (`layer_model.py`) estimates deaths from cuts to aid the core model does not cover. It never
+    changes the core results above and is not in the headline; the Dashboard shows it in its own section.
+
+    **Aid and cuts** (`layer_inputs.py` → `model_data/sources/<source>/area_cells.csv`). From each workbook row:
+    area US$ = Baseline x the row's base share of the area; projected US$ in year y = Proj y x the row's projected
+    share, so each area keeps the workbook's own area-specific cut. Reproductive & maternal and newborn & child money
+    is split into lines with the closest IHME 2023 program-area mix (as for the OECD disease split, Step 1); vaccine
+    money is left out (core model). Custom uses the scenario's donor and channel cuts on these cells. Only *Replace a
+    Set Share* is applied as a government response.
+
+    **Layer 1: services.** Each line follows the core chain: US$ lost → people losing the service → deaths.
+
+    | Line | Aid (IHME program area) | Service bought | Deaths averted among |
+    |---|---|---|---|
+    | Skilled birth care | `rmh_mh` | births with skilled care (US$ {C['lay_cost_birth']:.0f} provider cost ÷ (1 - asd_share)) | intrapartum newborn deaths (efficacy {rng_txt('lay_eff_intrapartum_nn')}); maternal deaths ({rng_txt('lay_eff_maternal')}) |
+    | Family planning | `rmh_fp` | couple-years of protection (US$ {C['lay_cost_cyp']:.2f}) | maternal deaths in pregnancies not averted ({rng_txt('lay_preg_per_cyp')} per CYP) |
+    | Malnutrition treatment | {pct('lay_share_nutrition_sam')} of `nch_cnn` | children treated for SAM (US$ {C['lay_cost_sam']:.0f}) | {rng_txt('lay_deaths_per_sam')} deaths per child at U5MR {C['lay_u5mr_ref']:.0f}, scaled by the country's U5MR |
+    | Child pneumonia & diarrhoea | `nch_other` | community case management (US$ {C['lay_cost_iccm']:.2f} per child treated) | pneumonia (antibiotics {rng_txt('lay_eff_pneumonia')}) and diarrhoea deaths (ORS {rng_txt('lay_eff_ors')}) |
+    | Other reproductive health | `rmh_other` | the aid-weighted average of the first two rows | mothers |
+
+    - **Donor-funded pool** (as Step 3): units lost ≤ people in need x coverage x aid share, x the share of money
+      lost. Aid share = the country's aid share of health spending (IHME) x {rng_txt('lay_aid_tilt')}, clipped
+      2-90%. Coverage: World Bank WDI skilled birth attendance, care-seeking for ARI, ORS, contraceptive prevalence,
+      wasting (latest year 2005-2024).
+    - **Deaths per person losing a service** (Lives Saved Tool form): cause deaths ÷ (people in need x (1 - coverage
+      x efficacy)) x efficacy, x 5 years, x the under-5 mortality trend. Cause deaths: WHO/UNICEF MCEE under-5
+      deaths by cause, 2023 (GHO `MORT_100`; position within the uncertainty interval drawn, `lay_cause_deaths_unc`);
+      maternal deaths: WDI. MCEE publishes nothing for 22 dashboard countries; they use the WHO-region median cause
+      shares x their own under-5 deaths (band 0.75-1.33x).
+    - **Caps:** a full loss of an area's aid causes at most {pct('lay_cap_share')} of the 2026-2030 deaths from the
+      causes it targets (mothers; intrapartum newborns; severe-wasting deaths, {pct('lay_sam_attrib')} of under-5
+      deaths, Black et al. 2013; pneumonia; diarrhoea; child causes together). A partial loss gets the same share.
+
+    **Layer 2: health systems.** General health-systems (SWAp) aid is split across the country's other aid in
+    proportion to spending (the four core diseases and the Layer 1 groups; other areas get 0) and saves
+    {pct('lay_hss_effectiveness')} of the lives per US$ of the area it lands on (core diseases: the core model's
+    own lives per US$, `allocation/cost_per_life.csv`). The systems parts of reproductive & maternal and newborn &
+    child aid get their own group's rate x the same share. Systems money landing on a Layer 1 group only fills the
+    room left under that group's cap.
+
+    **Status.** Several values come from Kaley's workbook or the literature and still need checking against their
+    sources (marked in the *Parameters* tab, rows `lay_*`). The Lives Saved Tool's own efficacy table was not
+    available; efficacies are single published values.
+    """)
+
     th.section_header("timeline", "Funding Paths Over 2026-2030")
     md("""
     Under Announced donor cuts each cell follows its workbook's yearly projection (c(t) = 1 below). Under Custom the

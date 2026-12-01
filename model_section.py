@@ -625,6 +625,8 @@ EDITABLE_PARAMS = {
     "tb_resp_mult": "TB deaths per budget cut (× fitted curve)",
     "imm_dpc_mult": "Deaths averted per vaccinated child (× VIMC)",
     "art_reengage": "Return to HIV treatment a year after 2030 (share)",
+    "lay_cap_share": "Maternal/child: cap, share of cause deaths (experimental)",
+    "lay_hss_effectiveness": "Health systems: share of lives per $ (experimental)",
 }
 
 
@@ -1263,11 +1265,78 @@ def _country_results(iso3, country_name, ctl, sk, imf):
     st.markdown(f"<div class='ed-cap' title='{html.escape(full, quote=True)}'>{short}{th.help_icon()}</div>"
                 .replace("$", "&#36;"), unsafe_allow_html=True)
 
+    # ------------------------------ experimental: maternal & child health, health systems ------------------------ #
+    _layers_section(iso3, country_name, ctl, float(rows["deaths_5y"].sum()))
+
     # ------------------------------ fiscal space ------------------------------ #
     _fiscal_panel(with_all_aid(res, ap["lost"], fiscal_t) if ap is not None and ap["all"] else res,
                   country_name, imf, fiscal_t)
     return res
 
+
+
+LAYER_COLORS = {1: th.PINK, 2: th.AMBER}
+LAYERS_INTRO = ("Experimental. Deaths from cuts to the health aid the core model above does not cover: maternal, "
+                "newborn, child and nutrition services (Layer 1) and health-systems aid (Layer 2). They are not in the "
+                "headline or the table above. Layer 1 follows each service from money lost to people losing it to "
+                "deaths (Lives Saved Tool form, WHO/UNICEF cause-of-death estimates), capped at a share of the deaths "
+                "from the causes each service targets. Layer 2 gives health-systems money a share of the lives per "
+                "dollar of the services it supports. Several values are from Kaley's workbook or the literature and "
+                "still need checking; see the Methods page.")
+
+
+def _layers_section(iso3: str, country_name: str, ctl: dict, core_deaths: float):
+    """Layer 1 (maternal, newborn, child and nutrition services) and Layer 2 (health systems), from layer_model."""
+    import layer_model as lm
+    r = lm.country_results(iso3, source(), ctl)
+    st.subheader("Maternal and Child Health, and Health Systems (Experimental)", help=_esc(LAYERS_INTRO))
+    if r is None:
+        st.info(f"{country_name} has no recorded maternal, child or health-systems aid in this data source.")
+        return
+    R, tot = r["rows"], r["totals"]
+    lost = R["loss_usd"].sum()
+    pill_row([
+        ("Aid Lost, These Areas", money(lost), "a year, 2026-30 avg",
+         "Maternal, newborn, child, nutrition and health-systems aid lost, average per year 2026-2030"),
+        ("Extra Deaths, Maternal & Child Services", num(tot[1][0]), f"2026-30 (range {rng(tot[1][1], tot[1][2])})",
+         "Layer 1, " + RANGE_LABEL),
+        ("Extra Deaths, via Health Systems", num(tot[2][0]), f"2026-30 (range {rng(tot[2][1], tot[2][2])})",
+         "Layer 2, " + RANGE_LABEL),
+        ("All Modelled Areas", num(core_deaths + tot[1][0] + tot[2][0]), "extra deaths 2026-30, central",
+         "HIV, TB, malaria and vaccines (the table above) plus Layers 1 and 2"),
+    ])
+    e = html.escape
+    grey = lambda t: f"<span class='sub'>{t}</span>"  # noqa: E731
+    head = [("Service", ""), ("Donor Aid Now", "per year, 2023"), ("Aid Lost", "per year, average 2026-30"),
+            ("Lives per US$1M Lost", "deaths 2026-30 per US$1M a year"), ("Extra Deaths", "2026-2030 total")]
+    th_html = "".join(f"<th>{e(a)}<br><span class='sub'>{e(b)}</span></th>" if b else f"<th>{e(a)}</th>"
+                      for a, b in head)
+    body = []
+    for lay, name in ((1, "Layer 1: Maternal, Newborn, Child & Nutrition Services"), (2, "Layer 2: Health Systems")):
+        body.append(f"<tr class='gap'><td colspan='5' style='padding-top:10px;text-align:left;padding-left:14px'><b>{e(name)}</b></td></tr>")
+        col = LAYER_COLORS[lay]
+        for line in [l for l in lm.LINES if lm.LAYER[l] == lay]:
+            x = R.loc[line]
+            if x.base_usd <= 0:
+                continue
+            nm, sub = lm.LABEL[line]
+            body.append(f"<tr><td class='svc' style='border-left:3px solid {col}'><b>{e(nm)}</b><br>{grey(e(sub))}</td>"
+                        f"<td>{money(x.base_usd)}</td><td>{money(x.loss_usd)}</td>"
+                        f"<td>{num(r['per_musd'][line])}</td>"
+                        f"<td><b>{num(x.deaths)}</b><br>{grey(rng(x.lo, x.hi))}</td></tr>")
+    body.append("<tr class='tot'><td class='svc'><b>Total</b></td>"
+                f"<td><b>{money(R.base_usd.sum())}</b></td><td><b>{money(lost)}</b></td><td></td>"
+                f"<td><b>{num(tot[1][0] + tot[2][0])}</b></td></tr>")
+    st.html(("<div class='ed-nyt-wrap'><table class='ed-nyt' style='min-width:720px'><colgroup><col style='width:36%'>"
+             + "<col style='width:16%'>" * 4 + "</colgroup><thead><tr>" + th_html + "</tr></thead><tbody>"
+             + "".join(body) + "</tbody></table></div>").replace("$", "&#36;"))
+    notes = ["Deaths ranges are per row; the layer ranges in the pills are for each layer's total."]
+    if r["mcee_imputed"]:
+        notes.append(f"WHO/UNICEF publishes no cause-of-death estimates for {country_name}; its causes are imputed from "
+                     "its WHO region.")
+    if ctl["fiscal_t"][0] not in ("none", "custom"):
+        notes.append("The government response is not applied to these areas (only 'Replace a Set Share' is).")
+    st.caption(_esc(" ".join(notes)))
 
 # --------------------------------------------------------------------------- #
 # Headline, comparison, cards
