@@ -361,8 +361,9 @@ hr {{ border-color: {RULE} !important; }}
 .ed-pills.lg .v {{ font-family: {SERIF}; font-size: 31px; font-weight: 600; line-height: 1.15; margin-top: 8px; }}
 .ed-pills.lg .v small {{ font-family: {SANS}; font-size: 14px; font-weight: 500; color: {MUTED}; }}
 .ed-hero {{ grid-template-columns: repeat(3, minmax(0, 1fr)); cursor: help; }}
-/* headline numbers in the brand purple and larger, so they stand out from the labels and body text */
-.ed-pills.lg.ed-hero .v {{ color: {BRAND}; font-size: 36px; }}
+/* headline card numbers: black and a little larger; the colour is on the numbers in the headline sentence */
+.ed-pills.lg.ed-hero .v {{ color: {INK}; font-size: 36px; }}
+.ed-headline .ed-num {{ color: {BRAND}; }}
 @media (max-width: 720px) {{
   .st-key-hdr {{ padding: 0.3rem 14px 14px !important; }}
   .ed-country {{ font-size: 26px; margin-bottom: 0.35rem; }}
