@@ -3,11 +3,12 @@ Funding shock -> fiscal response -> coverage -> lives.
 
 A country-level model for HIV, TB, malaria and immunization:
 
-  1. MONEY     baseline aid (IHME DAH, avg 2021-23) by source x channel x service line; a donor scenario sets the
-               fraction cut in every cell; unreported program areas are split by purpose with the country's Global
-               Fund module shares (treatment, prevention, testing, systems, programme management; L-43); systems
-               money (labs, HR, M&E) is above-site money already priced into the marked-up unit costs, so it is lost
-               without a modelled service effect (hss_service_share, default 0; logic review L-05).
+  1. MONEY     baseline aid (2023, IHME DAH or OECD CRS; the legacy test inputs use the IHME 2021-23 average) by
+               source x channel x service line; a donor scenario sets the fraction cut in every cell; unreported
+               program areas are split by purpose with the country's Global Fund module shares (treatment,
+               prevention, testing, systems, programme management; L-43); systems money (labs, HR, M&E) is
+               above-site money already priced into the marked-up unit costs, so it is lost without a modelled
+               service effect (hss_service_share, default 0; logic review L-05).
   2. FISCAL    the government can backfill part of the loss; the replacement rate is a policy choice (default from
                the panel regression) capped by fiscal space = GHES x (best-year minus typical GHES growth) x debt-stress.
   3. COVERAGE  net money lost / unit cost = people who lose a service; divided by the population in need it gives

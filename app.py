@@ -40,9 +40,7 @@ with st.container(key="src_bar"):
     _c1, _c2 = st.columns([1, 2.6], vertical_alignment="center")
     with _c1:
         # a radio styled as a two-button switch (theme.py, .st-key-src_bar): Streamlit's test harness can drive it
-        st.radio("Aid Data Source", list(hm.SOURCES), format_func=hm.SOURCES.get, key="data_source", horizontal=True,
-                 help="Switches every page between the two projection workbooks. Both apply the same announced cuts "
-                      "and rules; only the 2023 aid data underneath differs.")
+        st.radio("Aid Data Source", list(hm.SOURCES), format_func=hm.SOURCES.get, key="data_source", horizontal=True)
     with _c2:
         st.caption(SRC_NOTES[st.session_state["data_source"]])
 pg.run()

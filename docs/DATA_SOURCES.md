@@ -20,11 +20,11 @@ even if it supplies several parameters.
 | Distinct datasets the code reads | 27 |
 | Distinct organizations producing them | 17 (plus Gapminder as the mirror through which the World Bank, WHO and UN IGME series are downloaded) |
 | Published studies cited for parameter values in the current model | 33 (Table B, excluding the three cross-check studies, the price sources and the legacy values) |
-| Countries covered | 70 modelled (71 in the country list; Panama has no recorded aid for the four disease areas) |
-| Years covered | aid baseline 2023 (IHME DAH or OECD CRS, chosen with the toggle at the top of every page; IHME 2025 preliminary for one preset); epidemiology, coverage and spending inputs 2016 to 2025 (latest year per country); projections 2026 to 2030, deaths set in motion followed to 2035 |
+| Countries covered | 71 in the country list; 69 modelled with IHME aid data, 71 with OECD (Guyana and Panama have no 2023 IHME aid) |
+| Years covered | aid baseline 2023 (IHME DAH or OECD CRS, selected on the dashboard; the legacy test inputs average 2021 to 2023; IHME 2025 preliminary for one preset); epidemiology, coverage and spending inputs 2016 to 2025 (latest year per country); projections 2026 to 2030, deaths set in motion followed to 2035 |
 
-**Slide sentence:** The model combines 27 datasets from 17 organizations and 33 published studies, covering 70
-countries, to turn a cut in aid into people losing services, extra deaths and new HIV infections over 2026 to 2030.
+**Slide sentence:** The model combines 27 datasets from 17 organizations and 33 published studies, covering 71
+countries (69 with IHME aid data), to turn a cut in aid into people losing services, extra deaths and new HIV infections over 2026 to 2030.
 
 Organizations: Institute for Health Metrics and Evaluation (IHME); International Monetary Fund (IMF); World Bank;
 World Health Organization (WHO: Global Health Observatory, Global TB Programme, Global Health Expenditure Database,

@@ -97,9 +97,10 @@ country or organisation that paid), a channel (the agency that delivered the mon
 money split across "programme areas" (what it funded, such as HIV treatment or malaria bednets). Amounts are in
 thousands of constant 2023 US dollars; the model multiplies by 1,000.
 
-**Years averaged.** 2021, 2022 and 2023, the three latest years with recipient-country detail (IHME has no
-country split after 2023). The baseline is the simple average of the three years. In symbols: baseline(c) = (1/3)
-x sum over y = 2021..2023 of DAH(c, y) x 1,000.
+**Base year.** The dashboard uses 2023 aid alone, the latest year with recipient-country detail, from the selected
+aid data source (IHME DAH or OECD CRS, via the team's two projection workbooks; `model_data/sources/<source>/`). The
+legacy inputs in `model_data/` (used only by the tests) average 2021-2023: baseline(c) = (1/3) x sum over
+y = 2021..2023 of DAH(c, y) x 1,000.
 
 **The double-counting rule (`elim_ch`).** IHME records some transfers twice: once when a bilateral agency gives money
 to a multilateral, and again when the multilateral spends it. IHME flags one copy with `elim_ch = 1`; the model drops
@@ -552,7 +553,7 @@ methods compared for Kenya.
 
 | Dataset | Producer | Year used | Contents | Units | Step |
 |---|---|---|---|---|---|
-| Development Assistance for Health database, 1990-2026 | IHME | 2021-2023 average; 2025 preliminary for the IHME preset | Aid by source, channel, recipient and programme area | thousands of constant 2023 US$ (x 1,000) | 2a, 2b |
+| Development Assistance for Health database, 1990-2026 | IHME | 2023 (dashboard; legacy test inputs: 2021-2023 average); 2025 preliminary for the IHME preset | Aid by source, channel, recipient and programme area | thousands of constant 2023 US$ (x 1,000) | 2a, 2b |
 | Health spending 1995-2023; expected spending 2024-2050 | IHME | 2023 | Government health spending, growth history | constant 2023 US$ | 2c |
 | World Economic Outlook, October 2026 | IMF | latest actual year | Revenue, expenditure, balances (interest as share of revenue) | % of GDP | 2c |
 | World Development Indicators | World Bank | latest year | Health share of government spending; TB detection; HIV incidence; population; births | % and counts | 2c, 2e |
@@ -747,9 +748,9 @@ countries: No Government Replacement 1,928,289 deaths; Replace a Set Share at 25
 the same with the hypothetical best case (triage) 970,553 (50% fewer); As Much as Fiscal Space Allows 1,197,742 (38%
 fewer); Gradual Budget Increase (Steady, 0.5 points a year) 535,064 (72% fewer).
 
-**Why use 2021-2023 aid instead of 2025?** IHME has no recipient-country detail after 2023; 2021 to 2023 is the latest
-three-year window with the breakdown the model needs. The IHME 2025 Preliminary Estimates preset applies IHME's 2025
-global ratios to it.
+**Why use 2023 aid instead of 2025?** IHME has no recipient-country detail after 2023, so 2023 is the latest year
+with the breakdown the model needs; the projection workbooks carry it forward to 2026-2030. (The legacy test inputs
+average 2021-2023.)
 
 **How did you avoid double counting money?** IHME's `elim_ch = 1` rows (transfers recorded twice) are dropped before
 summing; donor and channel cuts combine multiplicatively; systems money is not converted into patients because the

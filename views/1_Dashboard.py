@@ -72,7 +72,8 @@ PA_LABELS = {
     "con_oth": "Other vector control", "comm_con": "Community outreach", "fp": "Family planning",
     "mh": "Maternal health", "cnn": "Nutrition", "cnv": "Vaccines", "ebz": "Ebola", "zika": "Zika",
     "covid": "COVID-19", "tobac": "Tobacco", "mental": "Mental health", "pp": "Pandemic preparedness",
-    "hss_other": "HSS - other", "hss_hrh": "HSS - human resources", "hss_me": "HSS - ME",
+    "hss_other": "HSS - other", "hss_hrh": "HSS - human resources",
+    "hss_me": "HSS - ME (monitoring & evaluation)", "me": "ME (monitoring & evaluation)",
     "hrh": "Human resources", "other": "Other",
 }
 NON_COUNTRY_ISO = {"WLD", "INKIND", "QZA"}
@@ -496,10 +497,13 @@ def _budget_section():
     if can_compare:
         gap_src = ("IMF WEO net borrowing, general government." if weo else "Spending file minus revenue file; they can "
                    "cover different levels of government, so treat it as a rough indication.")
-        pills.append(("Deficit (Borrowing)" if gap >= 0 else "Surplus", _v(abs(gap)), f"{abs(gap):.1f}% of GDP", gap_src))
-    if debt_pct is not None:
-        pills.append((f"Gross Government Debt, {int(yr4)}", _v(debt_pct), f"{debt_pct:.0f}% of GDP",
-                      "IMF World Economic Outlook; the stock of debt outstanding."))
+        pills.append((f"{'Deficit (Borrowing)' if gap >= 0 else 'Surplus'}, {int(yr4)}", _v(abs(gap)),
+                      f"{abs(gap):.1f}% of GDP · spending minus revenue" if gap >= 0 else
+                      f"{abs(gap):.1f}% of GDP · revenue minus spending", gap_src))
+    if debt_pct is not None:                   # a stock, unlike the three yearly flows beside it
+        pills.append((f"Government Debt, {int(yr4)}", _v(debt_pct), f"{debt_pct:.0f}% of GDP · total owed",
+                      "IMF World Economic Outlook, gross general government debt: the total owed at the end of the "
+                      "year, not a yearly amount."))
     pill_row(pills)
     if extra is not None and extra["full_usd"] > 0:
         lost30 = None
@@ -662,12 +666,14 @@ else:
     latest = d[d["year"] == last_data_year]
     tot = latest["val"].sum()
     if tot > 0:
-        ngo_share = latest.loc[latest["route"] == "ngo", "val"].sum() / tot
-        top_src = latest.assign(source=latest["source"].map(lambda x: th.FUNDER_ALIASES.get(x, x))) \
-            .groupby("source")["val"].sum().idxmax()
+        by_src = latest.assign(source=latest["source"].map(lambda x: th.FUNDER_ALIASES.get(x, x))) \
+            .groupby("source")["val"].sum()
+        top3 = by_src[~by_src.index.isin(th.GENERIC_SOURCES) & (by_src > 0)].sort_values(ascending=False).head(3)
         pill_row([(f"Total in {last_data_year}", fmt_usd(tot)),
-                  (f"Via NGO / Foundation Channels, {last_data_year}", f"{ngo_share:.0%}"),
-                  (f"Largest Funder, {last_data_year}", top_src)])
+                  (f"Largest Funders, {last_data_year}",                  # the largest, then the next two
+                   " · ".join(f"{th.short_name(s_)} {v / tot:.0%}" for s_, v in top3.head(1).items()),
+                   ("then " + " · ".join(f"{th.short_name(s_)} {v / tot:.0%}" for s_, v in top3.iloc[1:].items()))
+                   if len(top3) > 1 else "", "Share of the year's health aid from each of the three largest funders.")])
     else:
         st.info("No funding recorded for this selection.")
 
@@ -702,12 +708,6 @@ else:
         yaxis=dict(title=f"US$ {unit_name} (constant 2023)", rangemode="tozero"),
         bargap=0.15, hovermode="closest",
     )
-    if tot > 0:                           # one annotation: the largest funder's share in the last year
-        stack_top = float(agg.loc[agg["year"] == last_data_year, "val"].sum())
-        fig.add_annotation(x=last_data_year, y=stack_top, ax=-10, ay=-42, showarrow=True, arrowhead=0, arrowwidth=1,
-                           arrowcolor=th.MUTED, xanchor="right", align="right", bgcolor=th.tint(th.SURFACE, 0.9),
-                           text=f"{th.short_name(top_src)}: {latest.loc[latest['source'].map(lambda x: th.FUNDER_ALIASES.get(x, x)) == top_src, 'val'].sum() / tot:.0%}"
-                                f"<br>of {last_data_year} aid", font=dict(size=12, color=th.INK))
     chart(fig, labels=True, source="IHME Development Assistance for Health database (1990-2026 release); constant 2023 US$.",
           note="Lighter shades are aid delivered through NGOs and foundations, a proxy for money that may bypass the "
                "government.")
@@ -718,14 +718,14 @@ else:
 # =========================================================================== #
 st.subheader("Where the Aid Is Spent")
 
-# Fixed focus-area colors; the four smallest categories are grouped as "All Other" (breakdown in the hover)
+# Fixed focus-area colors; the four smallest focus areas are grouped as "All other" (breakdown in the hover)
 FOCUS_COLORS = {"hiv": th.DISEASE_COLORS["HIV"], "tb": th.DISEASE_COLORS["TB"], "mal": th.DISEASE_COLORS["Malaria"],
                 "nch": th.DISEASE_COLORS["Immunization"], "rmh": th.PINK, "swap_hss_total": th.AMBER}
 FOCUS_OTHER = ["oid", "ncd", "other", "unalloc"]
 ALL_OTHER = "All other"
-SMALLER = "Smaller categories"                     # inside one focus area: not "All other", which would sit next to
-                                                   # IHME's own "Other" program area in the same chart
-MAX_PROGRAM_AREAS = 6                              # inside one focus area: the largest 6, then "Smaller categories"
+OTHER_PA = "Other"                                 # inside one focus area: IHME's own "Other" program area plus the
+                                                   # program areas beyond the largest 6, as one group
+MAX_PROGRAM_AREAS = 6                              # inside one focus area: the largest 6, then "Other"
 PA_SHADES = (1.0, 0.8, 0.64, 0.5, 0.38, 0.28)      # opacity of the focus area's color, darkest = largest
 
 if pd.isna(crow["dah_file"]):
@@ -751,12 +751,13 @@ else:
         in_win = df3[(df3["year"] >= YEAR_MIN) & (df3["year"] <= data_end)]
         ranked = in_win[list(pas3)].sum().sort_values(ascending=False)
         ranked = ranked[ranked.abs() > 0]
+        named = [c for c in ranked.index if pas3[c] != OTHER_PA]       # IHME's own "Other" never takes a slot
+        top = named[:MAX_PROGRAM_AREAS]
         base = FOCUS_COLORS.get(brk, th.MUTED)
-        top = list(ranked.index[:MAX_PROGRAM_AREAS])
         groups = [(pas3[c], th.blend(base, PA_SHADES[i]), {c: pas3[c]}) for i, c in enumerate(top)]
-        rest = {c: pas3[c] for c in ranked.index[MAX_PROGRAM_AREAS:]}
+        rest = {c: pas3[c] for c in ranked.index if c not in top}      # the smaller areas and "Other", together
         if rest:
-            groups.append((SMALLER, th.OTHER, rest))
+            groups.append((OTHER_PA, th.OTHER, rest))
 
     members = [c for _, _, m in groups for c in m if c in df3.columns]
     byyr = df3.groupby("year")[members].sum() / 1e3                  # thousands of US$ -> millions

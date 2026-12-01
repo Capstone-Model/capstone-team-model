@@ -38,8 +38,8 @@ PRESETS = {
         "Germany -17.4%, France -10.9%, UK -10.8%, Japan -5.6%; others unchanged."),
     "Global Fund & Gavi shortfalls": (
         "Channel shock for all donors: every donor's money through Gavi and through the Global Fund falls by the share "
-        "you set (default Gavi -15%, Global Fund -20%), against each fund's 2021-23 disbursements (the model "
-        "baseline). The sliders' tooltips give the sources for each value."),
+        "you set (default Gavi -15%, Global Fund -20%), against each fund's disbursements in the model "
+        "baseline (2023). The sliders' tooltips give the sources for each value."),
     "Combined retreat": "'US Bilateral Exit + Multilateral Withdrawals' for the US plus the OECD-reported 2025 total-aid cuts for all other donors.",
     "Announced donor cuts": (
         "The team's announcement-based projection (one workbook per aid data source, same rules in both): every "

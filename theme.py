@@ -360,8 +360,9 @@ hr {{ border-color: {RULE} !important; }}
 .ed-pills.lg .n {{ font-size: 13.5px; }}
 .ed-pills.lg .v {{ font-family: {SERIF}; font-size: 31px; font-weight: 600; line-height: 1.15; margin-top: 8px; }}
 .ed-pills.lg .v small {{ font-family: {SANS}; font-size: 14px; font-weight: 500; color: {MUTED}; }}
-.ed-hero {{ grid-template-columns: repeat(4, minmax(0, 1fr)); cursor: help; }}
-.ed-hero .ed-help {{ font-size: 14px; margin-left: 4px; }}
+.ed-hero {{ grid-template-columns: repeat(3, minmax(0, 1fr)); cursor: help; }}
+/* headline numbers in the brand purple and larger, so they stand out from the labels and body text */
+.ed-pills.lg.ed-hero .v {{ color: {BRAND}; font-size: 36px; }}
 @media (max-width: 720px) {{
   .st-key-hdr {{ padding: 0.3rem 14px 14px !important; }}
   .ed-country {{ font-size: 26px; margin-bottom: 0.35rem; }}
@@ -374,6 +375,8 @@ hr {{ border-color: {RULE} !important; }}
   .st-key-hdr [data-testid="stHorizontalBlock"] {{ gap: 0.4rem; }}
   .ed-pills.lg {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }}
   .ed-pills.lg .v {{ font-size: 25px; }}
+  .ed-pills.lg.ed-hero {{ grid-template-columns: minmax(0, 1fr) !important; }}
+  .ed-pills.lg.ed-hero .v {{ font-size: 28px; }}
   .ed-pills.lg .l {{ font-size: 14px; }}
 }}
 
@@ -456,7 +459,9 @@ hr {{ border-color: {RULE} !important; }}
 [data-testid="stSelectbox"] .react-aria-ComboBox > div:focus-within, [data-baseweb="select"] > div:focus-within {{
     border-color: {BRAND} !important; box-shadow: 0 0 0 2px {BRAND_LIGHT} !important; }}
 [data-testid="stSelectbox"] .react-aria-ComboBox button svg, [data-baseweb="select"] svg {{ color: {BRAND} !important; }}
-.st-key-model_controls {{ background: {SURFACE_TINT}; border-radius: 12px; padding: 12px 16px 6px !important; }}
+.st-key-model_controls {{ background: {SURFACE_TINT}; border-radius: 12px; padding: 12px 16px 14px !important; }}
+/* the Source line under the phase-out chart inside the scenario bar: room above and below it */
+.st-key-model_controls .ed-source {{ margin: 6px 0 8px; }}
 .st-key-alloc_controls {{ background: {SURFACE_TINT}; border-color: {RULE} !important; border-radius: 12px;
                           padding: 12px 16px 12px !important; margin: 4px 0 8px; }}
 

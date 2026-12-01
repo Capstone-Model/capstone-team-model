@@ -339,7 +339,7 @@ def _resp_label(fiscal_t) -> str:
 # Global Fund & Gavi Shortfalls sliders (audit I-07): reference marks shown under each slider, and the tooltip
 SHORTFALL_SLIDERS = {
     "gavi_cut": ("Gavi Funding Cut", scn.GAVI_CUT_DEFAULT,
-                 ["~15%: fall vs 2021-23 spending (our estimate)", "24%: gap vs Gavi's US$11.9B target"],
+                 ["~15%: fall vs Gavi's 2021-23 spending (our estimate)", "24%: gap vs Gavi's US$11.9B target"],
                  "Cut on every donor's money through Gavi, against Gavi's disbursements in the model baseline (2023). "
                  "Gavi 6.0 raised more than US$9B for 2026-2030 (including leftover COVID funds and earlier pledges) "
                  "against a US$11.9B target; the US made no new contribution. That is about US$1.75B a year in 2023 "
@@ -428,10 +428,8 @@ def known_vs_predicted_chart(iso3: str, country_name: str):
     ap = announced_path(iso3)
     if ap["lost"].sum() <= 0:
         return
-    what = "All health aid" if ap["all"] else "HIV, TB, malaria & vaccine aid"
     st.markdown(f"<div class='ed-kicker' style='margin:0.6rem 0 0'>Aid lost each year in {html.escape(country_name)}"
-                f"</div><div class='ed-source' style='margin:2px 0 0'>{AID_LABEL['chart'](what)}</div>",
-                unsafe_allow_html=True)
+                "</div>", unsafe_allow_html=True)
     fig = go.Figure()
     parts = (("known", "Known (published cuts)", th.ROSE, ap["known"]),
              ("mou_pred", "Predicted MOU cut (no MOU)", th.BLUE, ap["mou_pred"]),
@@ -485,40 +483,76 @@ def _spread(vals: list, gap: float) -> list:
     return pos
 
 
+PHASE_TOP_OECD = 2                    # other donor governments drawn on their own (largest 2030 loss); the rest grouped
+PHASE_OTHER_GOVS = "Other donor governments"
+PHASE_OECD_COLORS = [th.BLUE, th.AMBER]
+PHASE_LABEL_PX = 20                   # minimum vertical gap between end-of-line labels, in pixels
+
+
+def phase_out_chart_rows(d: pd.DataFrame) -> pd.DataFrame:
+    """The phase-out by funder, reduced to at most 7 lines so the chart stays readable: the US, the Global Fund, Gavi,
+    the two other donor governments with the largest loss in the last year, the remaining governments as one line and
+    foundations, banks and others. A grouped line's cut is weighted by each member's 2023 aid."""
+    cols = [f"cut_{y}" for y in scn.YEARS]
+    govs = [g for g in PHASE_OECD if g in d.index]
+    top = sorted(govs, key=lambda g: -(d.loc[g, "base"] * d.loc[g, cols[-1]]))[:PHASE_TOP_OECD]
+    rest = [g for g in govs if g not in top]
+    out = d.loc[[k for k in list(PHASE_MAIN) + top if k in d.index]].copy()
+    for name, members in ((PHASE_OTHER_GOVS, rest), (PHASE_OTHERS, [PHASE_OTHERS] if PHASE_OTHERS in d.index else [])):
+        m = d.loc[members]
+        if len(m) and m["base"].sum() > 0:
+            out.loc[name] = {"base": m["base"].sum(), **{c: (m[c] * m["base"]).sum() / m["base"].sum() for c in cols}}
+    return out
+
+
 def phase_out_by_donor_chart(iso3: str, country_name: str):
-    """One line per funder: share of its 2023 health aid to the country cut in each year 2026-2030."""
+    """One line per funder: share of its 2023 health aid to the country cut in each year 2026-2030. Each line is named
+    at its right-hand end; where labels would collide they are moved apart and joined to their line by a short leader."""
     d = phase_out_by_donor(iso3)
     if d.empty:
         return
+    d = phase_out_chart_rows(d)
     st.markdown(f"<div class='ed-kicker' style='margin:0.6rem 0 0'>Announced phase-out in {html.escape(country_name)}, "
                 "by funder</div>", unsafe_allow_html=True)
     cols = [f"cut_{y}" for y in scn.YEARS]
-    fig = go.Figure()
     names = list(d.index)
+    oecd_col = dict(zip([n for n in names if n in PHASE_OECD], PHASE_OECD_COLORS))
+    color = {n: PHASE_MAIN.get(n, oecd_col.get(n, th.OTHER if n == PHASE_OTHER_GOVS else th.MUTED)) for n in names}
+    fig = go.Figure()
     for name in reversed(names):                    # main funders drawn last, on top
         r = d.loc[name]
         main = name in PHASE_MAIN
-        col = PHASE_MAIN.get(name, th.OTHER if name != PHASE_OTHERS else th.MUTED)
         fig.add_scatter(x=scn.YEARS, y=r[cols].to_numpy() * 100, mode="lines+markers", name=name,
-                        line=dict(color=col, width=3 if main else 1.5, dash="dot" if name == PHASE_OTHERS else "solid"),
-                        marker=dict(size=6 if main else 4), customdata=[money(r["base"])] * len(cols),
+                        line=dict(color=color[name], width=3 if main else 2, dash="dot" if name == PHASE_OTHERS else "solid"),
+                        marker=dict(size=6 if main else 5), customdata=[money(r["base"])] * len(cols),
                         hovertemplate=f"<b>{html.escape(name)}</b> %{{x}}: %{{y:.0f}}% of "
                                       "%{customdata} a year cut<extra></extra>")
+    h, mt, mb = 400, 10, 60                          # mb: room for the year ticks and axis title
     ends = [float(d.loc[n, cols[-1]]) * 100 for n in names]
-    lo, hi = min(0.0, min(ends), float(d[cols].min().min()) * 100), max(ends + [float(d[cols].max().max()) * 100])
-    pos = _spread(ends, (hi - lo) * 0.055 + 1e-9)
+    lo = min(0.0, float(d[cols].min().min()) * 100)
+    hi = max(0.0, float(d[cols].max().max()) * 100)
+    span = (hi - lo) or 1.0
+    gap = PHASE_LABEL_PX * span / (h - mt - mb)      # the pixel gap in axis units (before padding the range)
+    pos = _spread(ends, gap)
+    y_lo, y_hi = min(lo, min(pos)) - 4, max(hi, max(pos)) + 4
+    gap = PHASE_LABEL_PX * (y_hi - y_lo) / (h - mt - mb)   # recompute on the padded range, then respread
+    pos = _spread(ends, gap)
+    y_hi = max(y_hi, max(pos) + 2)
     for n, y0, y in zip(names, ends, pos):
         main = n in PHASE_MAIN
-        fig.add_annotation(x=scn.YEARS[-1], y=y, text=f"<b>{html.escape(n)}</b>" if main else html.escape(n),
-                           xanchor="left", xshift=8, showarrow=False, align="left",
-                           font=dict(size=12 if main else 11, color=PHASE_MAIN.get(n, MUTED)))
-    _layout(fig, h=max(340, 26 * len(names) + 90), showlegend=False, margin=dict(l=10, r=170, t=10, b=10),
+        fig.add_annotation(x=scn.YEARS[-1], y=y0, ax=scn.YEARS[-1] + 0.35, ay=y, axref="x", ayref="y",
+                           text=f"<b>{html.escape(n)}</b>" if main else html.escape(n), xanchor="left",
+                           showarrow=True, arrowhead=0, arrowwidth=1, arrowcolor=color[n], standoff=5,
+                           align="left", font=dict(size=12, color=color[n]))
+    _layout(fig, h=h, showlegend=False, margin=dict(l=10, r=225, t=mt, b=mb),
             xaxis=dict(tickvals=scn.YEARS, range=[scn.YEARS[0] - 0.25, scn.YEARS[-1] + 0.15], tickfont=dict(size=13),
-                       title=dict(text="Year", standoff=8)),
+                       title=dict(text="Year", standoff=8), automargin=False),
             yaxis=dict(title=dict(text="Share of 2023 aid cut", standoff=12), ticksuffix="%", tickfont=dict(size=13),
-                       range=[min(lo, 0) - 3, max(hi, pos[-1] if pos else hi) + 5]))
+                       range=[y_lo, y_hi]))
+    fig.update_xaxes(automargin=False)
     chart(fig, source=f"Team projection workbook on {hm.SOURCES[source()]} 2023 health aid: OECD ODA outlook; "
-                      "Global Fund GC7/GC8; Gavi 6.0 pledges; US MOUs; UK and Australian allocations.")
+                      "Global Fund GC7/GC8; Gavi 6.0 pledges; US MOUs; UK and Australian allocations. "
+                      f"{PHASE_OTHER_GOVS}: the remaining governments, weighted by their 2023 aid.")
 
 
 def preset_choices(ci, iso3) -> tuple:
@@ -570,6 +604,35 @@ def backfill_regression_text(reg) -> str:
     th_c, th_lo, th_hi = hm.theta_historical(reg)
     return (f"Across {r['n_countries']} countries, {r['years'][0]}-{r['years'][1]}, governments did not replace falling "
             f"aid ({th_c:+.2f} per $1, 95% CI {th_lo:+.2f} to {th_hi:+.2f}).")
+
+
+# The model parameters offered in Advanced, in plain words. The rest of model_params.csv (legacy switches, regional
+# malaria shares, fitted TB coefficients, case-fatality inputs, data fallbacks) stays at its default values.
+EDITABLE_PARAMS = {
+    "continuity": "People who keep services anyway (share)",
+    "asd_share": "Donor overhead, not services (share)",
+    "uc_art_mult": "HIV treatment cost (× country cost)",
+    "uc_pmtct": "PMTCT cost (US$ per woman a year)",
+    "cpia_ref": "HIV prevention (US$ per infection averted)",
+    "hss_kappa": "HIV testing & care loss that cuts ART (share)",
+    "uc_tb_mult": "TB treatment cost (× country cost)",
+    "uc_itn": "Bednet cost (US$ per person a year)",
+    "uc_irs_mult": "Indoor spraying cost (× country cost)",
+    "uc_irs": "Indoor spraying cost (US$ per person a year)",      # shown only where there is no uc_irs_mult
+    "uc_mal_cm": "Malaria treatment cost (US$ per case)",
+    "uc_imm": "Vaccination cost (US$ per child)",
+    "art_hazard_mult": "Death risk off HIV treatment (× published)",
+    "tb_resp_mult": "TB deaths per budget cut (× fitted curve)",
+    "imm_dpc_mult": "Deaths averted per vaccinated child (× VIMC)",
+    "art_reengage": "Return to HIV treatment a year after 2030 (share)",
+}
+
+
+def editable_keys(ptab: pd.DataFrame) -> list:
+    """The EDITABLE_PARAMS present in the parameter table, in order; indoor spraying is shown once (the country-cost
+    multiplier where the model has it, else the global cost per person)."""
+    keys = [k for k in EDITABLE_PARAMS if k in ptab.index]
+    return [k for k in keys if not (k == "uc_irs" and "uc_irs_mult" in keys)]
 
 
 def _controls(iso3, country_name, I) -> dict:
@@ -687,14 +750,20 @@ def _controls(iso3, country_name, I) -> dict:
                 cmp = {"preset": preset_b, "opts": opts_b, "fiscal_t": (mode_b, theta_b, True, alloc_b, ceiling)}
             st.divider()
             st.markdown("**Model Parameters**")
-            st.caption("Each parameter is drawn from a triangular distribution (low, central, high). "
-                       "Edit any cell to see how sensitive the answer is.")
-            ptab = st.data_editor(_default_params().reset_index(), hide_index=True, key="m_params",
-                                  disabled=["param", "label", "unit", "status", "source"],
-                                  column_config={"param": None, **{c: st.column_config.Column(c.title())
-                                                                   for c in ("label", "central", "low", "high", "unit",
-                                                                             "status", "source")}}, width=900)
-            ptab = ptab.set_index("param")
+            st.caption("Low and high set the uncertainty range; central is the main estimate. Every other "
+                       "parameter stays at its default (see the Methods page).")
+            full = _default_params()
+            shown = full.loc[editable_keys(full), ["low", "central", "high"]]
+            shown.insert(0, "Parameter", [EDITABLE_PARAMS[k] for k in shown.index])
+            ed = st.data_editor(shown.reset_index(), hide_index=True, key="m_params",
+                                disabled=["param", "Parameter"],
+                                column_config={"param": None,
+                                               "Parameter": st.column_config.Column("Parameter", width="large"),
+                                               **{c: st.column_config.NumberColumn(c.title(), format="%g")
+                                                  for c in ("low", "central", "high")}},
+                                width=760, height=36 * (len(shown) + 1) + 3)      # every row, no inner scroll
+            ptab = full.copy()                  # edited rows replace the defaults; hidden rows are untouched
+            ptab.loc[ed["param"], ["low", "central", "high"]] = ed.set_index("param")[["low", "central", "high"]].values
             problems = hm.validate_params(ptab)
             if problems:                     # keep the previous valid table instead of running (or crashing) on it
                 st.caption(_esc("Not applied: " + "; ".join(problems[:3]) + (" ..." if len(problems) > 3 else "")
@@ -954,8 +1023,8 @@ def money_words(x: float) -> str:
 
 
 def story_lede(iso3: str, country_name: str, ctl: dict, sk: str) -> str:
-    """HTML for the top of the Dashboard: a one-sentence headline and four cards (aid lost, people losing a service,
-    largest coverage drop, extra deaths) with the same numbers as the service table and the coverage charts."""
+    """HTML for the top of the Dashboard: a one-sentence headline and three cards (aid lost, people losing a service,
+    extra deaths) with the same numbers as the service table."""
     I = _inputs()
     e = html.escape
     if iso3 not in I["ci"].index or iso3 not in set(I["lines"].iso3):
@@ -992,8 +1061,8 @@ def service_rows(res) -> tuple:
 
 
 def _hero_cards_html(iso3: str, res: dict, ctl: dict) -> str:
-    """The four headline cards. Each number is computed exactly as the table's Total row (aid lost, people, deaths)
-    or the coverage charts (largest drop by the last year) compute it; the detail is in each card's tooltip."""
+    """The three headline cards. Each number is computed exactly as the table's Total row computes it (aid lost,
+    people, deaths); the detail is in each card's hover text."""
     e = html.escape
     T, L = res["totals"], res["lines"].set_index("line")
     _, rows = service_rows(res)
@@ -1021,17 +1090,7 @@ def _hero_cards_html(iso3: str, res: dict, ctl: dict) -> str:
         return f"{num(tot)} ({', '.join(f'{num(v)} {lbl.rstrip(chr(42))}' for v, lbl in ps) or 'none'})"
     ppl_tip = (f"Treatment {brk('treatment')}. Prevention {brk('prevention')}. Average per year "
                f"{FIRST_YEAR}-{scn.YEARS[-1]}. " + CARE_TIP + " " + TREATMENT_TIP + " " + PREVENTION_TIP)
-    # 3. largest coverage drop by the last year, as in the coverage charts and the table's Coverage column
-    paths = sorted(_service_paths(rows), key=lambda p: -p[3])
-    if paths and paths[0][3] > 0:
-        r, yrs, cov, d = paths[0]
-        cov_v, cov_n = cov_pair(r.cov0, cov[-1] / 100), f"{r.name}, by {yrs[-1]}"
-        cov_tip = (f"Coverage now → {yrs[-1]}, as in the coverage charts and the table: {r.name} {cov_v} ({_pts(d)})."
-                   + "".join(f" {'Next' if i == 0 else 'Then'}: {p[0].name} {cov_pair(p[0].cov0, p[2][-1] / 100)} "
-                             f"({_pts(p[3])})." for i, p in enumerate(q for q in paths[1:3] if q[3] > 0)))
-    else:
-        cov_v, cov_n, cov_tip = "None", "no service loses coverage", ""
-    # 4. extra deaths 2026-2030: the table's Total row
+    # 3. extra deaths 2026-2030: the table's Total row
     C = res["committed"]
     death_tip = ((f"+{num(C['after_2030'])} more in 2031-2035 (assumption-driven). " if C["after_2030"] >= 0.5 else "")
                  + (f"Follows the announced cuts, {FIRST_YEAR}-{scn.YEARS[-1]}." if ctl["preset"] == scn.ANNOUNCED
@@ -1041,13 +1100,12 @@ def _hero_cards_html(iso3: str, res: dict, ctl: dict) -> str:
         ("Aid Lost", money(T["net"]), "a year", f"HIV, TB, malaria & vaccines, {span} avg", aid_tip),
         ("People Losing a Service", num(ppl), "a year",
          f"incl. {num(parts[0][0])} {parts[0][1].rstrip('*')}" if parts else "", ppl_tip),
-        ("Largest Coverage Drop", cov_v, "", cov_n, cov_tip),
         ("Extra Deaths", num(rows["deaths_5y"].sum()), "",
          f"{span} (range {rng(T['deaths_5y_lo'], T['deaths_5y_hi'])})", death_tip),
     ]
-    cells = "".join(
+    cells = "".join(                         # the detail stays in each card's hover text, with no ? icon
         f"<div class='ed-pill' title='{e(tip, quote=True)}'><span class='l'>{e(lbl)}"
-        + (f"{th.help_icon()}" if tip else "") + f"</span><span><span class='v'>{e(v)}"
+        + f"</span><span><span class='v'>{e(v)}"
         + (f" <small>{e(unit)}</small>" if unit else "") + "</span>"
         + (f"<span class='n'>{e(note)}</span>" if note else "") + "</span></div>"
         for lbl, v, unit, note, tip in cards)
@@ -1165,8 +1223,7 @@ def _country_results(iso3, country_name, ctl, sk, imf):
     # ------------------------------ services ------------------------------ #
     st.subheader("Service Coverage, Year by Year")
     _service_grid(rows)
-    st.html(_drop_overview_html(rows))           # compact table of the drops, directly under the charts
-    st.markdown(th.source_html("Model estimates; coverage today: UNAIDS/WHO 2025 (HIV), WHO 2024 (TB), Malaria Atlas "
+    st.markdown("<div style='height:10px'></div>" + th.source_html("Model estimates; coverage today: UNAIDS/WHO 2025 (HIV), WHO 2024 (TB), Malaria Atlas "
                                "Project 2025 (malaria), WUENIC (DTP3).", None), unsafe_allow_html=True)
 
     # ------------------------------ service table (with deaths) ------------------------------ #
@@ -1441,8 +1498,8 @@ def _loss_by_bucket_fig(B: pd.DataFrame, any_replaced: bool = False, n_rows: int
                              text=["  " + money(t) for t in tot], textposition="middle right",
                              textfont=dict(color=INK), showlegend=False, hoverinfo="skip", cliponaxis=False))
     fig.update_layout(barmode="stack", bargap=gap)
-    _layout(fig, h=h, title=_title(th.title_sub("Aid Lost per Year", AID_LABEL["bucket"]
-                                                + ("<br>Lighter = replaced by government" if any_replaced else ""))),
+    _layout(fig, h=h, title=_title(th.title_sub("Aid Lost per Year", "Lighter = replaced by government")
+                                   if any_replaced else "Aid Lost per Year"),
             margin=dict(l=10, r=20, t=50, b=10), xaxis=dict(range=[0, xmax]))
     return fig
 
@@ -1722,7 +1779,6 @@ def _coverage_path_fig(rows: pd.DataFrame):
 
 
 COV_TICKS = [0, 25, 50, 75, 100]      # the same coverage axis on every service chart
-DROP_ALERT, DROP_WATCH = 10.0, 5.0     # coverage drop by the last year, percentage points: needs help / watch
 
 
 def _service_paths(rows: pd.DataFrame) -> list:
@@ -1738,30 +1794,6 @@ def _service_paths(rows: pd.DataFrame) -> list:
     return out
 
 
-def _drop_color(drop: float) -> str:
-    return th.ROSE if drop >= DROP_ALERT else th.AMBER if drop >= DROP_WATCH else th.TEAL
-
-
-def _drop_overview_html(rows: pd.DataFrame) -> str:
-    """Pop-up overview: services ranked by how far coverage falls by the last year; red at 10+ points (needs help),
-    amber at 5-10, green below."""
-    paths = sorted(_service_paths(rows), key=lambda p: -p[3])
-    if not paths:
-        return "<p>No service loses coverage in this scenario.</p>"
-    y1 = paths[0][1][-1]
-    tag = lambda d: "Needs help" if d >= DROP_ALERT else "Watch" if d >= DROP_WATCH else "Holding"  # noqa: E731
-    li = "".join(
-        f"<tr><td style='padding:2px 10px 2px 0'><span style='display:inline-block;width:10px;height:10px;"
-        f"border-radius:50%;background:{_drop_color(d)};margin-right:6px'></span><b>{html.escape(r.name)}</b></td>"
-        f"<td style='padding:2px 10px;white-space:nowrap'>{cov_pair(r.cov0, cov[-1] / 100)}</td>"
-        f"<td style='padding:2px 10px;white-space:nowrap;color:{_drop_color(d)};font-weight:600'>{_pts(d)}</td>"
-        f"<td style='padding:2px 0;color:{MUTED}'>{tag(d)}</td></tr>"
-        for r, _, cov, d in paths)
-    return (f"<div style='font-size:13.5px;margin:4px 0 14px'><div style='color:{MUTED};margin-bottom:4px'>"
-            f"Coverage today → {y1}, largest drop first</div>"
-            f"<table style='border-collapse:collapse;line-height:1.25'>{li}</table></div>")
-
-
 def _service_fig(r, years: list, cov: list, drop: float):
     """One service: coverage each year (%, one axis; people covered in the hover), with the cost per person in the
     title. Every service chart uses the same 0-100% axis, so small and large drops can be compared."""
@@ -1773,13 +1805,16 @@ def _service_fig(r, years: list, cov: list, drop: float):
     fig.add_scatter(x=years, y=cov, mode="lines+markers", line=dict(color=col, width=2.5), marker=dict(size=6),
                     customdata=[num(p) for p in people], showlegend=False,
                     hovertemplate="%{x}: %{y:.0f}% covered, %{customdata} people<extra></extra>")
-    fig.add_annotation(x=years[-1], y=cov[-1], text=f"<b>{_pts(drop)}</b>", showarrow=False, xanchor="right",
-                       yanchor="bottom" if low else "top", yshift=6 if low else -6,
-                       font=dict(color=_drop_color(drop), size=13))
+    # coverage now and in the last year, written on the chart at each end of the line
+    fig.add_annotation(x=years[0], y=cov[0], text=f"<b>{cov[0]:.0f}%</b>", showarrow=False, xanchor="left",
+                       yanchor="bottom", yshift=6, font=dict(color=INK, size=13))    # above: the axis runs to 112%
+    fig.add_annotation(x=years[-1], y=cov[-1], text=f"<b>{cov[-1]:.0f}%</b> ({_pts(drop)})", showarrow=False,
+                       xanchor="right", yanchor="bottom" if low else "top", yshift=8 if low else -8,
+                       font=dict(color=INK, size=13))
     cost = f"{money(r.unit_cost)} {r.cost_unit}"
     _layout(fig, h=250, title=_title(th.title_sub(r.name, cost)), margin=dict(l=58, r=6, t=56, b=0),
             xaxis=dict(tickvals=years, ticktext=[str(y) if i else "Now" for i, y in enumerate(years)]),
-            yaxis=dict(range=[0, 100], tickvals=COV_TICKS, ticktext=[f"{v}%" for v in COV_TICKS],
+            yaxis=dict(range=[0, 112], tickvals=COV_TICKS, ticktext=[f"{v}%" for v in COV_TICKS],
                        tickfont=dict(size=12), title=dict(text="Coverage", standoff=12, font=dict(size=12))))
     return fig
 
@@ -2177,9 +2212,9 @@ def _all_country_results(sk, ctl) -> pd.DataFrame:
     return _run_all(sk, ctl["fiscal_t"], ctl["ptab_json"], ctl["trend"])
 
 
-# claim C7 / L-03: what share of the aid the dashboard's countries cover (IHME DAH 2021-23, elim_ch == 0; logic review)
-SCOPE_NOTE = ("The 71 dashboard countries receive about 72% of the HIV, TB, malaria and vaccine aid that IHME assigns "
-              "to a country (2021-23); aid coded to global or unallocated programs (about 18% more) is not included.")
+# what share of the aid the dashboard's countries cover (IHME DAH 2023, elim_ch == 0; audit/scope_share_2023.py)
+SCOPE_NOTE = ("The 71 dashboard countries receive about 89% of the HIV, TB, malaria and vaccine aid that IHME assigns "
+              "to a country (2023); aid coded to global or unallocated programs (about 24% more) is not included.")
 ALL_RANGE_TIP = ("Totals add up each country's central estimate. The range is the " + RANGE_LABEL + ": the "
                  "2.5th-97.5th percentile of the all-country total over the 400 draws (the same draws in every "
                  "country). " + RANGE_TIP)
