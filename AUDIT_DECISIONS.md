@@ -1,6 +1,6 @@
 # Dashboard Audit: 2 December 2026
 
-Status: IN PROGRESS. Phases: [x] Setup [x] 1 Model map [x] 2 Logic/math [ ] 3 Visual/text [ ] 4 Final verification
+Status: IN PROGRESS. Phases: [x] Setup [x] 1 Model map [x] 2 Logic/math [x] 3 Visual/text [ ] 4 Final verification
 
 Setup record:
 - Safety tags pushed: `pre-audit-main-20261202` (f100383, main after PR #9) and `pre-audit-coverage-20261202`
@@ -90,6 +90,7 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 | F9 | model_section.py `num` | millions always had 2 decimals ("10.10M") while thousands use 3 significant figures ("158K") | 3 significant figures throughout (1.65M, 10.1M, 158M) | BOTH | display only (e.g. DRC "10.10M" -> "10.1M") | 2517064 / 992c9c0 |
 | F10 | model_section.py Custom donor table | in its third-width column the cut values were scrolled out of view at 1280-1920 px | short headers ("Direct", "Multi", with tooltips) and fixed widths; all three columns visible | BOTH | visual only | fc84566 / cdbf22f |
 | F11 | docs/SPEC.md:107; health_model.py FALLBACK_MORTALITY_TREND comment | SPEC's CPI-U list omitted 2010 and 2017 (used for IRS costs); comment said "%/yr" for a share | completed / corrected | BOTH | none | 40d2481 / 72393c3 |
+| F12 | model_section.py known-vs-predicted chart, money-lost charts, fiscal pill | two charts had no source line or units; "Government Health Spending (2023)" vs "…, 2023" elsewhere | source lines with "constant 2023 US$"; label made consistent | BOTH | visual only | 5d1fbf1 / 3ac641a |
 
 ## Needs Nick's decision
 
