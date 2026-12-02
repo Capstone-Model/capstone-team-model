@@ -381,9 +381,18 @@ def _preset_options(preset, ci, iso3, country_name, key):
             ed = pd.DataFrame({"Donor": hm.SOURCE_GROUPS,
                                "Bilateral & NGO Cut %": [opts["custom_direct"][s] for s in hm.SOURCE_GROUPS],
                                "Via Multilaterals Cut %": [opts["custom_multi"][s] for s in hm.SOURCE_GROUPS]})
+            # short headers and fixed widths: the table sits in a third-width column, and with the long names the cut
+            # columns were scrolled out of view at laptop and projector widths
             ed = st.data_editor(ed, hide_index=True, key=f"{key}_custom_tbl", disabled=["Donor"],
-                                column_config={c: st.column_config.NumberColumn(min_value=-50, max_value=100, step=5)
-                                               for c in ("Bilateral & NGO Cut %", "Via Multilaterals Cut %")})
+                                column_config={
+                                    "Donor": st.column_config.TextColumn("Donor", width=110),
+                                    "Bilateral & NGO Cut %": st.column_config.NumberColumn(
+                                        "Direct", min_value=-50, max_value=100, step=5, width=72,
+                                        help="Cut to the donor's bilateral and NGO aid (%)"),
+                                    "Via Multilaterals Cut %": st.column_config.NumberColumn(
+                                        "Multi", min_value=-50, max_value=100, step=5, width=76,
+                                        help="Cut to the donor's money through multilaterals (Global Fund, Gavi, "
+                                             "WHO, UNICEF, ...), %")})
             opts["custom_direct"] = dict(zip(ed["Donor"], ed["Bilateral & NGO Cut %"]))
             opts["custom_multi"] = dict(zip(ed["Donor"], ed["Via Multilaterals Cut %"]))
             for ch in ["Global Fund", "Gavi", "WHO", "UNICEF"]:
