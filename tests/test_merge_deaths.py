@@ -83,11 +83,6 @@ def test_table_labels_years_and_units():
     L = r["lines"]
     rows = ms._service_rows(L[(L["base_usd"] > 0) | (L["net_loss_usd"] != 0)])
     h = ms._service_table_html(rows, "Kenya", r["totals"], {b: 0.0 for b in hm.BUCKETS})
-    assert "People Losing Service, per Year" in h
-    if ms.SHOW_DEATHS:
-        assert "Extra Deaths, 2026-2030 Total" in h
-        assert ms.num(rows["deaths_5y"].sum()) in h             # the Total row shows the sum of the rows
-    else:                                                       # coverage only: the Total row is the average drop
-        avg, n, _ = ms.coverage_summary(rows[~rows["line"].isin(hm.LINKED)])
-        assert "Deaths" not in h and ms._pts(avg) in h and f"average of {n} diseases" in h
+    assert "Extra Deaths, 2026-2030 Total" in h and "People Losing Service, per Year" in h
+    assert ms.num(rows["deaths_5y"].sum()) in h                 # the Total row shows the sum of the rows
     assert hm.YEAR0 == 2026 and hm.N_YEARS == 5

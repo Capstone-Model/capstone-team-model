@@ -46,11 +46,6 @@ NO_REPLACEMENT = "No Government Replacement"
 GOV_MODES = {NO_REPLACEMENT: "none", "Replace a set share": "custom",
              "As much as fiscal space allows": "max", "Gradual budget increase": "gradual"}
 RANGE_LABEL, RANGE_TIP = th.RANGE_LABEL, th.RANGE_TIP
-# The dashboard reports coverage, not deaths: the model still estimates deaths (the Methods and Validation pages and
-# the allocation model's cost-effectiveness factor use them), but no headline, card or table shows them.
-SHOW_DEATHS = False
-DEATH_ONLY_PARAMS = {"art_hazard_mult", "tb_resp_mult", "imm_dpc_mult", "art_reengage",   # change deaths only,
-                     "cpia_ref"}                  # or HIV infections (prevention cost; D4: prevention is not modelled)
 SERVICE_SPLIT_NOTE = "Service split uses IHME programme-area shares; OECD lacks programme detail."   # D7
 
 
@@ -450,69 +445,6 @@ def announced_path_c(src: str, iso3: str) -> dict:
             "cut": lost / base if base > 0 else np.zeros_like(lost), "all": False}
 
 
-def disease_drops(rows: pd.DataFrame) -> pd.Series:
-    """Coverage drop by 2030 per disease (points): the services with a coverage measure averaged within each disease,
-    as in the Average Coverage Drop card (D3). NaN for a disease with no service measured."""
-    d = rows[rows["cov_ok"] & ~rows["line"].isin(hm.LINKED) & (rows["line"] != "hiv_prev")]
-    return d.groupby("bucket")["drop"].mean().reindex(hm.BUCKETS)
-
-
-@st.cache_data(show_spinner=False, max_entries=16)
-def _disease_drops_all_c(src, sc_key, fiscal_t, ptab_json, trend, cut_path) -> pd.DataFrame:
-    """D11: disease_drops for every dashboard country under the same donor scenario, funding path and government
-    response (central run; a gradual budget increase is country-specific, so it is not applied). Countries x diseases."""
-    from country_lists import ALLOWED_COUNTRIES
-    ptab = pd.read_json(io.StringIO(ptab_json), orient="split")
-    I = _inputs_for(src)
-    have = set(I["lines"].iso3)
-    out = {}
-    for iso in ALLOWED_COUNTRIES:
-        if iso not in have or iso not in I["ci"].index:
-            continue
-        try:
-            r = hm.run_country(iso, scn.scenario_from_key(sc_key), hm.Fiscal(*fiscal_t), I, ptab, n_draws=0,
-                               mortality_trend=trend, cut_path=cut_path)
-        except ValueError:                       # a preset some countries cannot run (e.g. no MOU schedule)
-            continue
-        out[iso] = disease_drops(service_rows(r)[1])
-    return pd.DataFrame(out).T
-
-
-def disease_drop_chart(iso3: str, country_name: str, ctl: dict, sk: str):
-    """D11: one compact chart under the headline cards: coverage drop by 2030 for HIV, TB, malaria and vaccines in this
-    country (disease colour) next to the median of all dashboard countries (the same colour, lighter)."""
-    res = run_ctl(iso3, sk, ctl)
-    if res["totals"]["gross"] <= 1e4:
-        return
-    own = disease_drops(service_rows(res)[1])
-    allc = _disease_drops_all_c(source(), sk, ctl["fiscal_t"], ctl["ptab_json"], ctl["trend"], ctl.get("cut_path"))
-    med = allc.median()
-    n = len(allc)
-    names = {"Immunization": "Vaccines"}
-    x = [names.get(b, b) for b in hm.BUCKETS]
-    fig = go.Figure()
-    for label, vals, alpha in ((country_name, own, 1.0), (f"Median of {n} countries", med, 0.35)):
-        v = [float(vals[b]) if vals[b] == vals[b] else 0.0 for b in hm.BUCKETS]
-        txt = [("n/a" if vals[b] != vals[b] else "&lt;0.1 pts" if 0 <= abs(vals[b]) < 0.05 else _pts(vals[b]))
-               for b in hm.BUCKETS]
-        fig.add_bar(x=x, y=v, name=label, marker=dict(color=[th.tint(BUCKET_COLORS[b], alpha) for b in hm.BUCKETS],
-                                                       line=dict(width=0)),
-                    text=txt, textposition="outside", cliponaxis=False, textfont=dict(size=13, color=INK),
-                    hovertemplate=f"<b>%{{x}}</b> · {html.escape(label)}: %{{text}} by {LAST_YEAR}<extra></extra>")
-    top = float(np.nanmax(np.r_[own.to_numpy(float), med.to_numpy(float), 1.0]))
-    fig.update_layout(barmode="group", bargap=0.35, bargroupgap=0.08, showlegend=False)
-    _layout(fig, h=300, title=_title(th.title_sub(
-                f"Coverage Drop by {LAST_YEAR}: {country_name} vs the Median Country",
-                f"Dark: {country_name} · Light: median of {n} countries · percentage points")),
-            margin=dict(l=10, r=10, t=70, b=10),
-            yaxis=dict(title="points lost", range=[0, top * 1.25], rangemode="tozero"), xaxis=dict(tickfont=dict(size=14)))
-    gradual = ctl.get("gov_add") is not None
-    chart(fig, source="Model estimates; each disease averages its services with a coverage measure (as in the "
-                      "Average Coverage Drop card)." + split_note(),
-          note=("Median: the same donor scenario and government response in every country"
-                + (", without the gradual budget increase (country-specific)." if gradual else ".")))
-
-
 def known_vs_predicted_chart(iso3: str, country_name: str):
     """Stacked bars: aid lost each year 2026-2030 that is known from announcements vs predicted by the model."""
     ap = announced_path(iso3)
@@ -724,7 +656,7 @@ EDITABLE_PARAMS = {
 def editable_keys(ptab: pd.DataFrame) -> list:
     """The EDITABLE_PARAMS present in the parameter table, in order; indoor spraying is shown once (the country-cost
     multiplier where the model has it, else the global cost per person)."""
-    keys = [k for k in EDITABLE_PARAMS if k in ptab.index and (SHOW_DEATHS or k not in DEATH_ONLY_PARAMS)]
+    keys = [k for k in EDITABLE_PARAMS if k in ptab.index]
     return [k for k in keys if not (k == "uc_irs" and "uc_irs_mult" in keys)]
 
 
@@ -1050,7 +982,7 @@ TREATMENT_LINES = ["hiv_art", "hiv_pmtct", "tb_ds", "tb_dr", "mal_cm"]
 PREVENTION_LINES = ["mal_itn", "mal_irs", "imm"]
 ART_UNIT_NOTE = ("People who stop ART = the full-cost equivalents of the lost money (lost ART money ÷ full cost per "
                  "patient-year, after government replacement and continuity). The model treats each as a person who "
-                 "actually stops treatment. It is not "
+                 "actually stops treatment: they face the death risk and transmission of someone off ART. It is not "
                  "a count of patients at donor-supported sites, where support may be withdrawn thinly across more "
                  "people.")
 TREATMENT_TIP = ("Treatment the lost money would have paid for, each year the cut lasts, under the selected scenario "
@@ -1182,33 +1114,6 @@ def service_rows(res) -> tuple:
     return show, _service_rows(show)
 
 
-def coverage_summary(rows: pd.DataFrame) -> tuple:
-    """(average coverage drop by 2030 in points, number of diseases, worst service row or None). D3: the services with a
-    coverage measure (as in the service table; HIV testing & care and prevention have none) are averaged within each
-    disease first (HIV, TB, malaria, vaccines), then the diseases are averaged equally, so a disease with three
-    services does not outweigh one with a single service."""
-    d = rows[rows["cov_ok"] & ~rows["line"].isin(hm.LINKED) & (rows["line"] != "hiv_prev")]
-    if d.empty:
-        return np.nan, 0, None
-    by_disease = d.groupby("bucket")["drop"].mean()
-    return float(by_disease.mean()), len(by_disease), d.loc[d["drop"].idxmax()]
-
-
-def coverage_card(rows: pd.DataFrame) -> tuple:
-    """The third headline card: the average coverage drop by 2030 (services averaged within each disease, then the
-    diseases equally), and the largest single service drop."""
-    avg, n, worst = coverage_summary(rows)
-    if not n:
-        return ("Coverage Change", "n/a", "", "no service with a coverage measure", "")
-    tip = (f"Coverage today minus coverage in {LAST_YEAR}, in percentage points: the services in the table below are "
-           f"averaged within each disease first, then the {n} diseases count equally. Largest single drop: "
-           f"{worst['name']} ({cov_pair(worst['cov0'], worst['after'])}). Coverage is the share of people who need a "
-           "service who get it; the drop is the people losing it ÷ the people in need.")
-    big = "<0.1" if 0 < abs(avg) < 0.05 else _pts(avg).replace(" pts", "")
-    return ("Average Coverage Drop", big, "points",
-            f"by {LAST_YEAR}, {n} diseases weighted equally · largest: {worst['name']} {_pts(worst['drop'])}", tip)
-
-
 def _hero_cards_html(iso3: str, res: dict, ctl: dict) -> str:
     """The three headline cards. Each number is computed exactly as the table's Total row computes it (aid lost,
     people, deaths); the detail is in each card's hover text."""
@@ -1252,8 +1157,7 @@ def _hero_cards_html(iso3: str, res: dict, ctl: dict) -> str:
         ("People Losing a Service", num(ppl), "a year",
          f"incl. {num(parts[0][0])} {parts[0][1].rstrip('*')}" if parts else "", ppl_tip),
         ("Extra Deaths", num(rows["deaths_5y"].sum()), "",
-         f"{span} (range {rng(T['deaths_5y_lo'], T['deaths_5y_hi'])})", death_tip) if SHOW_DEATHS
-        else coverage_card(rows),
+         f"{span} (range {rng(T['deaths_5y_lo'], T['deaths_5y_hi'])})", death_tip),
     ]
     cells = "".join(                         # the detail stays in each card's hover text, with no ? icon
         f"<div class='ed-pill' title='{e(tip, quote=True)}'><span class='l'>{e(lbl)}"
@@ -1423,14 +1327,7 @@ def _country_results(iso3, country_name, ctl, sk, imf):
                      "external share of the country's spending on the disease), the loss is that pool x the share of "
                      "money lost.")
     notes += [f"{f[0].upper() + f[1:]}." for f in res["flags"]]
-    if not SHOW_DEATHS:
-        notes.append("Money and people are yearly averages over 2026-2030 (constant 2023 US$); coverage is today -> "
-                     "2030, as in the charts above; the Total row averages the services within each disease, then the diseases equally. HIV "
-                     "prevention has no single target group, so its people and coverage are not modelled (its money "
-                     "is kept in the totals). " + systems_note(ptab) + " HIV testing & care has no patients of its own, so it "
-                     "has no row: " + care_ct_note() + " Its money is in Other Aid.")
-    else:
-        notes.append("Money and people are yearly averages over 2026-2030 (constant 2023 US$); coverage is today -> 2030, "
+    notes.append("Money and people are yearly averages over 2026-2030 (constant 2023 US$); coverage is today -> 2030, "
                  "as in the charts above; extra deaths are the total "
                  "over 2026-2030 (deaths set in motion that fall in 2031-2035 are not included). HIV prevention turns "
                  "money into infections averted; deaths from those infections are counted in the year they happen "
@@ -1443,21 +1340,18 @@ def _country_results(iso3, country_name, ctl, sk, imf):
     ovc = show[show["line"] == "hiv_ovc"]
     all_aid = ap is not None and ap["all"]
     # two short lines on the page; the full explanation is the tooltip
-    full = ("Aid Lost here covers only HIV, TB, malaria and vaccine aid, the aid the model turns into services"
-            + (" and deaths" if SHOW_DEATHS else "")
+    full = ("Aid Lost here covers only HIV, TB, malaria and vaccine aid, the aid the model turns into services and "
+            "deaths"
             + (f"; the fiscal panel below counts all health aid lost under "
                f"{title_case(scn.display_name(scn.ANNOUNCED))}, so its figures are larger" if all_aid else "")
-            + ". Other Aid is money the model does not link to services" + (" or deaths" if SHOW_DEATHS else "")
-            + ": support for orphans and vulnerable "
+            + ". Other Aid is money the model does not link to services or deaths: support for orphans and vulnerable "
             "children" + (f" ({money(ovc['net_loss_usd'].sum())} a year lost)" if len(ovc) else "")
             + f" and the {1 - float(ptab.loc['hss_service_share', 'central']):.0%} of lost systems money (labs, staff, "
-            "monitoring, supply chain) that does not cut services."
-            + (" The deaths range is for the total, so it is narrower than adding the rows' ranges." if SHOW_DEATHS
-               else ""))
+            "monitoring, supply chain) that does not cut services. The deaths range is for the total, so it is "
+            "narrower than adding the rows' ranges.")
     short = ("Aid Lost covers only HIV, TB, malaria and vaccine aid"
              + ("; the fiscal panel below counts all health aid." if all_aid else ".")
-             + "<br>Other Aid is orphan support and systems money the model does not link to services"
-             + (" or deaths." if SHOW_DEATHS else ".")
+             + "<br>Other Aid is orphan support and systems money the model does not link to services or deaths."
              + (f"<br>{SERVICE_SPLIT_NOTE}" if split_note() else ""))
     st.markdown(f"<div class='ed-cap' title='{html.escape(full, quote=True)}'>{short}{th.help_icon()}</div>"
                 .replace("$", "&#36;"), unsafe_allow_html=True)
@@ -1559,7 +1453,7 @@ def _headline_items(res, ptab=None, basis: str = "Assumes the cut is sustained f
         ("Net Aid Lost", money(T["net"]), *net_aid_note(res, ptab)),
         ("People Losing a Service (per Year)", num(people_lost(res)), "all four diseases",
          "People-equivalents: the services the lost money would have paid for (aid lost ÷ cost per person, capped at "
-         "the people donors fund). HIV prevention has no single target group and is left out here."),
+         "the people donors fund). HIV prevention is counted in infections averted and left out here."),
     ]
     return [(title_case(lbl), val, title_case(sub), hlp) for lbl, val, sub, hlp in items]
 
@@ -1835,17 +1729,15 @@ def _service_table_html(rows: pd.DataFrame, country_name: str = "", T: dict | No
     care_ct = rows[rows["line"].isin(hm.LINKED)]
     rows = rows[~rows["line"].isin(hm.LINKED)]
     head = [("Service", ""), ("Donor Aid Now", AID_LABEL["table_base"]), ("Aid Lost", AID_LABEL["table_lost"]),
-            ("Cost per Person", ""), ("People Losing Service, per Year", ""), ("Coverage", f"now → {LAST_YEAR}")]
-    if SHOW_DEATHS:
-        head.append(("Extra Deaths, 2026-2030 Total", ""))
-    ncol = len(head)
+            ("Cost per Person", ""), ("People Losing Service, per Year", ""), ("Coverage", f"now → {LAST_YEAR}"),
+            ("Extra Deaths, 2026-2030 Total", "")]
     th_html = "".join(f"<th>{e(h)}" + (f"<br>{grey(e(s))}" if s else "") + "</th>" for h, s in head)
     body, prev = [], None
     for r in rows.itertuples():
         col = BUCKET_COLORS[r.bucket]
         if prev is not None and r.bucket != prev:
             body += _gain_rows(prev, gains)
-            body.append(f"<tr class='gap'><td colspan='{ncol}'></td></tr>")
+            body.append("<tr class='gap'><td colspan='7'></td></tr>")
         prev = r.bucket
         service = (f"<td class='svc' style='border-left:3px solid {col}'><span class='dot' style='background:{col}'>"
                    f"</span><b>{e(r.name)}</b><br>{grey(e(r.detail))}</td>")
@@ -1875,10 +1767,8 @@ def _service_table_html(rows: pd.DataFrame, country_name: str = "", T: dict | No
         short, tip = COST_CELL.get(r.line, (r.cost_unit, ""))
         unit = (f"<span title='{e(tip, quote=True)}'>{e(short)}{th.help_icon()}</span>" if tip
                 else e(short).replace('per infection averted', 'per infection<br>averted'))
-        cost_cell = f"<span class='big'>{e(r.cost_big)}</span><br>{grey(unit)}"
-        if r.line == "hiv_prev" and not SHOW_DEATHS:      # D4: money kept; no people, cost or coverage (no target group)
-            cost_cell, people, cov = nm, nm, nm
-        cells = [money(r.base_usd), money(r.net_loss_usd), cost_cell, people, cov] + ([deaths] if SHOW_DEATHS else [])
+        cells = [money(r.base_usd), money(r.net_loss_usd), f"<span class='big'>{e(r.cost_big)}</span><br>{grey(unit)}",
+                 people, cov, deaths]
         body.append("<tr>" + service + "".join(f"<td>{c}</td>" for c in cells) + "</tr>")
     if prev is not None:
         body += _gain_rows(prev, gains)
@@ -1888,25 +1778,21 @@ def _service_table_html(rows: pd.DataFrame, country_name: str = "", T: dict | No
     if T is not None:
         o_base, o_net = T["base"] - base_tot, T["net"] - net_tot
         if max(o_base, o_net) >= 0.005 * max(T["base"], 1.0):
-            body.append(f"<tr class='gap'><td colspan='{ncol}'></td></tr>")
+            body.append("<tr class='gap'><td colspan='7'></td></tr>")
             body.append("<tr><td class='svc' style='border-left:3px solid #cfcad6'><b>Other Aid</b><br>"
                         f"{grey(e(_other_aid_sub(not care_ct.empty)))}</td>"
-                        + "".join(f"<td>{c}</td>" for c in (money(max(o_base, 0)), money(max(o_net, 0)), "", nm, "")
-                                  + ((nm,) if SHOW_DEATHS else ()))
+                        + "".join(f"<td>{c}</td>" for c in (money(max(o_base, 0)), money(max(o_net, 0)), "", nm, "",
+                                                            nm))
                         + "</tr>")
         base_tot, net_tot, d_lo, d_hi = T["base"], T["net"], T["deaths_5y_lo"], T["deaths_5y_hi"]
     # total row (people exclude HIV prevention, whose unit is infections averted)
     ppl = rows.loc[rows["line"] != "hiv_prev", "units_lost"].sum()
-    avg, n_cov, _ = coverage_summary(rows)
-    cov_tot = (f"<b>{'&lt;0.1 pts' if 0 < abs(avg) < 0.05 else _pts(avg)}</b><br>{grey(f'average of {n_cov} diseases')}"
-               if n_cov else "")
     total = ["<td class='svc'><b>Total</b></td>", f"<td><b>{money(base_tot)}</b></td>",
              f"<td><b>{money(net_tot)}</b></td>", "<td></td>", f"<td><b>{num(ppl)}</b></td>",
-             f"<td>{cov_tot}</td>"] + ([f"<td><b>{num(rows['deaths_5y'].sum())}</b><br>{grey(rng(d_lo, d_hi))}</td>"]
-                                      if SHOW_DEATHS else [])
+             "<td></td>", f"<td><b>{num(rows['deaths_5y'].sum())}</b><br>{grey(rng(d_lo, d_hi))}</td>"]
     body.append("<tr class='tot'>" + "".join(total) + "</tr>")
     return ("<div class='ed-nyt-wrap'><table class='ed-nyt'><colgroup><col style='width:26%'>"
-            + f"<col style='width:{74 / (ncol - 1):.1f}%'>" * (ncol - 1) + "</colgroup><thead><tr>" + th_html + "</tr></thead><tbody>"
+            + "<col style='width:12.3%'>" * 6 + "</colgroup><thead><tr>" + th_html + "</tr></thead><tbody>"
             + "".join(body) + "</tbody></table></div>").replace("$", "&#36;")
 
 
@@ -2219,7 +2105,7 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
     F = res["fiscal"]
     stress = (f" {interest_text(F)}, so the debt-stress factor is {F['stress_factor']:.2f} (assumption: 1 at 10% of "
               "revenue or less, falling to 0.25 at 40%; no study sets these thresholds).")
-    st.subheader(f"Can {country_name} Replace the Lost Aid?",
+    st.subheader(f"Can {country_name} Fill the Gap?",
                  help=_esc("All three numbers come from the same run as the headline, as averages per year over "
                            "2026-2030 (2030 shown underneath when it differs). Backfill capacity (fiscal space) = "
                            "government health spending x (strong-year growth minus typical growth) x a debt-stress "
@@ -2257,23 +2143,23 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
     fig = go.Figure()
     names = [n for n, _ in views][::-1]
     vals = [v for _, v in views][::-1]
-    fig.add_trace(go.Bar(y=names, x=[v["gap"] for v in vals], orientation="h", width=0.62, name="Aid lost",
+    fig.add_trace(go.Bar(y=names, x=[v["gap"] for v in vals], orientation="h", width=0.62, name="Gap",
                          marker=dict(color=th.tint(LOSS, 0.18)), hoverinfo="skip", showlegend=False))
     fig.add_trace(go.Bar(y=names, x=[v["filled"] for v in vals], base=[0] * len(vals), orientation="h", width=0.42,
-                         name="Replaced by the government", marker=dict(color=th.BLUE),
+                         name="Filled by the government", marker=dict(color=th.BLUE),
                          text=[money(v["filled"]) if v["filled"] > 0.02 * xmax else "" for v in vals],
                          textposition="inside", insidetextanchor="middle", textfont=dict(color="white"),
                          customdata=[money(v["filled"]) for v in vals],
-                         hovertemplate="%{y}: replaced by the government %{customdata}<extra></extra>"))
+                         hovertemplate="%{y}: filled by the government %{customdata}<extra></extra>"))
     fig.add_trace(go.Bar(y=names, x=[v["left"] for v in vals], base=[v["filled"] for v in vals], orientation="h",
-                         width=0.42, name="Not replaced", marker=dict(color=LOSS),
+                         width=0.42, name="Gap left", marker=dict(color=LOSS),
                          # inside label only when part is replaced (otherwise it repeats the total shown at the end)
                          text=[money(v["left"]) if v["left"] > 0.02 * xmax and v["filled"] > 0 else "" for v in vals],
                          textposition="inside", insidetextanchor="middle", textfont=dict(color="white"),
                          customdata=[money(v["left"]) for v in vals],
-                         hovertemplate="%{y}: not replaced %{customdata}<extra></extra>"))
+                         hovertemplate="%{y}: gap left %{customdata}<extra></extra>"))
     fig.add_trace(go.Scatter(y=names, x=[v["gap"] for v in vals], mode="text", showlegend=False, hoverinfo="skip",
-                             text=["  " + money(v["gap"]) + " lost" for v in vals], textposition="middle right",
+                             text=["  " + money(v["gap"]) + " gap" for v in vals], textposition="middle right",
                              textfont=dict(color=INK), cliponaxis=False))
     if on_scale:
         fig.add_vline(x=cap, line=dict(color=INK, width=1.5, dash="dash"))
@@ -2282,7 +2168,7 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
                            bgcolor=th.tint(th.SURFACE, 0.85))
     fig.update_layout(barmode="overlay", bargap=0.35, legend=dict(orientation="h", y=-0.18, x=0))
     _layout(fig, h=190 + 70 * len(views),
-            title=_title(th.title_sub("Aid Lost and the Government Response", f"US$ per year; {aid_note}")),
+            title=_title(th.title_sub("The Gap and the Government Response", f"US$ per year; {aid_note}")),
             xaxis=dict(range=[0, xmax], nticks=4, tickangle=0, tickprefix="$"), yaxis=dict(type="category"),
             margin=dict(l=10, r=90, t=70, b=10))
     note = (None if on_scale or cap <= 0 else
@@ -2483,7 +2369,7 @@ def cross_country(sk, ctl, iso3, names) -> pd.DataFrame:
          f"Net Aid Lost {money(tot['net_loss_usd'])}"),
         ("People Losing a Service per Year", num(tot["people_lost"]),
          "People-equivalents: the services the lost money would have paid for (aid lost ÷ cost per person, capped at "
-         "the people donors fund). HIV prevention, which has no single target group, is left out. Totals add up each "
+         "the people donors fund). HIV prevention, counted in infections averted, is left out. Totals add up each "
          "country's central estimate.", ""),
         ("HIV and TB Treatment Lost per Year", num(tot["people_lost_HIV"] + tot["people_lost_TB"]),
          "People-equivalents on HIV treatment, PMTCT and TB treatment.", ""),
