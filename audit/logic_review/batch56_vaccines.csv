@@ -619,3 +619,10 @@ MUS,PCV,pcvc,,,98.0,,,,,,,,,0.8115853209105774,,,1.0,,AFR,,,,,,,0.00190867517033
 MUS,Rota,rotac,,,90.0,,,,,,,,,0.8115853209105774,,,1.0,,AFR,,,,,,,0.0006439835786379178,0.0004630645752278713,0.0008822049170176337,not in VIMC: WHO region AFR median of passing countries,True,True
 MUS,Measles,mcv1,,,97.0,,,,,,,,,0.8115853209105774,,,0.8818456333642462,,AFR,,,,,,,0.019793661381936604,0.014360202280837734,0.02803524615114187,not in VIMC: WHO region AFR median of passing countries,True,True
 MUS,Rubella,rcv1,,,97.0,,,,,,,,,0.8115853209105774,,,1.0,,AFR,,,,,,,0.0005466282405269651,0.0,0.0018668729621378129,not in VIMC: WHO region AFR median of passing countries,True,True
+PAN,HepB,hepb3,,,80.0,,,,,,,,,,,,0.005397816370623899,,AMR,,,,,,,0.00134894923447385,0.00034392783196595,0.0025965973828493997,not in VIMC: WHO region AMR median of passing countries,True,True
+PAN,Hib,hib3,,,80.0,,,,,,,,,,,,1.0,,AMR,,,,,,,0.0004493203210976,0.0002772374093848,0.0006609965092565,not in VIMC: WHO region AMR median of passing countries,True,True
+PAN,PCV,pcvc,,,77.0,,,,,,,,,,,,1.0,,AMR,,,,,,,0.0004859147071144,0.0002412659005736,0.0007678257478543,not in VIMC: WHO region AMR median of passing countries,True,True
+PAN,Rota,rotac,,,87.0,,,,,,,,,,,,1.0,,AMR,,,,,,,0.0001935348748511,0.00011756545478,0.0004067298206084,not in VIMC: WHO region AMR median of passing countries,True,True
+PAN,Measles,mcv1,,,87.0,,,,,,,,,,,,0.887594966970767,,AMR,,,,,,,0.0074926253070104,0.0057968154918162,0.0100018855784384,not in VIMC: WHO region AMR median of passing countries,True,True
+PAN,Rubella,rcv1,,,87.0,,,,,,,,,,,,1.0,,AMR,,,,,,,0.0002746732997661,0.0,0.0009258330155518,not in VIMC: WHO region AMR median of passing countries,True,True
+PAN,YF,yfv,,,5.0,,,,,,,,,,,,0.0663497469134014,,AMR,,,,,,,0.0007041617520138,0.0,0.0030767899254928,not in VIMC: WHO region AMR median of passing countries,True,True

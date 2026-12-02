@@ -69,17 +69,17 @@ Country columns used (`country_inputs.csv`):
 | U5MR | `sh_dyn_mort` | 50 if missing (legacy vaccine rule only) |
 | deaths averted per fully immunized child | `imm_dpc` (`_lo`, `_hi`), `imm_dpc_lag0` .. `imm_dpc_lag9`, `imm_dpc_beyond_window`, `imm_q5_ratio`, `imm_antigens`, `imm_dpc_source` | Batch 5+6 V2: VIMC deaths averted per vaccinated child (Toor et al. 2021, supplementary data) summed over the routine antigens the country uses, x the WPP Q5 2026-30 / 2015-19 ratio; `_lag<k>` = the part falling k years after vaccination (`audit/batch56_vaccines.py`; `batch34_inputs.py --vaccines`); if missing, the legacy rule applies |
 | ART site cost | `art_site_cost` (`_lo`, `_hi`, `_source`, `_year`) | US$ per patient-year at site level, 2023 US$ (`batch34_inputs.py --art`; `audit/batch34_art_costs.py`) |
-| ART cost per patient-year used | `art_cost_full` (`_lo`, `_hi`, `_source`, `_year`) | 2023 US$: min(GHCC-based full cost, observed treatment spending per person on ART; where that is missing, GHCC-based x the WHO-region median ratio), floored at the higher of the country's ARVs + one viral load test (Stover HIV unit cost database, 2024 US$ x 0.971 CPI-U) and US$57.08, gated 50-600 on the final value (`batch34_inputs.py --art-full`; `audit/batch4b_art_check.py`) |
+| ART cost per patient-year used | `art_cost_full` (`_lo`, `_hi`, `_source`, `_year`) | 2023 US$: min(GHCC-based full cost, observed treatment spending per person on ART; where that is missing, GHCC-based x the WHO-region median ratio), floored at the higher of the country's ARVs + one viral load test (Stover HIV unit cost database, 2024 US$ x 0.971 CPI-U) and US$57.08, gated 50-600 on the final value, then raised to PEPFAR's Care & Treatment spending per person on ART where higher (8 countries) (`batch34_inputs.py --art-pepfar`; `audit/batch4b_art_check.py`, `audit/pepfar_art_floor.py`) |
 | TB course costs | `tb_ds_cost`, `tb_dr_cost` (`_lo`, `_hi`, `_source`), `tb_cost_year` | US$ per treatment course, provider, 2023 US$ (`batch34_inputs.py --tb`; `audit/batch34_tb_costs.py`) |
 | RR-TB share and enrolment | `tb_rr_share`, `tb_rr_cov` (`tb_rr_source`) | WHO 2024: RR-TB incidence / all-forms incidence; RR patients started on treatment / RR incidence, capped at 1 |
 | external share of public malaria spending | `donor_share_malaria_prev` (`_source`, `_year`) | 0-1: GHED dis13_ext_usd / (dis13_ext_usd + dis13_gghed_usd), latest year; WHO-region median where missing; used for bednets and spraying (Batch 4b item 3; `batch34_inputs.py --donor`) |
 | external share of disease spending | `donor_share_<hiv|tb|malaria|imm>` (`_source`, `_year`) | 0-1. HIV, malaria and immunization: GHED external funding on the disease / all spending on it (EXT x dis11_ext_ext / 100 / dis11; the same with dis13; hc62_ext / hc62), latest year; malaria is used for treatment (mal_cm). TB: WHO TB financing, funding received from the Global Fund, USAID and other grants / all received (2024; 2025 expected funding if missing). WHO-region median where missing (`batch34_inputs.py --donor`; `audit/batch34_donor_share.py`) |
 | split of unspecified money | `unspec_<hiv|tb|malaria>_<treatment|prevention|testing|rssh|pm>` (`_source`) | shares 0-1 summing to 1 per disease: Global Fund grant budgets by module, GC7 (`batch34_inputs.py --shares`; `audit/batch34_gf_shares.py`); WHO-region median where the country has no grant |
 | trends | `trend_u5mr`, `trend_malaria_deaths` | yearly change (shares); -0.009 if missing. `trend_u5mr`: UN IGME under-5 mortality 2010-2019. `trend_malaria_deaths`: WHO estimated malaria deaths (GHO `MALARIA_EST_DEATHS`) 2015-2024, log-linear fit (at least 5 positive years), clipped to ±5% a year (the clip is an assumption); 0 where WHO has no series (built by `malaria_inputs.py`) |
-| GDP per person | `gdp_pc` | 1,000 if missing |
+| GDP per person | `gdp_pc` (`_year`, `_source`) | WHO GHED GDP per person 2023, constant 2023 US$ (`ghed_inputs.py`); 1,000 if missing |
 | income group | `income_group` | `low_income`, `lower_middle_income`, `upper_middle_income` |
-| GHES | `ghes_2023` | government health spending, US$ |
-| growth | `ghes_growth_median`, `ghes_growth_p75`, `ghes_growth_p90` | shares a year; 0 if missing |
+| GHES | `ghes_2023` (`_year`, `_source`) | domestic general government health expenditure (GGHE-D), WHO GHED 2023, constant 2023 US$ (`ghed_inputs.py`) |
+| growth | `ghes_growth_median`, `ghes_growth_p75`, `ghes_growth_p90` (`ghes_growth_source`) | real yearly growth of GGHE-D (WHO GHED, constant 2023 US$, consecutive years 2001-2023), shares a year; 0 if missing |
 | interest | `interest_pct_revenue` (`_year`, `_source`) | % of revenue; never missing: per country the more recent of World Bank WDI `GC.XPN.INTP.RV.ZS` and IMF WEO October 2026 net interest (primary minus overall balance, `datasets/IMF_WEO_Oct2026_GG_balances_2026-10-13.csv`; ties: World Bank); the income-group median where neither (`fiscal_inputs.py`). The GDP, revenue and expenditure series in `macro_data/` carry no recorded WEO vintage; their projection horizon ends in 2031, consistent with the October 2026 release |
 | MOU | `mou_us_ref`, `mou_us_2026` .. `mou_us_2030` | nominal US$ |
 
@@ -306,7 +306,12 @@ and the positive nonservice amounts, each as a separate amount (nonservice[care]
   `datasets/Goals/Unit costs 11april2025.xlsx`, tab UCdatabase; 2024 US$ x 304.702 / 313.689 = x 0.971 to 2023
   US$; South Africa's ARVs from its national tender NDoH HP13-2025ARV, US$33.89 a year, which is lower, giving
   US$45.55) and (ii) US$57.08 (TLD US$45 + Roche viral load US$9.40 in 2015 US$ x CPI-U), which binds only for South
-  Africa; applied to min(a, candidate); then clipped to 50-600 (the gate is on the final value).
+  Africa; applied to min(a, candidate); then clipped to 50-600 (the gate is on the final value). Second floor (unit-cost
+  review, Nov 2026): the value is raised to PEPFAR's own Care & Treatment spending per person on ART where that is higher
+  (C&T expenditure, all interaction types, FY2022-24 in 2023 US$ via CPI-U / Q4 TX_CURR summed over the same years;
+  data.pepfar.gov; `audit/pepfar_art_floor.py` -> `audit/logic_review/pepfar_art_floor.csv`; `batch34_inputs.py
+  --art-pepfar`). It is PEPFAR money only, so the full cost cannot be lower; it never lowers a value. It binds for AGO,
+  DOM, JAM, NAM, RWA, SLE, SSD, SWZ; art_cost_full_lo is the raised value and art_cost_full_hi is at least it.
   Draw: with m = uc_art_mult, cost = art_cost_full x m if m <= 1, else art_cost_full x (1 + (m - 1) x
   (art_cost_full_hi / art_cost_full - 1) / 0.38), where art_cost_full_hi = the higher of (a) and the candidate,
   clipped to [art_cost_full, 600]; no markup is applied again. Only if `art_cost_full` is missing: `art_site_cost` x
@@ -322,7 +327,12 @@ and the positive nonservice amounts, each as a separate amount (nonservice[care]
   a column is missing: tb_ds_cost or tb_dr_cost for the income group from `unit_cost_reference.csv`. An income group
   other than low or lower-middle uses upper-middle; a missing group is guessed from GDP per person (< 1,150 low,
   < 4,500 lower-middle, else upper-middle). These values are already 2023 US$.
-- **mal_itn** = uc_itn; **mal_irs** = uc_irs; **mal_cm** = uc_mal_cm; **imm** = uc_imm.
+- **mal_itn** = uc_itn; **mal_cm** = uc_mal_cm; **imm** = uc_imm.
+- **mal_irs** = the country's `irs_cost` from `unit_cost_reference.csv` (full IRS program cost per person protected,
+  inflated from its cost_year by CPI-U to 2023) x uc_irs_mult, for 14 countries (unit-cost review, Nov 2026): Yukich et
+  al. 2022 (2017 campaigns) for GHA, MLI, MOZ, UGA, ZMB; the PMI/RTI 12-country analysis (mean of 2008-10) for AGO, BEN,
+  BFA, ETH, LBR, MDG, MWI, RWA, SEN. Elsewhere uc_irs. No markup (these are full program costs). The implied IRS
+  coverage above uses this cost.
 
 **Units lost** in year t, for each direct line:
 - **Money.** n = N_t[l], with base b = E_base[l] and test base tb = E_base[l].
@@ -626,3 +636,4 @@ year, 82 countries:
 On the engine committed when the workbook was made this reproduces the team's results PDF exactly (deaths 898,897 /
 199,893 / 0 / 506,894, every coverage, unit, range and rule value). The page shows results on the current engine.
 `prepare_model.py --precompute-only` refreshes these files; `tests/test_allocation.py` fails if they are stale.
+

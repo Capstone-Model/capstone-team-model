@@ -8,6 +8,7 @@ from the evidence tables in audit/logic_review/ (which are built from the raw da
     python batch34_inputs.py --donor      # item 6 (IMP-04): external (donor) share of disease spending, for the cap rule
     python batch34_inputs.py --art-full   # Batch 4b item 2 (L-50): ART cost per patient-year = min(GHCC-based, observed spending), floored and gated
     python batch34_inputs.py --art-full56 # Batch 5+6 item A1: the same with the observed-spending validity test, the Rosen-based floor and the gate on the final value
+    python batch34_inputs.py --art-pepfar # Unit-cost review (Nov 2026): --art-full, then raised to PEPFAR Care & Treatment spending per person on ART where higher (the current rule)
     python batch34_inputs.py --donor56    # Batch 5+6 items A2-A3: external share of PUBLIC spending for HIV and immunization; intervention-specific donor shares for the malaria lines
     python batch34_inputs.py --vaccines   # Batch 5+6 item V2: deaths averted per fully immunized child (VIMC) and their timing
     python batch34_inputs.py --tb-programme  # TB redesign (Nov 2026): external share of national TB programme funding (audit/tb_programme.py)
@@ -87,6 +88,23 @@ def apply_art_full(ci: pd.DataFrame) -> pd.DataFrame:
     ci["art_cost_full"], ci["art_cost_full_lo"], ci["art_cost_full_hi"] = t.final_cost, t.final_lo, t.final_hi
     ci["art_cost_full_source"] = t.final_source
     ci["art_cost_full_year"] = 2023
+    return ci
+
+
+def apply_art_pepfar(ci: pd.DataFrame) -> pd.DataFrame:
+    """Unit-cost review (11 Nov 2026): the Batch 4b ART cost (batch4b_art_check.csv, as --art-full), then raised to
+    PEPFAR's own Care & Treatment spending per person on ART where that is higher (pepfar_art_floor.csv, built by
+    audit/pepfar_art_floor.py). Starts from the Batch 4b table each time, so running it twice changes nothing."""
+    ci = apply_art_full(ci)
+    p = pd.read_csv(EV / "pepfar_art_floor.csv").set_index("iso3").reindex(ci.index)
+    fl = p.pepfar_ct_per_patient
+    up = fl.notna() & (fl > ci.art_cost_full)
+    ci.loc[up, "art_cost_full"] = fl[up]
+    ci.loc[up, "art_cost_full_lo"] = fl[up]
+    ci.loc[up, "art_cost_full_hi"] = np.maximum(ci.loc[up, "art_cost_full_hi"], fl[up])
+    ci.loc[up, "art_cost_full_source"] = (ci.loc[up, "art_cost_full_source"] + "; raised to PEPFAR Care & Treatment "
+                                          "spending per person on ART " + fl[up].round(0).astype(int).astype(str)
+                                          + " (FY2022-24, data.pepfar.gov; audit/pepfar_art_floor.py)")
     return ci
 
 
@@ -175,6 +193,8 @@ def main():
         ci, done = apply_art_full(ci), done + ["art-full"]
     if "--art-full56" in sys.argv:
         ci, done = apply_art_full56(ci), done + ["art-full56"]
+    if "--art-pepfar" in sys.argv:
+        ci, done = apply_art_pepfar(ci), done + ["art-pepfar"]
     if "--donor56-hiv-imm" in sys.argv:
         ci, done = apply_donor56_hiv_imm(ci), done + ["donor56-hiv-imm"]
     if "--donor56-malaria" in sys.argv:

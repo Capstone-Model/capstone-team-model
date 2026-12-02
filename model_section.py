@@ -598,12 +598,13 @@ def donor_scenario_select(ci, iso3, country_name, widget_key, label="Donor Scena
 
 
 def backfill_regression_text(reg) -> str:
-    """'Across N countries, first-last, governments did not replace falling aid (theta per $1, 95% CI lo to hi).'
-    Every value comes from regressions.json (fiscal_replacement)."""
+    """'Across N countries, first-last, governments did not, on average, replace falling aid (theta,
+    95% CI lo to hi).' Every value comes from regressions.json (fiscal_replacement)."""
     r = reg["fiscal_replacement"]
     th_c, th_lo, th_hi = hm.theta_historical(reg)
-    return (f"Across {r['n_countries']} countries, {r['years'][0]}-{r['years'][1]}, governments did not replace falling "
-            f"aid ({th_c:+.2f} per $1, 95% CI {th_lo:+.2f} to {th_hi:+.2f}).")
+    return (f"Across {r['n_countries']} countries, {r['years'][0]}-{r['years'][1]}, governments did not, on average, "
+            f"replace falling aid (θ = {th_c:+.2f} per $1, 95% CI "
+            f"{th_lo:+.2f} to {th_hi:+.2f}).")
 
 
 # The model parameters offered in Advanced, in plain words. The rest of model_params.csv (legacy switches, regional
@@ -1082,9 +1083,10 @@ def _hero_cards_html(iso3: str, res: dict, ctl: dict) -> str:
                f"{money(T['gross'])} a year"
                + (f" ({T['gross'] / T['base']:.0%} of the {money(T['base'])} a year these four diseases receive now)"
                   if T["base"] else "") + f"; the government replaces {money(T['replaced'])} a year. ")
+    _yrs = _inputs()["reg"]["fiscal_replacement"]["years"]
     aid_tip += ("The rest is lost to services. " if T["replaced"] > 0 else
-                "In past aid declines (2001-2023), governments on average did not increase their own health spending "
-                "to compensate. ")
+                f"In past aid declines ({_yrs[0]}-{_yrs[1]}, WHO Global Health Expenditure Database), governments on "
+                "average did not increase their own health spending to compensate. ")
     if ctl["preset"] == scn.ANNOUNCED:
         ap = announced_path(iso3)
         if ap["all"]:
@@ -1438,6 +1440,12 @@ def _per_million_cards(iso3: str, ptab_json: str, trend: bool, country_name: str
         if c is None:                                   # no aid for this disease in the country
             out.append({**base, "unit": "", "people": "", "people_n": None, "cov_n": None, "coverage": "n/a",
                         "deaths": "", "no_deaths": f"No {word} aid in {country_name}", "foot": ""})
+            continue
+        if not np.isfinite(c["people"]):                # aid exists but reaches no modelled service (e.g. all of it
+            out.append({**base, "unit": "", "people": "", "people_n": None, "cov_n": None,   # systems money)
+                        "coverage": "n/a", "deaths": "", "foot": "",
+                        "no_deaths": f"{country_name}'s {word} aid ({money(c['aid_usd'])} a year) funds no service "
+                                     "the model counts people for (systems or unspecified money)"})
             continue
         spread = f"Spread across all {word} services in proportion to current aid"
         if c["scaled"]:
@@ -1992,16 +2000,13 @@ def _fiscal_sentence(res, F: dict, country_name: str, fiscal_t) -> str:
 
 def health_share_pill(F) -> tuple:
     """(label, value, tooltip, note) for health's share of government spending (one definition: health_share)."""
-    v, y, est = F.get("ghes_pct_gov_spend"), F.get("ghes_pct_gov_spend_year"), F.get("ghes_pct_gov_spend_estimated")
+    v, y = F.get("ghes_pct_gov_spend"), F.get("ghes_pct_gov_spend_year")
     if v is None or pd.isna(v):
-        return ("Health Share of Government Spending", "n/a", "No World Bank figure and no IHME / IMF data to estimate it.",
-                "Abuja Target: 15%")
-    if est:
-        return (f"Health Share of Government Spending, {y} (estimated)", f"{v:.1f}%",
-                "World Bank figure not available; estimated from IHME and IMF data.", "Abuja Target: 15%")
+        return ("Health Share of Government Spending", "n/a",
+                "The WHO Global Health Expenditure Database has no figure for this country.", "Abuja Target: 15%")
     return (f"Health Share of Government Spending, {y}", f"{v:.1f}%",
-            "Government health spending ÷ all government spending (World Bank WDI, WHO Global Health Expenditure "
-            "Database).", "Abuja Target: 15%")
+            "Domestic government health spending ÷ all government spending (WHO Global Health Expenditure Database).",
+            "Abuja Target: 15%")
 
 
 def interest_text(F: dict) -> str:
@@ -2021,7 +2026,8 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
                  help=_esc("All three numbers come from the same run as the headline, as averages per year over "
                            "2026-2030 (2030 shown underneath when it differs). Backfill capacity (fiscal space) = "
                            "government health spending x (strong-year growth minus typical growth) x a debt-stress "
-                           "factor." + stress + " Growth rates are real (constant 2023 US$) from IHME, 2001-2023; "
+                           "factor." + stress + " Government health spending and its real growth rates (constant 2023 US$, "
+                           "2001-2023) are from the WHO Global Health Expenditure Database; "
                            "interest is the more recent of World Bank WDI interest payments and IMF WEO net "
                            "interest (primary minus overall balance), or the income-group median where neither "
                            "exists."))
@@ -2034,7 +2040,8 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
     aid_note = AID_LABEL["fiscal"](what)
     st.markdown(th.pills_html([
         ("Government Health Spending (2023)", money(F["ghes"]),
-         "IHME, constant 2023 US$",
+         "Domestic general government health expenditure (GGHE-D), WHO Global Health Expenditure Database, constant "
+         "2023 US$",
          f"{F['ghes_pct_gdp']:.1f}% of GDP" if not pd.isna(F["ghes_pct_gdp"]) else ""),
         ("Aid Lost as % of Government Health Spending", pct_smart(G / F["ghes"]) if F["ghes"] else "n/a",
          f"{what} lost per year (gross, average 2026-2030) ÷ government health spending, 2023", aid_note),
@@ -2082,7 +2089,8 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
             margin=dict(l=10, r=90, t=70, b=10))
     note = (None if on_scale or cap <= 0 else
             f"Backfill capacity (fiscal space), {money(cap)} a year, is off the scale of this chart.")
-    chart(fig, source="IHME Government health spending, 2001-2023", note=note)
+    chart(fig, source="WHO Global Health Expenditure Database (government health spending, 2023; growth 2001-2023)",
+          note=note)
 
 
 # --------------------------------------------------------------------------- #
@@ -2090,9 +2098,11 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
 # --------------------------------------------------------------------------- #
 WHO_MALARIA_DEATHS_2024 = 610_000      # WHO World Malaria Report 2025: estimated malaria deaths worldwide in 2024
 DATA_YEARS = [   # (input, column holding each country's year or None, fixed years, source, column holding the source)
-    ("Aid baseline (what a scenario cuts)", None, "2023", "IHME DAH or OECD CRS (data source toggle)", None),
-    ("Government health spending", None, "2023", "IHME health spending database", None),
-    ("Health share of government spending", "sh_xpd_ghed_ge_zs_year", None, "World Bank WDI (WHO GHED)", None),
+    ("Aid baseline (what a scenario cuts)", None, "2023", "OECD CRS or IHME DAH (data source toggle)", None),
+    ("Government health spending", "ghes_2023_year", None, "WHO Global Health Expenditure Database", None),
+    ("Health share of government spending", "health_share_year", None, "WHO Global Health Expenditure Database",
+     None),
+    ("GDP per person", "gdp_pc_year", None, "WHO Global Health Expenditure Database (constant 2023 US$)", None),
     ("People living with HIV", "plhiv_year", None, "UNAIDS / WHO", "plhiv_source"),
     ("ART coverage", "sh_hiv_artc_zs_year", None, "UNAIDS / WHO", "sh_hiv_artc_zs_source"),
     ("PMTCT coverage", "sh_hiv_pmtc_zs_year", None, "UNAIDS / WHO", "sh_hiv_pmtc_zs_source"),
@@ -2222,9 +2232,22 @@ def _all_country_results(sk, ctl) -> pd.DataFrame:
     return _run_all(sk, ctl["fiscal_t"], ctl["ptab_json"], ctl["trend"])
 
 
-# what share of the aid the dashboard's countries cover (IHME DAH 2023, elim_ch == 0; audit/scope_share_2023.py)
-SCOPE_NOTE = ("The 71 dashboard countries receive about 89% of the HIV, TB, malaria and vaccine aid that IHME assigns "
-              "to a country (2023); aid coded to global or unallocated programs (about 24% more) is not included.")
+# what share of the aid the dashboard's countries cover, by aid data source. IHME: DAH 2023, elim_ch == 0
+# (audit/scope_share_2023.py). OECD: HIV + TB + malaria money (Baseline x base shares) in the OECD workbook's
+# Base_Projection, the 71 countries / all recipient countries (0.93); the OECD areas have no separate vaccine line.
+SCOPE_NOTES = {
+    "ihme": ("The 71 dashboard countries receive about 89% of the HIV, TB, malaria and vaccine aid that IHME assigns "
+             "to a country (2023); aid coded to global or unallocated programs (about 24% more) is not included."),
+    "oecd": ("The 71 dashboard countries receive about 93% of the HIV, TB and malaria aid that the OECD records for "
+             "individual recipient countries (2023, the team's OECD workbook); aid to regional or global programs is "
+             "not included."),
+}
+
+
+def scope_note() -> str:
+    return SCOPE_NOTES[source()]
+
+
 ALL_RANGE_TIP = ("Totals add up each country's central estimate. The range is the " + RANGE_LABEL + ": the "
                  "2.5th-97.5th percentile of the all-country total over the 400 draws (the same draws in every "
                  "country). " + RANGE_TIP)
@@ -2258,7 +2281,7 @@ def cross_country(sk, ctl, iso3, names) -> pd.DataFrame:
     st.markdown(th.pills_html([
         (f"Aid Lost per Year, MOU Countries With Funding Data ({len(A)})" if is_mou
          else f"Aid Lost per Year, {len(A)} of {len(names)} Countries", money(tot["gross_loss_usd"]),
-         "HIV, TB, malaria and vaccine aid removed by the scenario. " + SCOPE_NOTE,
+         "HIV, TB, malaria and vaccine aid removed by the scenario. " + scope_note(),
          f"Net Aid Lost {money(tot['net_loss_usd'])}"),
         ("People Losing a Service per Year", num(tot["people_lost"]),
          "People-equivalents: the services the lost money would have paid for (aid lost ÷ cost per person, capped at "
@@ -2524,8 +2547,8 @@ def _brief_html(country_name, preset, resp_label, items, cards, figs, opts=None)
 <h2>The Headline</h2><div class="grid">{stats}</div>
 <h2>What Every US$1 Million Cut Does, by Disease</h2><div class="cards">{card_html}</div>
 <h2>Coverage and Deaths</h2>{''.join(charts)}
-<div class="foot">Generated {_dt.date.today():%d %B %Y} from the Health Financing dashboard. Sources: IHME Development
-Assistance for Health and health spending; World Bank WDI; WHO and UNAIDS series via Gapminder. Ranges are the range across
+<div class="foot">Generated {_dt.date.today():%d %B %Y} from the Health Financing dashboard. Sources: {e(hm.SOURCE_NAMES[source()])}
+(aid); WHO Global Health Expenditure Database (health spending); World Bank WDI; WHO and UNAIDS series via Gapminder. Ranges are the range across
 parameter values (400 Monte Carlo draws); they exclude uncertainty in the data and in the model's structure, which is
 larger. Scenario estimates, not forecasts.</div>
 </body></html>"""

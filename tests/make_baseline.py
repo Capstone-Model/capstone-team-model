@@ -38,9 +38,18 @@ TB (logic review L-13, L-12, L-10): untreated HIV+ TB case fatality follows WHO 
 weighted by ART coverage) instead of 0.62 x (1 - 0.3a); the detection rate is capped at 100%; the unused TB death
 trend was removed. Entries with TB results were refreshed:  python tests/make_baseline.py --tb
 
+Unit-cost review (Nov 2026): ART is raised to PEPFAR's Care & Treatment spending per person on ART where higher (8
+countries, none in the baseline) and indoor spraying uses country costs for 14 countries (Mozambique in the baseline);
+refreshed with  python tests/make_baseline.py --batch34 "HIV,Malaria"  (21 of 99 entries, all MOZ; only malaria lines
+moved).
+
 Interest (audit I-26): the debt-stress factor now uses the more recent of World Bank and IMF WEO interest-to-revenue,
 so fiscal capacity changed; entries with a government response were refreshed, and entries with no response were
 checked to be unchanged:  python tests/make_baseline.py --fiscal
+
+WHO GHED (December 2026): government health spending, its real growth rates and the health share now come from the WHO
+Global Health Expenditure Database instead of IHME (ghed_inputs.py), so fiscal capacity changed again; refreshed with
+the same guarded command (--fiscal), which confirmed every entry with no government response is unchanged.
 
 ART death risk and HIV transmission (logic review L-01, L-41, Batch 2): the ART hazard is now the excess death risk by
 years since stopping ART from a CD4-stage cohort calculation (1.3-6.0% in years 1-5, up to 7.3% after), transmission is

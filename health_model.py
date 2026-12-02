@@ -136,10 +136,10 @@ _EXCESS_LOGGED: set = set()     # (iso3, line) pairs already logged as "donor mo
 # --------------------------------------------------------------------------- #
 # Aid data sources: the team's two announcement-based projection workbooks (announcement_model/workbook_inputs.py)
 # --------------------------------------------------------------------------- #
-SOURCES = {"ihme": "IHME", "oecd": "OECD"}
+SOURCES = {"oecd": "OECD", "ihme": "IHME"}
 SOURCE_NAMES = {"ihme": "IHME Development Assistance for Health, 2023",
                 "oecd": "OECD CRS health aid (gross ODA disbursements), 2023"}
-DEFAULT_SOURCE = "ihme"
+DEFAULT_SOURCE = "oecd"
 SOURCE_BASE_YEAR = 2023                # both workbooks project from 2023 alone
 
 
@@ -147,6 +147,33 @@ def source_dir(source: str | None, model_dir: Path = MODEL_DIR) -> Path:
     """model_data/sources/<source>/ (the source's aid inputs, precomputed All Countries files and allocation results);
     model_data/ itself for None (the legacy 2021-23 IHME inputs the tests are pinned to)."""
     return model_dir / "sources" / source if source else model_dir
+
+
+DONOR_SHARE_TAGS = ("hiv", "tb", "malaria", "malaria_prev", "imm")
+
+
+def fill_donor_share_gaps(ci: pd.DataFrame) -> pd.DataFrame:
+    """External (donor) shares still blank after the data build (a country outside dah_lines.csv when the audit scripts
+    ran, e.g. Panama, modelled only with OECD data) get the same fallback as every other country
+    (audit/batch34_donor_share.py): the median of the countries with their own value in the same WHO region, or of all
+    countries with their own value when the region has fewer than 3. Own value = a source starting with "WHO".
+    Feeds: the donor-funded pool (Step 3) and, through donor_share_tb, the TB programme share where it is missing."""
+    ci = ci.copy()
+    for tag in DONOR_SHARE_TAGS:
+        col, src = f"donor_share_{tag}", f"donor_share_{tag}_source"
+        if col not in ci.columns or src not in ci.columns:
+            continue
+        ci[src] = ci[src].astype(object)
+        own = ci[ci[col].notna() & ci[src].fillna("").astype(str).str.startswith("WHO")]
+        for iso in ci.index[ci[col].isna()]:
+            reg = ci.at[iso, "who_region"] if "who_region" in ci.columns else None
+            pool = own[own["who_region"] == reg] if "who_region" in own.columns else own.iloc[0:0]
+            label = f"regional median ({reg}, n={len(pool)})"
+            if len(pool) < 3:
+                pool, label = own, f"median of model countries (n={len(own)})"
+            if len(pool):
+                ci.at[iso, col], ci.at[iso, src] = float(pool[col].median()), label
+    return ci
 
 
 def load_inputs(model_dir: Path = MODEL_DIR, source: str | None = None) -> dict:
@@ -160,7 +187,7 @@ def load_inputs(model_dir: Path = MODEL_DIR, source: str | None = None) -> dict:
     cell carrying its own yearly cuts (cut_<year>), which the announcement preset uses directly."""
     sdir = source_dir(source, model_dir)
     lines = pd.read_csv(sdir / "dah_lines.csv")
-    ci = pd.read_csv(model_dir / "country_inputs.csv").set_index("iso3")
+    ci = fill_donor_share_gaps(pd.read_csv(model_dir / "country_inputs.csv").set_index("iso3"))
     trend = pd.read_csv(model_dir / "ihme_trend.csv")
     reg = json.loads((model_dir / "regressions.json").read_text())
     # global mix of each bucket's known (direct) lines -> fallback for allocating unreported program areas
@@ -333,11 +360,14 @@ def draw_params(ptab: pd.DataFrame, n: int, seed: int = 7) -> dict:
 
 
 def theta_historical(reg: dict) -> tuple:
-    """Replacement rate implied by the fiscal regression: -(b_fall + b_fall_lag) with a 95% CI (independence approx).
+    """Replacement rate implied by the fiscal regression: -(b_fall + b_fall_lag) with a 95% CI from the clustered
+    variance-covariance matrix: Var(b1 + b2) = Var(b1) + Var(b2) + 2 Cov(b1, b2) (lincom).
     Feeds: the Government Response help text and the Methods page (replacement per US$1 lost)."""
     r = reg["fiscal_replacement"]
-    b = r["coef"]["d_dah_pc_fall"] + r["coef"]["d_dah_pc_fall_l1"]
-    se = float(np.hypot(r["se"]["d_dah_pc_fall"], r["se"]["d_dah_pc_fall_l1"]))
+    k1, k2 = "d_dah_pc_fall", "d_dah_pc_fall_l1"
+    b = r["coef"][k1] + r["coef"][k2]
+    v = r["vcov"]
+    se = float(np.sqrt(v[k1][k1] + v[k2][k2] + 2 * v[k1][k2]))
     return -b, -b - 1.96 * se, -b + 1.96 * se
 
 
@@ -560,7 +590,7 @@ UC_REF_FILE = HERE / "unit_cost_reference.csv"
 
 # US CPI-U annual averages (BLS series CUUR0000SA0), to bring study costs to 2023 US$ (2014 -> 2023 = 1.287, the
 # factor already applied to the TB rows of unit_cost_reference.csv)
-CPI_U = {2014: 236.736, 2018: 251.107, 2019: 255.657, 2020: 258.811, 2021: 270.970, 2022: 292.655, 2023: 304.702}
+CPI_U = {2010: 218.056, 2014: 236.736, 2017: 245.120, 2018: 251.107, 2019: 255.657, 2020: 258.811, 2021: 270.970, 2022: 292.655, 2023: 304.702}
 PRICE_YEAR = 2023
 
 
@@ -638,6 +668,11 @@ def unit_costs(row: pd.Series, P: dict) -> dict:
         hi_ = _v(row, "art_cost_full_hi", art_full)
         m = np.asarray(P["uc_art_mult"], dtype=float)
         hiv_art = np.where(m > 1.0, art_full * (1.0 + (m - 1.0) * (hi_ / art_full - 1.0) / ART_MULT_UP), art_full * m)
+    # Unit-cost review (Nov 2026): indoor spraying uses the country's own full program cost per person protected where
+    # a costing study exists (irs_cost rows of unit_cost_reference.csv: Yukich et al. 2022 for 2017 campaigns, else the
+    # PMI 12-country analysis for 2008-10), x uc_irs_mult for the draws; elsewhere the global uc_irs
+    irs_c = ref.get(("irs_cost", iso))
+    irs = irs_c * np.asarray(P.get("uc_irs_mult", one), dtype=float) if irs_c is not None else P["uc_irs"] * one
     return {
         "hiv_art": hiv_art,
         "hiv_pmtct": P["uc_pmtct"] * one,
@@ -646,7 +681,7 @@ def unit_costs(row: pd.Series, P: dict) -> dict:
         "tb_ds": tb_ds * P["uc_tb_mult"] * markup,
         "tb_dr": tb_dr * P["uc_tb_mult"] * markup,
         "mal_itn": P["uc_itn"] * one,                         # GiveWell / PMI costs are already full program costs
-        "mal_irs": P["uc_irs"] * one,
+        "mal_irs": irs,
         "mal_cm": P["uc_mal_cm"] * one,
         "imm": P["uc_imm"] * one,                             # Gavi spend per child is already a full program cost
     }
@@ -659,18 +694,24 @@ FALLBACK_MORTALITY_TREND = -0.009    # %/yr decline in baseline mortality (Caval
 # mortality for vaccines). TB and HIV deaths are per patient (case fatality of an untreated vs a treated patient; the
 # ART hazard), which a national death trend does not change, so their counterfactual is flat (logic review L-10).
 TREND_COLUMNS = {"u5": "trend_u5mr", "malaria": "trend_malaria_deaths"}
+# the year of the baseline level each trend starts from (column in country_inputs.csv, default if missing): malaria D0 is
+# WHO's 2024 estimate (malaria_deaths_year); the legacy vaccine rule's under-5 mortality is WDI 2024 (sh_dyn_mort_year)
+TREND_BASE_YEAR = {"u5": ("sh_dyn_mort_year", 2024), "malaria": ("malaria_deaths_year", 2024)}
 
 
 def mortality_trend_factors(row: pd.Series, kind: str, use: bool = True) -> np.ndarray:
-    """(1 + annual trend)^(year - 1) for years 1..5: baseline deaths keep falling (or rising) on the country's trend
-    (under-5 mortality: 2010-2019; malaria: WHO estimated malaria deaths 2015-2024, malaria_inputs.py).
-    kind: 'u5' (under-5 mortality rate) or 'malaria' (all-age malaria deaths). Ones when switched off.
-    Feeds: deaths from vaccines and malaria in each year 2026-2030."""
+    """(1 + annual trend)^(calendar year - base year) for 2026..2030, where the base year is the year of the baseline
+    level (2024 for both, so exponents 2..6): baseline deaths keep falling (or rising) on the country's trend from the
+    year they were measured (under-5 mortality: 2010-2019 trend; malaria: WHO estimated malaria deaths 2015-2024,
+    malaria_inputs.py). kind: 'u5' (under-5 mortality rate) or 'malaria' (all-age malaria deaths). Ones when off.
+    Feeds: deaths from vaccines (legacy rule) and malaria in each year 2026-2030."""
     if not use:
         return np.ones(N_YEARS)
     t = _v(row, TREND_COLUMNS[kind])
     t = FALLBACK_MORTALITY_TREND if np.isnan(t) else t
-    return (1.0 + t) ** np.arange(N_YEARS)
+    col, default = TREND_BASE_YEAR[kind]
+    base = _v(row, col, default)
+    return (1.0 + t) ** (YEAR0 + np.arange(N_YEARS) - base)
 
 
 def _units_lost(net, base, unit_cost, covered, cap_base=None, donor_share=1.0):
@@ -996,7 +1037,7 @@ def malaria_deaths(row, P, units, need_cov, trend: bool = True) -> dict:
     trend: baseline malaria deaths D0 follow the country's 2015-2024 WHO malaria death trend in years 1..5.
     Feeds: malaria deaths in the service table and headline."""
     lv = malaria_levels(row, P, units, need_cov)
-    f = mortality_trend_factors(row, "malaria", trend)          # D0 x (1 + trend)^(year - 1)
+    f = mortality_trend_factors(row, "malaria", trend)          # D0 x (1 + trend)^(year - 2024)
     return {l: np.outer(v, LAG[l] * f) for l, v in lv.items()}
 
 
@@ -1730,35 +1771,24 @@ def donor_cost_excess(inputs, ptab) -> pd.DataFrame:
 # Government health budget: today's share, room to the Abuja target, history, break-even
 # --------------------------------------------------------------------------- #
 ABUJA_CEILING = 15.0             # % of government spending on health (Abuja Declaration target)
-HEALTH_SHARE_FILE = HERE / "ext_data" / "wdi" / "sh_xpd_ghed_ge_zs.csv"
+HEALTH_SHARE_FILE = HERE / "ext_data" / "ghed" / "ghed_extract.csv"      # written by ghed_inputs.py
+HEALTH_SHARE_SOURCE = "WHO Global Health Expenditure Database (GHED): GGHE-D as % of general government expenditure"
 
 
 def _share_history() -> pd.DataFrame:
-    """World Bank WDI SH.XPD.GHED.GE.ZS (health's share of government spending, %), every country-year, read once and
-    cached. Feeds health_share and the 'fastest historical rise' benchmark."""
+    """WHO GHED gghed_gge (health's share of government spending, %), every country-year 2000-2023, read once and
+    cached (ghed_inputs.share_history). Feeds health_share and the 'fastest historical rise' benchmark."""
     if not hasattr(_share_history, "cache"):
-        d = pd.read_csv(HEALTH_SHARE_FILE)
-        d.columns = ["iso3", "year", "share"]
-        d["iso3"] = d["iso3"].str.upper()
-        _share_history.cache = d.dropna()
+        d = pd.read_csv(HEALTH_SHARE_FILE, usecols=["iso3", "year", "gghed_gge"])
+        _share_history.cache = d.rename(columns={"gghed_gge": "share"}).dropna().reset_index(drop=True)
     return _share_history.cache
 
 
-def _series(path: Path, value) -> pd.Series:
-    """year -> value from one of the per-country files (empty when the file is missing).
-    Feeds: health_share's estimated fallback."""
-    if not path.exists():
-        return pd.Series(dtype=float)
-    d = pd.read_csv(path)
-    return pd.Series(value(d).to_numpy(dtype=float), index=d["year"].to_numpy()).dropna()
-
-
 def health_share(iso3: str) -> dict:
-    """Health's share of government spending (%), one definition for the whole dashboard (audit I-14):
-      1. World Bank WDI SH.XPD.GHED.GE.ZS (WHO Global Health Expenditure Database), latest available year;
-      2. if missing: IHME government health spending / IMF WEO general-government expenditure, same year (estimated);
-      3. otherwise NaN ('n/a').
-    Returns share_pct, year, estimated (bool) and source.
+    """Health's share of government spending (%), one definition for the whole dashboard (audit I-14): WHO GHED
+    (GGHE-D as % of general government expenditure), latest year up to 2023, the same source and year as government
+    health spending (ghes_2023), so government spending = ghes_2023 / share is GHED's own general government
+    expenditure. NaN ('n/a') where GHED has no value. Returns share_pct, year, estimated (always False) and source.
     Feeds: the Health Share pill, the path panel caption, the room to 15%, and the points-to-dollars conversion."""
     cache = health_share.__dict__.setdefault("cache", {})
     if iso3 in cache:
@@ -1767,29 +1797,17 @@ def health_share(iso3: str) -> dict:
     h = h[h.iso3 == iso3].sort_values("year")
     if len(h):
         out = {"share_pct": float(h["share"].iloc[-1]), "year": int(h["year"].iloc[-1]), "estimated": False,
-               "source": "World Bank WDI SH.XPD.GHED.GE.ZS (WHO GHED)"}
+               "source": HEALTH_SHARE_SOURCE}
     else:
-        # observed years only: IHME rows not flagged as projected, IMF years not flagged as estimates
-        ghes = _series(HERE / "spending_data" / f"{iso3}.csv",
-                       lambda d: (d["ghes_total_mean"] * 1e3).where(d.get("projected", 0) == 0))
-        gov = _series(HERE / "macro_data" / f"{iso3}.csv",
-                      lambda d: (d["gov_expenditure_pct_gdp"] / 100 * d["gdp_usd_bn_2023"] * 1e9)
-                      .where(~d.get("gdp_is_estimate", pd.Series(False, index=d.index)).astype(bool)))
-        both = sorted(set(ghes.index) & set(gov[gov > 0].index))
-        if both:
-            y = both[-1]
-            out = {"share_pct": float(ghes[y] / gov[y] * 100), "year": int(y), "estimated": True,
-                   "source": "IHME government health spending / IMF WEO general-government expenditure"}
-        else:
-            out = {"share_pct": np.nan, "year": None, "estimated": False, "source": None}
+        out = {"share_pct": np.nan, "year": None, "estimated": False, "source": None}
     cache[iso3] = out
     return out
 
 
 def health_budget(iso3: str, inputs: dict) -> dict:
-    """Health's share of government spending today (health_share: World Bank, else IHME / IMF), total government
+    """Health's share of government spending today (health_share: WHO GHED), total government
     spending implied by it (government health spending 2023 / share, US$), the room to the Abuja 15% ceiling, and the
-    fastest sustained rise in the country's history (90th percentile of its yearly changes in the World Bank share,
+    fastest sustained rise in the country's history (90th percentile of its yearly changes in the GHED share,
     percentage points). Every 'points of the budget' to dollars conversion uses gov_spend_usd from here.
     Feeds: the Gradual Budget Increase sliders, break-even and the path panel."""
     row = inputs["ci"].loc[iso3] if iso3 in inputs["ci"].index else pd.Series(dtype=float)

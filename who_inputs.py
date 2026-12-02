@@ -112,7 +112,10 @@ def apply(ci: pd.DataFrame) -> pd.DataFrame:
     ci = malaria_inputs.apply(ci)
     # interest % of revenue: the more recent of World Bank and IMF WEO (audit I-26)
     import fiscal_inputs
-    return fiscal_inputs.apply(ci)
+    ci = fiscal_inputs.apply(ci)
+    # government health spending, its growth and GDP per person: WHO GHED (ghed_inputs.py, December 2026)
+    import ghed_inputs
+    return ghed_inputs.apply(ci)
 
 
 def main():

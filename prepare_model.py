@@ -299,7 +299,9 @@ def twoway_fe(df: pd.DataFrame, y: str, xs: list, unit="iso3", time="year") -> d
     V = adj * XtX_inv @ meat @ XtX_inv
     se = np.sqrt(np.diag(V))
     r2_within = 1 - (e @ e) / (Y @ Y) if (Y @ Y) > 0 else np.nan
-    return {"y": y, "x": xs, "coef": dict(zip(xs, b.round(6))), "se": dict(zip(xs, se.round(6))),
+    # full clustered variance-covariance matrix, so sums of coefficients get the right CI (theta_historical)
+    vcov = {a: {c: float(f"{V[i, j]:.6g}") for j, c in enumerate(xs)} for i, a in enumerate(xs)}
+    return {"y": y, "x": xs, "coef": dict(zip(xs, b.round(6))), "se": dict(zip(xs, se.round(6))), "vcov": vcov,
             "n_obs": int(N), "n_countries": int(G), "years": [int(d[time].min()), int(d[time].max())],
             "r2_within": float(round(r2_within, 4))}
 
@@ -539,8 +541,9 @@ def main(a):
 
     reg = {}
     # (a) does government health spending rise when aid falls? (asymmetric, contemporaneous + 1 lag)
-    reg["fiscal_replacement"] = twoway_fe(pan[pan.year >= 2001], "d_ghes_pc",
-                                          ["d_dah_pc_fall", "d_dah_pc_fall_l1", "d_dah_pc_rise", "d_gdp_pc"])
+    # on WHO GHED data (government and external health spending, GDP per person), not the IHME columns of this panel
+    import ghed_inputs
+    reg["fiscal_replacement"] = ghed_inputs.fiscal_regression()
     # (b) coverage dose-response (within-country), aid per person in need, controlling for GHES and GDP
     reg["hiv_art"] = twoway_fe(pan[pan.year >= 2005], "sh_hiv_artc_zs", ["x_hiv", "ln_ghes_pc", "ln_gdp_pc"])
     reg["tb_treatment"] = twoway_fe(pan[pan.year >= 2005], "sh_tbs_dtec_zs", ["x_tb", "ln_ghes_pc", "ln_gdp_pc"])
