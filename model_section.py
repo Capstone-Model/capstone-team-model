@@ -1097,26 +1097,30 @@ def service_rows(res) -> tuple:
 
 
 def coverage_summary(rows: pd.DataFrame) -> tuple:
-    """(average coverage drop by 2030 in points, number of services, worst service row or None): the plain average
-    over the services with a coverage measure (as in the service table; HIV testing & care and prevention have none)."""
+    """(average coverage drop by 2030 in points, number of diseases, worst service row or None). D3: the services with a
+    coverage measure (as in the service table; HIV testing & care and prevention have none) are averaged within each
+    disease first (HIV, TB, malaria, vaccines), then the diseases are averaged equally, so a disease with three
+    services does not outweigh one with a single service."""
     d = rows[rows["cov_ok"] & ~rows["line"].isin(hm.LINKED) & (rows["line"] != "hiv_prev")]
     if d.empty:
         return np.nan, 0, None
-    return float(d["drop"].mean()), len(d), d.loc[d["drop"].idxmax()]
+    by_disease = d.groupby("bucket")["drop"].mean()
+    return float(by_disease.mean()), len(by_disease), d.loc[d["drop"].idxmax()]
 
 
 def coverage_card(rows: pd.DataFrame) -> tuple:
-    """The third headline card: the average coverage drop by 2030 across the services, and the largest one."""
+    """The third headline card: the average coverage drop by 2030 (services averaged within each disease, then the
+    diseases equally), and the largest single service drop."""
     avg, n, worst = coverage_summary(rows)
     if not n:
         return ("Coverage Change", "n/a", "", "no service with a coverage measure", "")
-    tip = (f"Coverage today minus coverage in {LAST_YEAR}, in percentage points, averaged over the {n} services in the "
-           f"table below (each counts equally). Largest drop: {worst['name']} ({cov_pair(worst['cov0'], worst['after'])}). "
-           "Coverage is the share of people who need a service who get it; the drop is the people losing it ÷ the "
-           "people in need.")
+    tip = (f"Coverage today minus coverage in {LAST_YEAR}, in percentage points: the services in the table below are "
+           f"averaged within each disease first, then the {n} diseases count equally. Largest single drop: "
+           f"{worst['name']} ({cov_pair(worst['cov0'], worst['after'])}). Coverage is the share of people who need a "
+           "service who get it; the drop is the people losing it ÷ the people in need.")
     big = "<0.1" if 0 < abs(avg) < 0.05 else _pts(avg).replace(" pts", "")
     return ("Average Coverage Drop", big, "points",
-            f"by {LAST_YEAR}, {n} services · largest: {worst['name']} {_pts(worst['drop'])}", tip)
+            f"by {LAST_YEAR}, {n} diseases weighted equally · largest: {worst['name']} {_pts(worst['drop'])}", tip)
 
 
 def _hero_cards_html(iso3: str, res: dict, ctl: dict) -> str:
@@ -1334,7 +1338,7 @@ def _country_results(iso3, country_name, ctl, sk, imf):
     notes += [f"{f[0].upper() + f[1:]}." for f in res["flags"]]
     if not SHOW_DEATHS:
         notes.append("Money and people are yearly averages over 2026-2030 (constant 2023 US$); coverage is today -> "
-                     "2030, as in the charts above, and the Total row is the plain average of the services' drops. HIV "
+                     "2030, as in the charts above; the Total row averages the services within each disease, then the diseases equally. HIV "
                      "prevention turns money into infections averted, so it has no single target group to measure "
                      "coverage against. " + systems_note(ptab) + " HIV testing & care has no patients of its own, so it "
                      "has no row: " + care_ct_note() + " Its money is in Other Aid.")
@@ -1804,7 +1808,7 @@ def _service_table_html(rows: pd.DataFrame, country_name: str = "", T: dict | No
     # total row (people exclude HIV prevention, whose unit is infections averted)
     ppl = rows.loc[rows["line"] != "hiv_prev", "units_lost"].sum()
     avg, n_cov, _ = coverage_summary(rows)
-    cov_tot = (f"<b>{'&lt;0.1 pts' if 0 < abs(avg) < 0.05 else _pts(avg)}</b><br>{grey(f'average of {n_cov} services')}"
+    cov_tot = (f"<b>{'&lt;0.1 pts' if 0 < abs(avg) < 0.05 else _pts(avg)}</b><br>{grey(f'average of {n_cov} diseases')}"
                if n_cov else "")
     total = ["<td class='svc'><b>Total</b></td>", f"<td><b>{money(base_tot)}</b></td>",
              f"<td><b>{money(net_tot)}</b></td>", "<td></td>", f"<td><b>{num(ppl)}</b></td>",
