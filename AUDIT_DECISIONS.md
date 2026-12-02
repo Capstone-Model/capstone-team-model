@@ -1,6 +1,6 @@
 # Dashboard Audit: 2 December 2026
 
-Status: IN PROGRESS. Phases: [x] Setup [x] 1 Model map [x] 2 Logic/math [x] 3 Visual/text [ ] 4 Final verification
+Status: COMPLETE. Phases: [x] Setup [x] 1 Model map [x] 2 Logic/math [x] 3 Visual/text [x] 4 Final verification
 
 Setup record:
 - Safety tags pushed: `pre-audit-main-20261202` (f100383, main after PR #9) and `pre-audit-coverage-20261202`
@@ -10,7 +10,11 @@ Setup record:
   `model_section.py`, `views/4_Methods.py`, `tests/test_announcement.py` and `tests/test_merge_deaths.py`.
 
 ## Summary
-(written at the end)
+- **The model is sound.** An independent recompute written from the spec and raw data (no app code) matches the app on all 1,016 cells tested; 701 invariant checks (no cut = baseline, monotonic, 0-100% coverage, totals add up, no NaN) pass for all 71 countries on both data sources; a 5,600-row sweep under extreme settings found no errors. No calculation bug was found; results did not move.
+- **Fixed (12 items):** a yellow Streamlit warning box that appeared on the projected Dashboard (plus 8 more widgets with the same latent bug); "funding gap" wording and a death-risk tooltip removed from the main slide (coverage branch only); takeaway chart titles, "$" on money axes, source lines with units, consistent number formats, a Custom donor table whose values were cut off at laptop/projector widths, a pandas warning, and inaccurate labels ("fastest sustained rise", "no published source").
+- **Most important decisions for you:** D1 the deck's "reallocation prevents 38-48% of coverage loss" is not what the model gives (by disease: HIV, malaria, vaccines improve, TB gets much worse); D2 the US decline is one projection, not a range; D3 how the average coverage drop weights services (Cambodia ranks #1); D5 out-of-pocket / financial protection is context only, not modelled (debt servicing is wired in).
+- **Branches:** coverage-not-deaths is pushed with every fix. **main was NOT pushed:** GitHub rejects direct pushes ("Changes must be made through a pull request"). Every check passed on main; its 11 audited commits are saved as tag `audit-main-ready-20261202` (and in the local `capstone-main` folder). To publish: open a PR from that tag (e.g. `git push origin audit-main-ready-20261202:refs/heads/audit-main-fixes`, then PR into main). Merging redeploys the live site.
+- Screenshots (before = pre-audit tag, after = final; 5 countries x 3 window sizes x default/extreme, screen by screen) are in `audit/screenshots/` on this machine only (37 MB, kept out of git).
 
 ## Model map
 
