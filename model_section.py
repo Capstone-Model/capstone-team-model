@@ -472,8 +472,7 @@ def known_vs_predicted_chart(iso3: str, country_name: str):
                       "constant 2023 US$.")
 
 
-PHASE_MAIN = {"United States": th.FUNDER_COLORS["United States"], "Global Fund": th.NEUTRALS[0],
-              "Gavi": th.NEUTRALS[2]}     # D10: neutral, not disease colours
+PHASE_MAIN = {"United States": th.GRAPE, "Global Fund": th.ROSE, "Gavi": th.TEAL}
 PHASE_OTHERS = "Foundations, banks and others"
 PHASE_OECD = ["United Kingdom", "Germany", "France", "Japan", "Canada", "Netherlands", "Nordics",
               "Other DAC governments"]
@@ -509,7 +508,7 @@ def _spread(vals: list, gap: float) -> list:
 
 PHASE_TOP_OECD = 2                    # other donor governments drawn on their own (largest 2030 loss); the rest grouped
 PHASE_OTHER_GOVS = "Other donor governments"
-PHASE_OECD_COLORS = [th.NEUTRALS[1], th.NEUTRALS[3]]
+PHASE_OECD_COLORS = [th.BLUE, th.AMBER]
 PHASE_LABEL_PX = 20                   # minimum vertical gap between end-of-line labels, in pixels
 
 
