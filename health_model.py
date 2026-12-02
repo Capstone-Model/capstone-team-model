@@ -689,7 +689,7 @@ def unit_costs(row: pd.Series, P: dict) -> dict:
 
 AID_BASE_YEARS = (2021, 2023)    # aid baseline = average of these years (prepare_model.py uses the same constant)
 GHES_YEAR = 2023                 # government health spending year (column ghes_2023)
-FALLBACK_MORTALITY_TREND = -0.009    # %/yr decline in baseline mortality (Cavalcanti et al. 2025, Lancet, appendix 10.2)
+FALLBACK_MORTALITY_TREND = -0.009    # share a year (-0.9%/yr) decline in baseline mortality (Cavalcanti et al. 2025, Lancet, appendix 10.2)
 # Baseline death-rate trends apply where deaths are modelled as a share of a baseline level (malaria deaths, under-5
 # mortality for vaccines). TB and HIV deaths are per patient (case fatality of an untreated vs a treated patient; the
 # ART hazard), which a national death trend does not change, so their counterfactual is flat (logic review L-10).
