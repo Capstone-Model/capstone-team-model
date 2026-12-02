@@ -510,7 +510,7 @@ html_block("<div class='ed-nyt-wrap'><table class='ed-nyt sticky' style='min-wid
            + "".join(body) + "</tbody></table></div>")
 st.markdown(th.source_html(SOURCE_NOTE, "Coverage now minus the modelled drop, average 2026-2030; units lost a year "
                                         "relative to 2021-2023 coverage. The model counts losses only: money above "
-                                        "2023 aid buys no extra coverage here."), unsafe_allow_html=True)
+                                        "2023 aid buys no extra coverage here." + ms.split_note()), unsafe_allow_html=True)
 
 # --------------------------------------------------------------------------- #
 # 7. Other ways to divide the cut

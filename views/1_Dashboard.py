@@ -674,7 +674,7 @@ else:
             "Channels Drawn as NGO / Foundation (Lighter Shade)",
             options=list(CHANNEL_LABELS), key="c1_ngo",
             format_func=lambda c: title_case(f"{CHANNEL_LABELS[c]} ({c})"),
-            help="Neither the OECD nor IHME records whether a government knew about a flow. "
+            help="The aid data do not record whether a government knew about a flow. "
                  "The channel that delivered the money is used as a proxy.",
         )
 
