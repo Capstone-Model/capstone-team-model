@@ -1412,6 +1412,7 @@ def _country_results(iso3, country_name, ctl, sk, imf):
     _service_grid(rows)
     st.markdown("<div style='height:10px'></div>" + th.source_html("Model estimates; coverage today: UNAIDS/WHO 2025 (HIV), WHO 2024 (TB), Malaria Atlas "
                                "Project 2025 (malaria), WUENIC (DTP3)." + split_note(), None), unsafe_allow_html=True)
+    disease_drop_chart(iso3, country_name, ctl, sk)               # D11: by disease, vs the median country
 
     # ------------------------------ service table (with deaths) ------------------------------ #
     ap = announced_path(iso3) if ctl["preset"] == scn.ANNOUNCED else None
