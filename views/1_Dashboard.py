@@ -612,8 +612,9 @@ else:
             yaxis=dict(title=ylab, rangemode="tozero", automargin=True, **({"range": [0, 100]} if view.startswith("Share") else {})),
             bargap=0.15, hovermode="closest",
         )
-        chart(fig2, labels=True, source="WHO Global Health Expenditure Database (December 2025 update); current "
-                                        "health expenditure; constant 2023 US$.")
+        chart(fig2, labels=True, note="Out-of-pocket spending is shown for context; the model does not change it.",
+              source="WHO Global Health Expenditure Database (December 2025 update); current "
+                     "health expenditure; constant 2023 US$.")
 
         obs = sp[sp["year"] <= SPEND_LAST_OBSERVED].dropna(subset=["che_total"])
         if len(obs):
