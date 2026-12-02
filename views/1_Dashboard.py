@@ -137,8 +137,8 @@ def load_countries() -> pd.DataFrame:
     sp = pd.read_csv(sp_path) if sp_path.exists() else pd.DataFrame(columns=["iso3"])
     m = dah.merge(sp.assign(_sp=True), on="iso3", how="outer")
     m["name"] = m["recipient_country"]
-    m["is_country"] = m["is_country"].fillna(True).astype(bool)
-    m["has_spend"] = m["_sp"].fillna(False).astype(bool)
+    m["is_country"] = m["is_country"].map(lambda v: True if pd.isna(v) else bool(v))   # no fillna downcast warning
+    m["has_spend"] = m["_sp"].map(lambda v: False if pd.isna(v) else bool(v))
     m = m[m["iso3"].isin(ALLOWED_COUNTRIES)].copy()
     m["name"] = m["iso3"].map(ALLOWED_COUNTRIES)
     m["is_country"] = True
