@@ -340,6 +340,8 @@ lede = st.container()                    # filled after the scenario bar has run
 ctl, sk = ms.scenario_bar(crow["iso3"], country_name)
 with lede:
     st.markdown(ms.story_lede(crow["iso3"], country_name, ctl, sk), unsafe_allow_html=True)
+    if crow["iso3"] in ms._inputs()["ci"].index and crow["iso3"] in set(ms._inputs()["lines"].iso3):
+        ms.disease_drop_chart(crow["iso3"], country_name, ctl, sk)            # D11: by disease, vs the median country
     if ctl["preset"] == ms.scn.ANNOUNCED and crow["iso3"] in set(ms._inputs()["lines"].iso3):
         ms.known_vs_predicted_chart(crow["iso3"], country_name)
 

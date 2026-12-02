@@ -449,6 +449,69 @@ def announced_path_c(src: str, iso3: str) -> dict:
             "cut": lost / base if base > 0 else np.zeros_like(lost), "all": False}
 
 
+def disease_drops(rows: pd.DataFrame) -> pd.Series:
+    """Coverage drop by 2030 per disease (points): the services with a coverage measure averaged within each disease,
+    as in the Average Coverage Drop card (D3). NaN for a disease with no service measured."""
+    d = rows[rows["cov_ok"] & ~rows["line"].isin(hm.LINKED) & (rows["line"] != "hiv_prev")]
+    return d.groupby("bucket")["drop"].mean().reindex(hm.BUCKETS)
+
+
+@st.cache_data(show_spinner=False, max_entries=16)
+def _disease_drops_all_c(src, sc_key, fiscal_t, ptab_json, trend, cut_path) -> pd.DataFrame:
+    """D11: disease_drops for every dashboard country under the same donor scenario, funding path and government
+    response (central run; a gradual budget increase is country-specific, so it is not applied). Countries x diseases."""
+    from country_lists import ALLOWED_COUNTRIES
+    ptab = pd.read_json(io.StringIO(ptab_json), orient="split")
+    I = _inputs_for(src)
+    have = set(I["lines"].iso3)
+    out = {}
+    for iso in ALLOWED_COUNTRIES:
+        if iso not in have or iso not in I["ci"].index:
+            continue
+        try:
+            r = hm.run_country(iso, scn.scenario_from_key(sc_key), hm.Fiscal(*fiscal_t), I, ptab, n_draws=0,
+                               mortality_trend=trend, cut_path=cut_path)
+        except ValueError:                       # a preset some countries cannot run (e.g. no MOU schedule)
+            continue
+        out[iso] = disease_drops(service_rows(r)[1])
+    return pd.DataFrame(out).T
+
+
+def disease_drop_chart(iso3: str, country_name: str, ctl: dict, sk: str):
+    """D11: one compact chart under the headline cards: coverage drop by 2030 for HIV, TB, malaria and vaccines in this
+    country (disease colour) next to the median of all dashboard countries (the same colour, lighter)."""
+    res = run_ctl(iso3, sk, ctl)
+    if res["totals"]["gross"] <= 1e4:
+        return
+    own = disease_drops(service_rows(res)[1])
+    allc = _disease_drops_all_c(source(), sk, ctl["fiscal_t"], ctl["ptab_json"], ctl["trend"], ctl.get("cut_path"))
+    med = allc.median()
+    n = len(allc)
+    names = {"Immunization": "Vaccines"}
+    x = [names.get(b, b) for b in hm.BUCKETS]
+    fig = go.Figure()
+    for label, vals, alpha in ((country_name, own, 1.0), (f"Median of {n} countries", med, 0.35)):
+        v = [float(vals[b]) if vals[b] == vals[b] else 0.0 for b in hm.BUCKETS]
+        txt = [("n/a" if vals[b] != vals[b] else "&lt;0.1 pts" if 0 <= abs(vals[b]) < 0.05 else _pts(vals[b]))
+               for b in hm.BUCKETS]
+        fig.add_bar(x=x, y=v, name=label, marker=dict(color=[th.tint(BUCKET_COLORS[b], alpha) for b in hm.BUCKETS],
+                                                       line=dict(width=0)),
+                    text=txt, textposition="outside", cliponaxis=False, textfont=dict(size=13, color=INK),
+                    hovertemplate=f"<b>%{{x}}</b> · {html.escape(label)}: %{{text}} by {LAST_YEAR}<extra></extra>")
+    top = float(np.nanmax(np.r_[own.to_numpy(float), med.to_numpy(float), 1.0]))
+    fig.update_layout(barmode="group", bargap=0.35, bargroupgap=0.08, showlegend=False)
+    _layout(fig, h=300, title=_title(th.title_sub(
+                f"Coverage Drop by {LAST_YEAR}: {country_name} vs the Median Country",
+                f"Dark: {country_name} · Light: median of {n} countries · percentage points")),
+            margin=dict(l=10, r=10, t=70, b=10),
+            yaxis=dict(title="points lost", range=[0, top * 1.25], rangemode="tozero"), xaxis=dict(tickfont=dict(size=14)))
+    gradual = ctl.get("gov_add") is not None
+    chart(fig, source="Model estimates; each disease averages its services with a coverage measure (as in the "
+                      "Average Coverage Drop card)." + split_note(),
+          note=("Median: the same donor scenario and government response in every country"
+                + (", without the gradual budget increase (country-specific)." if gradual else ".")))
+
+
 def known_vs_predicted_chart(iso3: str, country_name: str):
     """Stacked bars: aid lost each year 2026-2030 that is known from announcements vs predicted by the model."""
     ap = announced_path(iso3)
