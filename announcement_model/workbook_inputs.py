@@ -199,7 +199,41 @@ def build(source: str, raw: pd.DataFrame) -> dict:
             "all_health_dashboard_B": cuts.loc[cuts.iso3.isin(DASHBOARD_ISO3), "base_kusd"].sum() / 1e6}
 
 
+# OECD workbook areas (sheet Base_Projection, "Base share: <area>") -> the Dashboard's health focus area codes
+OECD_AREAS = {"HIV/AIDS": "hiv", "Malaria": "mal", "Tuberculosis": "tb", "Reproductive & maternal health": "rmh",
+              "Newborn & child health": "nch", "Other infectious diseases (incl. COVID, outbreaks)": "oid",
+              "Non-communicable diseases": "ncd", "Health systems / SWAps": "swap_hss_total",
+              "Other & unallocated": "other"}
+HISTORY_YEARS = (2019, 2022, 2023)
+
+
+def oecd_history() -> pd.DataFrame:
+    """The Dashboard's Who Is Providing the Money and Where the Aid Is Spent on OECD data: every recipient x original
+    donor x channel row of the OECD workbook (sheet Base_Projection), DAH 2019, 2022 and 2023 (thousand US$, the
+    workbook's constant prices), in the layout of the IHME country files (year, recipient_isocode, source, channel,
+    dah_23); 2023 rows also carry the health-area split (Baseline x the row's base share per area, <area>_dah_23).
+    The workbook has no area split for 2019 or 2022. Writes model_data/sources/oecd/aid_history.csv."""
+    bp = pd.read_excel(WORKBOOKS["oecd"], "Base_Projection")
+    bp["recipient_isocode"] = bp["Recipient ISO3"].replace(ISO_FIX)
+    bp["source"] = bp[SRC_COL["oecd"]].astype(str).str.replace("_", " ").str.strip()
+    out = []
+    for y in HISTORY_YEARS:
+        d = bp[["recipient_isocode", "source", "Channel"]].rename(columns={"Channel": "channel"}).copy()
+        d.insert(0, "year", y)
+        d["dah_23"] = bp[f"DAH {y}"].astype(float)
+        if y == 2023:
+            for area, code in OECD_AREAS.items():
+                d[f"{code}_dah_23"] = bp["Baseline"].astype(float) * bp[f"Base share: {area}"].astype(float)
+        out.append(d)
+    h = pd.concat(out, ignore_index=True)
+    h = h[h["dah_23"].fillna(0) != 0]
+    h.to_csv(OUT / "oecd" / "aid_history.csv", index=False)
+    return h
+
+
 if __name__ == "__main__":
     raw = raw_ihme_2023()
     for s in WORKBOOKS:
         print(build(s, raw))
+    h = oecd_history()
+    print(f"oecd aid_history.csv: {len(h)} rows, {h.recipient_isocode.nunique()} recipients, years {sorted(h.year.unique())}")

@@ -1,8 +1,10 @@
 """
-Who funds health in each country?  (IHME Development Assistance for Health, 1990-2025)
+Who funds health in each country?  (aid: OECD CRS or IHME DAH, the data source picked at the top of the page;
+health spending: WHO Global Health Expenditure Database)
 
 Run:   streamlit run app.py   (app.py is the navigation; this file is the Dashboard page)
-Data:  ./country_data/<Country>.csv   (created by prepare_data.py)
+Data:  ./country_data/<Country>.csv (IHME DAH, created by prepare_data.py); model_data/sources/oecd/aid_history.csv
+       (OECD, announcement_model/workbook_inputs.py); ./ghed_spending/<ISO3>.csv (WHO GHED, ghed_inputs.py)
 """
 import html
 import logging
@@ -28,9 +30,10 @@ WIDE = {"width": "stretch"} if _ver >= (1, 50) else {"use_container_width": True
 # --------------------------------------------------------------------------- #
 ROOT = Path(__file__).resolve().parent.parent              # the repo folder (this page lives in views/)
 DATA_DIR = ROOT / "country_data"          # DAH, one file per recipient
-SPEND_DIR = ROOT / "spending_data"        # total spending, one file per ISO3
+SPEND_DIR = ROOT / "ghed_spending"        # total spending by source, WHO GHED, one file per ISO3 (ghed_inputs.py)
+OECD_AID_FILE = ROOT / "model_data" / "sources" / "oecd" / "aid_history.csv"   # OECD aid by funder, 2019/2022/2023
 YEAR_MIN = 2015                          # aid charts start here and end with the last year of recipient data (2023)
-SPEND_YEAR_MIN, SPEND_YEAR_MAX = 2015, 2023   # observed years only: IHME's projections assume aid keeps flowing
+SPEND_YEAR_MIN, SPEND_YEAR_MAX = 2015, 2023   # GHED's latest complete year is 2023
 DEFAULT_COUNTRY = "Kenya"
 NGO_SHADE = 0.45                         # NGO/foundation channels: the funder's color at this opacity
 # funders shown individually (fixed colors in theme.FUNDER_COLORS); everything else is "All Other Sources"
@@ -79,10 +82,10 @@ PA_LABELS = {
 NON_COUNTRY_ISO = {"WLD", "INKIND", "QZA"}
 SOURCE_LABELS = {"Debt repayments": "World Bank Lending (Loan Repayments)", "Private other": "Private Philanthropy"}
 
-# Chart 2 components: (column prefix, label, color). Stack order = bottom to top.
-SPEND_PARTS = [                                     # foreign aid at the bottom of every bar
-    ("dah", "Foreign Aid for Health (DAH)", th.ROSE),
-    ("ghes", "Government", th.GRAPE),
+# Chart 2 components (WHO GHED): (column prefix, label, color). Stack order = bottom to top.
+SPEND_PARTS = [                                     # external (donor) money at the bottom of every bar
+    ("ext", "External (Donor) Funding", th.ROSE),
+    ("gov", "Government", th.GRAPE),
     ("ppp", "Prepaid Private", th.BLUE),
     ("oop", "Out-of-Pocket", th.TEAL),
 ]
@@ -121,7 +124,7 @@ def _resolve_dir(d: Path) -> Path:
 
 log = logging.getLogger("dashboard.budget")
 DATA_DIR, SPEND_DIR, COFOG_ALL_DIR, REVENUE_DIR, MACRO_DIR = (_resolve_dir(p) for p in (DATA_DIR, SPEND_DIR, COFOG_ALL_DIR, REVENUE_DIR, MACRO_DIR))
-SPEND_LAST_OBSERVED = 2023                 # 2024+ are IHME expected values
+SPEND_LAST_OBSERVED = 2023                 # GHED: 2024 is preliminary for 7 countries only, so not shown
 
 # --------------------------------------------------------------------------- #
 # Data loading
@@ -131,11 +134,11 @@ def load_countries() -> pd.DataFrame:
     dah = load_index()[["recipient_country", "recipient_isocode", "file", "is_country"]]
     dah = dah.rename(columns={"recipient_isocode": "iso3", "file": "dah_file"})
     sp_path = SPEND_DIR / "_index.csv"
-    sp = pd.read_csv(sp_path) if sp_path.exists() else pd.DataFrame(columns=["iso3", "location_name"])
-    m = dah.merge(sp, on="iso3", how="outer")
-    m["name"] = m["location_name"].fillna(m["recipient_country"])   # prefer the spending-file name
+    sp = pd.read_csv(sp_path) if sp_path.exists() else pd.DataFrame(columns=["iso3"])
+    m = dah.merge(sp.assign(_sp=True), on="iso3", how="outer")
+    m["name"] = m["recipient_country"]
     m["is_country"] = m["is_country"].fillna(True).astype(bool)
-    m["has_spend"] = m["location_name"].notna()
+    m["has_spend"] = m["_sp"].fillna(False).astype(bool)
     m = m[m["iso3"].isin(ALLOWED_COUNTRIES)].copy()
     m["name"] = m["iso3"].map(ALLOWED_COUNTRIES)
     m["is_country"] = True
@@ -178,6 +181,23 @@ def load_revenue(iso3: str):
 
 def load_spending(iso3: str) -> pd.DataFrame:
     return pd.read_csv(SPEND_DIR / f"{iso3}.csv")
+
+
+@st.cache_data(show_spinner=False)
+def _load_oecd_aid(_mtime: float) -> pd.DataFrame:
+    d = pd.read_csv(OECD_AID_FILE)
+    d["source"] = d["source"].replace(SOURCE_LABELS)
+    return d
+
+
+def load_oecd_aid(iso3: str) -> pd.DataFrame:
+    """One recipient's OECD health aid by original donor and channel, 2019, 2022 and 2023 (thousand US$), in the layout
+    of the IHME country files; 2023 rows carry the focus-area split (<area>_dah_23). Empty if the file or country
+    is missing."""
+    if not OECD_AID_FILE.exists():
+        return pd.DataFrame()
+    d = _load_oecd_aid(OECD_AID_FILE.stat().st_mtime)
+    return d[d["recipient_isocode"] == iso3].reset_index(drop=True)
 
 
 def load_index() -> pd.DataFrame:
@@ -249,7 +269,7 @@ if not DATA_DIR.exists():
 
 _missing = []
 if not (SPEND_DIR / "_index.csv").exists():
-    _missing.append("`spending_data/` (health spending graph) - build with `prepare_spending.py`")
+    _missing.append("`ghed_spending/` (health spending graph) - build with `ghed_inputs.py`")
 if not any(COFOG_ALL_DIR.glob("*.csv")):
     _missing.append("`cofog_all/` (government spending treemap) - unzip `cofog_all.zip` or build with `prepare_cofog.py`")
 if not any(MACRO_DIR.glob("*.csv")):
@@ -534,12 +554,15 @@ _budget_section()
 # CHART 2 - total health spending by source: past vs expected
 # =========================================================================== #
 th.section_header("payments", f"Money Spent on Health in {country_name}, Over Time",
-                  help="DAH = development assistance for health: money from foreign governments, multilaterals and "
-                       "foundations.")
+                  help="Current health expenditure by financing source, WHO Global Health Expenditure Database. "
+                       "Government = domestic general government health expenditure (GGHE-D); External = health "
+                       "spending financed from abroad (EXT), mostly donor aid as it is spent in the country; "
+                       "Prepaid Private = domestic private spending other than out-of-pocket (voluntary insurance, "
+                       "NGOs, employers).")
 
 if not crow["has_spend"] or not (SPEND_DIR / f"{crow['iso3']}.csv").exists():
-    st.info(f"{country_name} isn't in the IHME health-spending dataset (it covers 204 countries and territories), "
-            "so there is no spending breakdown to show.")
+    st.info(f"{country_name} isn't in the WHO Global Health Expenditure Database, so there is no spending breakdown "
+            "to show.")
 else:
     sp = load_spending(crow["iso3"])
     view = st.radio("Show As", ["US$ total", "US$ per person", "Share of total (%)"], format_func=title_case,
@@ -554,18 +577,18 @@ else:
         _div = 1.0
         if view == "US$ total":
             for k, _, _ in SPEND_PARTS:
-                w[f"v_{k}"] = w[f"{k}_total_mean"] / 1e3
-            _div, _name, sfx2 = pick_unit(w["the_total_mean"].max() / 1e3 if len(w) else 0)
+                w[f"v_{k}"] = w[f"{k}_total"] / 1e3
+            _div, _name, sfx2 = pick_unit(w["che_total"].max() / 1e3 if len(w) else 0)
             for k, _, _ in SPEND_PARTS:
                 w[f"v_{k}"] = w[f"v_{k}"] / _div
             ylab = f"US$ {_name} (constant 2023)"
         elif view == "US$ per person":
             for k, _, _ in SPEND_PARTS:
-                w[f"v_{k}"] = w[f"{k}_per_cap_mean"]
+                w[f"v_{k}"] = w[f"{k}_per_cap"]
             ylab = "US$ per person (constant 2023)"
         else:
             for k, _, _ in SPEND_PARTS:
-                w[f"v_{k}"] = 100 * w[f"{k}_total_mean"] / w["the_total_mean"]
+                w[f"v_{k}"] = 100 * w[f"{k}_total"] / w["che_total"]
             ylab = "% of total health spending"
 
         fig2 = go.Figure()
@@ -588,14 +611,19 @@ else:
             yaxis=dict(title=ylab, rangemode="tozero", automargin=True, **({"range": [0, 100]} if view.startswith("Share") else {})),
             bargap=0.15, hovermode="closest",
         )
-        chart(fig2, labels=True, source="IHME Global Health Spending 1995-2023; constant 2023 US$.")
+        chart(fig2, labels=True, source="WHO Global Health Expenditure Database (December 2025 update); current "
+                                        "health expenditure; constant 2023 US$.")
 
-        last_obs = sp[sp["year"] == SPEND_LAST_OBSERVED].iloc[0]
-        pill_row([
-            (f"Total Spending, {SPEND_LAST_OBSERVED}", fmt_usd(last_obs['the_total_mean'] / 1e3)),
-            (f"Foreign Aid Share of Total, {SPEND_LAST_OBSERVED}",
-             f"{last_obs['dah_total_mean'] / last_obs['the_total_mean']:.0%}"),
-        ])
+        obs = sp[sp["year"] <= SPEND_LAST_OBSERVED].dropna(subset=["che_total"])
+        if len(obs):
+            last_obs = obs.iloc[-1]
+            ly = int(last_obs["year"])
+            pill_row([
+                (f"Total Spending, {ly}", fmt_usd(last_obs['che_total'] / 1e3)),
+                (f"External (Donor) Share of Total, {ly}",
+                 f"{last_obs['ext_total'] / last_obs['che_total']:.0%}" if pd.notna(last_obs["ext_total"]) else "n/a",
+                 "" if pd.notna(last_obs["ext_total"]) else "No GHED figure for external spending this year"),
+            ])
 
 
 # =========================================================================== #
@@ -603,14 +631,29 @@ else:
 # =========================================================================== #
 th.section_header("public", f"Who Is Providing the Money in {country_name}?")
 
-if pd.isna(crow["dah_file"]):
-    st.info(f"{country_name} is not a recipient in the IHME DAH database (typically a high-income country), "
+# both aid sections follow the data source picked at the top of the page (OECD by default)
+AID_OECD = ms.source() == "oecd"
+if AID_OECD:
+    _aid = load_oecd_aid(crow["iso3"])
+    _aid = _aid if not _aid.empty else None
+else:
+    _aid = load_country(crow["dah_file"]) if pd.notna(crow["dah_file"]) else None
+AID_NOTE = ("OECD CRS gross health ODA disbursements (sectors 121, 122, 123, 130) plus Gates Foundation grants, as in "
+            "the team's OECD projection workbook; constant 2023 US$." if AID_OECD else
+            "IHME Development Assistance for Health database (1990-2026 release); constant 2023 US$.")
+AID_DB = "OECD CRS health aid data" if AID_OECD else "IHME DAH database"
+
+if _aid is None:
+    st.info(f"{country_name} is not a recipient in the {AID_DB} (typically a high-income country), "
             "so there is no aid-funder breakdown to show.")
 else:
-    df = load_country(crow["dah_file"])
+    df = _aid
     c1, c2, c3 = st.columns([2, 1.7, 1.3], vertical_alignment="bottom")     # wide enough for "Channel Settings"
+    hfa_opts = [k for k in HFA_LABELS if k == "total" or f"{k}_dah_23" in df.columns]
+    if st.session_state.get("c1_hfa") not in hfa_opts:                 # e.g. an IHME-only category after a switch
+        st.session_state["c1_hfa"] = "total"
     with c1:
-        hfa = st.selectbox("Health Category", list(HFA_LABELS), format_func=lambda k: title_case(HFA_LABELS[k]), key="c1_hfa")
+        hfa = st.selectbox("Health Category", hfa_opts, format_func=lambda k: title_case(HFA_LABELS[k]), key="c1_hfa")
     value_col, metric_label = "dah_23", HFA_LABELS["total"]
     if hfa != "total":
         value_col, metric_label = f"{hfa}_dah_23", HFA_LABELS[hfa]
@@ -627,11 +670,11 @@ else:
             "Channels Drawn as NGO / Foundation (Lighter Shade)",
             options=list(CHANNEL_LABELS), default=DEFAULT_NONGOV_CHANNELS, key="c1_ngo",
             format_func=lambda c: title_case(f"{CHANNEL_LABELS[c]} ({c})"),
-            help="IHME doesn't record whether a government knew about a flow. "
+            help="Neither the OECD nor IHME records whether a government knew about a flow. "
                  "The channel that delivered the money is used as a proxy.",
         )
 
-    d = df[["year", "source", "channel", value_col]].rename(columns={value_col: "val"})
+    d = df[["year", "source", "channel", value_col]].rename(columns={value_col: "val"}).dropna(subset=["val"])
     d["val"] = d["val"] / 1e3                       # thousands of US$ -> millions of US$
     d["route"] = d["channel"].isin(nongov).map({True: "ngo", False: "gov"})
     last_data_year = int(df.loc[df["dah_23"] != 0, "year"].max()) if (df["dah_23"] != 0).any() else YEAR_MIN
@@ -677,8 +720,10 @@ else:
     else:
         st.info("No funding recorded for this selection.")
 
-    # every trace gets the same x values (every year), so solid and lighter segments stack in one column per year
-    years = list(range(YEAR_MIN, last_data_year + 1))
+    # every trace gets the same x values (every year), so solid and lighter segments stack in one column per year;
+    # OECD: only the workbook's years (2019, 2022, 2023), on a category axis so the gaps are not read as zero
+    years = (sorted(int(y) for y in window["year"].unique()) if AID_OECD
+             else list(range(YEAR_MIN, last_data_year + 1)))
     fig = go.Figure()
     for s in order:
         col = colors[s]
@@ -704,13 +749,15 @@ else:
     fig.update_layout(
         title=dict(text=th.title_sub("Health Aid by Funder", title_case(metric_label))),
         barmode="stack", height=520, margin=dict(l=10, r=10, t=50, b=10),
-        xaxis=th.year_axis(YEAR_MIN, last_data_year),
+        xaxis=(dict(type="category", tickangle=0, title="") if AID_OECD else th.year_axis(YEAR_MIN, last_data_year)),
         yaxis=dict(title=f"US$ {unit_name} (constant 2023)", rangemode="tozero"),
         bargap=0.15, hovermode="closest",
     )
-    chart(fig, labels=True, source="IHME Development Assistance for Health database (1990-2026 release); constant 2023 US$.",
+    chart(fig, labels=True, source=AID_NOTE,
           note="Lighter shades are aid delivered through NGOs and foundations, a proxy for money that may bypass the "
-               "government.")
+               "government." + (" OECD years: 2019, 2022 and 2023, the years in the team's OECD workbook"
+                                + ("; the split by health category is for 2023 only." if hfa != "total" else ".")
+                                if AID_OECD else ""))
 
 
 # =========================================================================== #
@@ -728,18 +775,22 @@ OTHER_PA = "Other"                                 # inside one focus area: IHME
 MAX_PROGRAM_AREAS = 6                              # inside one focus area: the largest 6, then "Other"
 PA_SHADES = (1.0, 0.8, 0.64, 0.5, 0.38, 0.28)      # opacity of the focus area's color, darkest = largest
 
-if pd.isna(crow["dah_file"]):
-    st.info(f"{country_name} is not a recipient in the IHME DAH database, so there is no category breakdown to show.")
+if _aid is None:
+    st.info(f"{country_name} is not a recipient in the {AID_DB}, so there is no category breakdown to show.")
 else:
-    df3 = load_country(crow["dah_file"])
+    df3 = _aid
     e1, e2, e3 = st.columns([2, 2, 2], vertical_alignment="bottom")
     with e1:
         view3 = st.radio("Show As", ["US$ total", "Share of total (%)"], horizontal=True, key="c3b_view",
                          label_visibility="collapsed",
                          format_func=title_case)
-    with e2:
-        brk = st.selectbox("Break Down", ["all"] + HFAS_WITH_PROGRAM_AREAS, key="c3b_brk",
-                           format_func=lambda k: "All Focus Areas" if k == "all" else title_case(HFA_LABELS[k]))
+    if AID_OECD:                         # the OECD workbook has health areas only (no program areas), for 2023
+        brk = "all"
+        df3 = df3[df3["year"] == 2023]
+    else:
+        with e2:
+            brk = st.selectbox("Break Down", ["all"] + HFAS_WITH_PROGRAM_AREAS, key="c3b_brk",
+                               format_func=lambda k: "All Focus Areas" if k == "all" else title_case(HFA_LABELS[k]))
     data_end = int(df3.loc[df3["dah_23"] != 0, "year"].max()) if (df3["dah_23"] != 0).any() else YEAR_MIN
 
     groups = []                     # (label, color, {column: member label}), bottom of the stack first
@@ -761,7 +812,7 @@ else:
 
     members = [c for _, _, m in groups for c in m if c in df3.columns]
     byyr = df3.groupby("year")[members].sum() / 1e3                  # thousands of US$ -> millions
-    byyr = byyr.reindex(range(YEAR_MIN, data_end + 1))                # aid data stop at the last data year
+    byyr = byyr.reindex([data_end] if AID_OECD else range(YEAR_MIN, data_end + 1))   # aid data stop at the last year
     gy = pd.DataFrame({lab: byyr[[c for c in m if c in byyr.columns]].sum(axis=1, min_count=1)
                        for lab, _, m in groups}, index=byyr.index)
     gy = gy.loc[:, gy.fillna(0).abs().sum() > 0]                     # drop categories with nothing
@@ -790,12 +841,15 @@ else:
             title=dict(text=th.title_sub("Health Aid by What It Pays For",
                                          "All focus areas" if brk == "all" else f"Inside {HFA_LABELS[brk]}")),
             barmode="stack", height=560, margin=dict(l=10, r=10, t=50, b=10),
-            xaxis=th.year_axis(YEAR_MIN, data_end),
+            xaxis=(dict(type="category", tickangle=0, title="") if AID_OECD else th.year_axis(YEAR_MIN, data_end)),
             yaxis=dict(title=("% of health aid" if share else f"US$ {name3} (constant 2023)"),
                        rangemode="tozero", automargin=True, **({"range": [0, 100]} if share else {})),
-            bargap=0.15, hovermode="closest",
+            bargap=0.5 if AID_OECD else 0.15, hovermode="closest",
         )
-        chart(fig4, labels=True, source="IHME Development Assistance for Health database (1990-2026 release); constant 2023 US$.")
+        chart(fig4, labels=True, source=AID_NOTE,
+              note=("OECD: 2023, by the sector each flow is reported under; the OECD records Global Fund TB/HIV "
+                    "grants under HIV (the model re-splits them with the Global Fund's own budgets)."
+                    if AID_OECD else None))
 
 
 # =========================================================================== #

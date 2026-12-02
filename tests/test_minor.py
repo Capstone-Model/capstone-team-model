@@ -101,7 +101,7 @@ def test_fiscal_gap_values_match_headline(path, fiscal):
 
 
 # ---------------- I-14: one health-share definition ----------------
-def test_health_share_prefers_world_bank_latest_year():
+def test_health_share_is_ghed_latest_year():
     for iso in ("KEN", "NGA", "HND"):
         hs = hm.health_share(iso)
         h = hm._share_history()
@@ -114,14 +114,10 @@ def test_health_share_prefers_world_bank_latest_year():
         assert hm.fiscal_space(CI.loc[iso])["ghes_pct_gov_spend"] == hs["share_pct"]
 
 
-def test_health_share_estimated_when_world_bank_missing(monkeypatch):
+def test_health_share_na_when_ghed_missing(monkeypatch):
+    """No IHME / IMF estimate any more (December 2026): without a GHED figure the share is n/a."""
     h = hm._share_history()
     monkeypatch.setattr(hm._share_history, "cache", h[h.iso3 != "KEN"])
     monkeypatch.setattr(hm.health_share, "cache", {}, raising=False)
     hs = hm.health_share("KEN")
-    assert hs["estimated"] and hs["year"] == 2023
-    sp = pd.read_csv(hm.HERE / "spending_data" / "KEN.csv").set_index("year")
-    mac = pd.read_csv(hm.HERE / "macro_data" / "KEN.csv").set_index("year")
-    exp = sp.loc[2023, "ghes_total_mean"] * 1e3 / (mac.loc[2023, "gov_expenditure_pct_gdp"] / 100
-                                                   * mac.loc[2023, "gdp_usd_bn_2023"] * 1e9) * 100
-    assert hs["share_pct"] == pytest.approx(exp)
+    assert np.isnan(hs["share_pct"]) and hs["year"] is None and not hs["estimated"]

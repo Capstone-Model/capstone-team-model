@@ -132,7 +132,10 @@ def main():
     w = load_wuenic()
     wp = load_wpp()
     ci = pd.read_csv(ROOT / "model_data" / "country_inputs.csv").set_index("iso3")
-    model_iso = sorted(set(pd.read_csv(ROOT / "model_data" / "dah_lines.csv").iso3))
+    # every country modelled with either aid source (Panama is OECD only; batch56_vaccines_add_country.py added it
+    # from the saved outputs when the raw files were not at hand)
+    model_iso = sorted(set().union(*(set(pd.read_csv(f).iso3) for f in (ROOT / "model_data" / "sources").glob("*/dah_lines.csv")))
+                       | set(pd.read_csv(ROOT / "model_data" / "dah_lines.csv").iso3))
     region = pd.read_csv(ROOT / "ext_data" / "who_regions.csv").set_index("iso3")["who_region"]
     region = region.combine_first(w.drop_duplicates("iso3c").set_index("iso3c")["who"])
     cov = w.pivot_table(index=["iso3c", "vaccine"], columns="year", values="coverage")

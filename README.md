@@ -28,15 +28,15 @@ Benchmarks), and document every calculation (Methods).
 
 ```
  datasets/  (raw downloads, NOT in git)
-   IHME DAH, health spending, GDP | MAP | KFF tracker | team MOU sheet | IMF WEO
+   IHME DAH | WHO GHED | MAP | KFF tracker | team MOU sheet | IMF WEO
         |
         v
  preparation scripts (run by hand)
-   malaria_inputs.py   fiscal_inputs.py   prepare_model.py (calls who_inputs.py)   add_constant_dollars.py
+   malaria_inputs.py   fiscal_inputs.py   ghed_inputs.py   prepare_model.py (calls who_inputs.py)
         |
         v
  processed inputs (in git)
-   ext_data/   macro_data/   model_data/   spending_data/   country_data/   revenue_data/   cofog_all/
+   ext_data/   macro_data/   model_data/   ghed_spending/   country_data/   revenue_data/   cofog_all/
    model_params.csv   unit_cost_reference.csv
         |
         v
@@ -94,7 +94,9 @@ python fiscal_inputs.py --download
 python build_sections.py --country-data --spending-data   # or --verify to compare with the committed files
 
 # 3. Model inputs, regressions and precomputed results -> model_data/
-#    (add --download to refresh ext_data/ from the World Bank / Gapminder mirrors and WHO GHO first)
+#    (add --download to refresh ext_data/ from the World Bank / Gapminder mirrors and WHO GHO first). The IHME
+#    spending and GDP files are still read for the legacy regression panel; every column the dashboard uses from them
+#    is replaced with WHO GHED by ghed_inputs.py, which who_inputs.py and the regression step call.
 python prepare_model.py \
     --dah datasets/IHME_DAH_DATABASE_1990_2026_Y2026M09D18.CSV \
     --spend datasets/IHME_HEALTH_SPENDING_1995_2023_Y2026M09D21.CSV \
@@ -102,8 +104,9 @@ python prepare_model.py \
     --gdp datasets/IHME_GDP_1960_2050_FGH_2026_Y2026M06D11.CSV \
     --mou datasets/co-financing_MOU.xlsx
 
-# 4. Constant-2023-US$ GDP and government health spending as % of GDP -> macro_data/, spending_data/
-python add_constant_dollars.py
+# 4. WHO GHED health spending, GDP per person, the fiscal-response regression and constant-2023-US$ GDP (IMF real
+#    growth) -> country_inputs.csv, ghed_spending/, macro_data/, regressions.json
+python ghed_inputs.py
 ```
 
 - Steps 1 and 2 also patch `model_data/country_inputs.csv`. Step 3 rebuilds it and applies them again, through
@@ -121,7 +124,8 @@ python add_constant_dollars.py
 | `model_data/` | Model inputs (`country_inputs.csv`, `dah_lines.csv`, `ihme_trend.csv`, `panel.csv`, `regressions.json`, `mou_signed.csv`, `country_profile.csv`) and the precomputed All Countries results (`all_countries_<preset>.csv`) | `prepare_model.py` |
 | `ext_data/` | World Bank WDI, WHO GHO, Gapminder series (`wdi/`, `gho/`, `sg/`, `gm/`), Malaria Atlas Project series (`map/`), unused reference series (`reference/`) | `prepare_model.py --download`, `who_inputs.py --download`, `malaria_inputs.py` |
 | `macro_data/` | IMF WEO by country (GDP, population, revenue, spending, debt); `weo_fiscal/` = WEO fiscal balances for interest costs | earlier scripts; `add_constant_dollars.py`; `fiscal_inputs.py` |
-| `spending_data/` | IHME health spending by source, per country (Section 1) | earlier scripts; `add_constant_dollars.py` |
+| `ghed_spending/` | WHO GHED health spending by source, per country (Money Spent on Health) | `ghed_inputs.py` |
+| `spending_data/` | IHME health spending by source (no longer read by the dashboard; offline audit scripts only) | earlier scripts |
 | `country_data/` | IHME DAH by donor and focus area, per country (Section 2) | earlier scripts |
 | `revenue_data/`, `cofog_all/` | IMF revenue by type and COFOG spending by function, per country (Section 3) | earlier scripts |
 | `model_params.csv` | Every model parameter: central, low, high, sourced or assumption, citation | edited by hand |

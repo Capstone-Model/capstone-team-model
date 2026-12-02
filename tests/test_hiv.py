@@ -93,9 +93,15 @@ def test_card_is_full_model_for_1m_uniform_cut(iso):
     DI = ms._inputs()                                   # the dashboard's inputs (the selected aid data source)
     for b in hm.BUCKETS:
         aid = DI["lines"].loc[(DI["lines"].iso3 == iso) & (DI["lines"].bucket == b), "usd"].sum()
+        if aid <= 0:                                    # no aid for this disease (OECD Iraq: malaria)
+            assert cards[b]["people_n"] is None and cards[b]["no_deaths"].startswith("No ")
+            continue
         cut = min(1.0, 1e6 / aid)
         r = hm.run_country(iso, hm.uniform_scenario(b, cut), hm.Fiscal(), DI, P, n_draws=0)
         B = r["buckets"].set_index("bucket")
+        if B.loc[b, "gross_loss_usd"] <= 0:             # aid reaches no modelled service (OECD Iraq: HIV, TB)
+            assert cards[b]["people_n"] is None and "funds no service" in cards[b]["no_deaths"]
+            continue
         k = 1e6 / B.loc[b, "gross_loss_usd"]
         assert "deaths" not in cards[b]                 # the dashboard shows coverage only
         main = ms.MAIN_LINE[b]
