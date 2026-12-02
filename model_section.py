@@ -708,7 +708,8 @@ def _controls(iso3, country_name, I) -> dict:
             theta = 0.0
             if mode == "custom":
                 th.init_state("m_theta", 25)
-                theta = st.slider("Share of Lost Aid Replaced (%)", 0, 100, step=5, key="m_theta") / 100
+                theta = st.slider("Share of Lost Aid Replaced (%)", 0, 100, step=5, key="m_theta",
+                                  help=_esc(replace_default_help())) / 100
             if mode != "gradual":
                 st.session_state["gov_panel_on"] = False
             if mode == "gradual":
@@ -775,7 +776,8 @@ def _controls(iso3, country_name, I) -> dict:
                 mode_b = GOV_MODES[st.radio("Government Response (B)", list(GOV_MODES), key="mb_mode",
                                             format_func=title_case)]
                 th.init_state("mb_theta", 25)
-                theta_b = st.slider("Share of Lost Aid Replaced (B, %)", 0, 100, step=5, key="mb_theta") / 100 \
+                theta_b = st.slider("Share of Lost Aid Replaced (B, %)", 0, 100, step=5, key="mb_theta",
+                                    help=_esc(replace_default_help())) / 100 \
                     if mode_b == "custom" else 0.0
                 alloc_b = ALLOCS[st.radio("Where Replacement Money Goes (B)", list(ALLOCS), key="mb_alloc",
                                           format_func=title_case, disabled=(mode_b == "none"))]
@@ -849,6 +851,15 @@ INTRO = ("A three-step model for HIV, TB, malaria and immunization: the donor sc
          "can replace part of it, limited by fiscal space; and money not replaced ÷ cost per person = people-equivalents "
          "of service lost (the service the lost money would have paid for, not a headcount), shown as a drop in "
          "coverage.")
+
+
+def replace_default_help() -> str:
+    """D9: tooltip of the 'Share of Lost Aid Replaced' sliders: 25% is illustrative; the historical estimate (WHO GHED
+    regression, the same numbers as the Methods page) is that governments did not replace falling aid."""
+    th_c, th_lo, th_hi = hm.theta_historical(_inputs()["reg"])
+    return (f"Illustrative default: 25%, not an estimate. Historically governments did not replace falling aid: the "
+            f"WHO GHED estimate is {th_c:+.2f} per US$1 of aid lost (95% CI {th_lo:+.2f} to {th_hi:+.2f}), i.e. their "
+            "own health spending fell a little too (Methods).")
 
 
 def budget_targets(iso3: str) -> tuple:

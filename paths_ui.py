@@ -160,7 +160,9 @@ def year_panel(iso3, country_name, scenario, fiscal, I, gradual: bool, budget: d
                     if room > 0:
                         st.session_state[gk] = min(float(st.session_state.get(gk, 0.0)), room)
                         st.slider("Extra Health Share", 0.0, float(room), step=0.1, key=gk, format="+%.1f pts",
-                                  on_change=_on_gov_slider)
+                                  on_change=_on_gov_slider,
+                                  help=f"Illustrative default: +{DEFAULT_POINTS:g} points of government spending a "
+                                       "year (Steady), not an estimate. Set each year to test other paths.")
                     else:
                         st.caption("Already at the 15% target")
     pts = [float(st.session_state.get(k, 0.0)) if gradual and room > 0 else 0.0 for k in GOV_KEYS]
