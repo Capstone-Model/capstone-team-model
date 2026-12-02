@@ -208,8 +208,10 @@ def num(x: float) -> str:
     if abs(x) < 0.5:                                   # no "-0" from tiny negative rounding
         return "0"
     a = abs(x)
-    if a >= 1e6:
-        return f"{x / 1e6:,.2f}M"
+    if a >= 1e6:                                       # three significant figures, as for thousands: 1.65M, 10.1M, 158M
+        m = a / 1e6
+        d = 2 if round(m, 2) < 10 else 1 if round(m, 1) < 100 else 0
+        return f"{x / 1e6:,.{d}f}M"
     if a >= 1e4:
         return f"{x / 1e3:,.0f}K"
     if a >= 1e3:
