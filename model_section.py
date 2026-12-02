@@ -463,7 +463,8 @@ def known_vs_predicted_chart(iso3: str, country_name: str):
                       yaxis=dict(title=dict(text="Aid lost", standoff=14), rangemode="tozero",
                                  range=[0, top * 1.18], ticksuffix="M", tickprefix="$", automargin=True),
                       xaxis=dict(tickvals=scn.YEARS), legend=dict(orientation="h", y=-0.14, x=0))
-    chart(fig)
+    chart(fig, source=f"Team projection workbook on {hm.SOURCES[source()]} {hm.SOURCE_BASE_YEAR} health aid; "
+                      "constant 2023 US$.")
 
 
 PHASE_MAIN = {"United States": th.GRAPE, "Global Fund": th.ROSE, "Gavi": th.TEAL}
@@ -1277,6 +1278,8 @@ def _country_results(iso3, country_name, ctl, sk, imf):
                 chart(_loss_by_bucket_fig(B, T["replaced"] > 0, n_rows))
             with b:
                 chart(_who_cut_fig(cl, n_rows))
+        st.markdown(th.source_html(src_model() + " Constant 2023 US$ a year, average 2026-2030.", None),
+                    unsafe_allow_html=True)
 
     # ------------------------------ services ------------------------------ #
     paths = _service_paths(rows)
@@ -2105,7 +2108,7 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
     what = "All health aid" if "all_aid" in res else "HIV, TB, malaria & vaccine aid"
     aid_note = AID_LABEL["fiscal"](what)
     st.markdown(th.pills_html([
-        ("Government Health Spending (2023)", money(F["ghes"]),
+        ("Government Health Spending, 2023", money(F["ghes"]),
          "Domestic general government health expenditure (GGHE-D), WHO Global Health Expenditure Database, constant "
          "2023 US$",
          f"{F['ghes_pct_gdp']:.1f}% of GDP" if not pd.isna(F["ghes_pct_gdp"]) else ""),
