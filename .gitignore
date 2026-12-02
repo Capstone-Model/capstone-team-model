@@ -53,3 +53,6 @@ audit/merge/snapshot_chipmunk.csv
 
 # audit live-check server logs
 audit/.streamlit_*.log
+
+# audit screenshots (kept local)
+audit/screenshots/
