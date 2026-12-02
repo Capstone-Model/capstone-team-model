@@ -58,9 +58,28 @@ def extreme(page):
         wait_idle(page)
 
 
+SCROLLER = """() => { const c = [...document.querySelectorAll('[data-testid="stMain"], [data-testid="stAppViewContainer"], section, div')].find(e => e.scrollHeight > e.clientHeight + 50 && getComputedStyle(e).overflowY.match(/auto|scroll/));
+  return c ? [c.scrollHeight, c.clientHeight] : [document.documentElement.scrollHeight, window.innerHeight]; }"""
+SCROLL_TO = """(y) => { const c = [...document.querySelectorAll('[data-testid="stMain"], [data-testid="stAppViewContainer"], section, div')].find(e => e.scrollHeight > e.clientHeight + 50 && getComputedStyle(e).overflowY.match(/auto|scroll/));
+  if (c) { c.scrollTop = y; } else { window.scrollTo(0, y); } }"""
+
+
+def shoot(page, stem: Path, h: int, max_screens: int):
+    """Screen-by-screen captures of the whole page (Streamlit scrolls inside its own container, so a 'full page'
+    screenshot stops at the window): <stem>_01.png, _02.png, ... what a projector shows as the presenter scrolls."""
+    total, view = page.evaluate(SCROLLER)
+    step = max(int(view * 0.9), 300)
+    for i, y in enumerate(range(0, max(total - view, 0) + step, step)[:max_screens], start=1):
+        page.evaluate(SCROLL_TO, y)
+        time.sleep(0.6)
+        page.screenshot(path=f"{stem}_{i:02d}.png")
+
+
 def check(page, console) -> dict:
     exc = page.locator("[data-testid='stException']").count()
     alerts = [a.inner_text()[:160] for a in page.locator("[data-testid='stAlertContentError']").all()]
+    alerts += [w.inner_text()[:160] for w in page.locator("[data-testid='stAlertContentWarning']").all()
+               if "widget with key" in w.inner_text() or "Session State" in w.inner_text()]
     text = page.locator("[data-testid='stMain']").inner_text()
     nans = sorted({text[max(0, m.start() - 40):m.end() + 20].replace("\n", " ") for m in NAN.finditer(text)})
     return {"exceptions": exc, "error_alerts": alerts, "console_errors": list(console), "nan_text": nans[:5]}
@@ -74,6 +93,7 @@ def main():
     ap.add_argument("--shots")
     ap.add_argument("--sizes", nargs="+", default=["1920x1080"])
     ap.add_argument("--extreme", action="store_true", help="also check (and shoot) the extreme scenario")
+    ap.add_argument("--max-screens", type=int, default=14)
     a = ap.parse_args()
     repo = Path(a.repo).resolve()
     proc, log = start(repo, a.port)
@@ -101,8 +121,7 @@ def main():
                         if a.shots:
                             out = Path(a.shots)
                             out.mkdir(parents=True, exist_ok=True)
-                            page.screenshot(path=str(out / f"{country.replace(' ', '_')}_{mode}_{size}.png"),
-                                            full_page=True)
+                            shoot(page, out / f"{country.replace(' ', '_')}_{mode}_{size}", h, a.max_screens)
                         page.close()
             br.close()
     finally:

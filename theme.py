@@ -592,6 +592,14 @@ def setup():
     st.markdown(CSS, unsafe_allow_html=True)
 
 
+def init_state(key: str, value, valid=None):
+    """Give a widget its starting value through session state (when it has none, or an invalid one) instead of the
+    widget's own default argument: app.py writes persisted widget values back on every run, and a widget that gets both
+    a default and a session-state value shows a Streamlit warning box on the page."""
+    if key not in st.session_state or (valid is not None and st.session_state[key] not in valid):
+        st.session_state[key] = value
+
+
 def shared_select(label, options, widget_key, shared_key, default, **kw):
     """A selectbox whose choice is shared by every page: the widget is set from st.session_state[shared_key] on each
     run, and changing it writes back to shared_key, so switching pages keeps the choice."""
