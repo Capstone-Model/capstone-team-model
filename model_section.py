@@ -46,6 +46,14 @@ NO_REPLACEMENT = "No Government Replacement"
 GOV_MODES = {NO_REPLACEMENT: "none", "Replace a set share": "custom",
              "As much as fiscal space allows": "max", "Gradual budget increase": "gradual"}
 RANGE_LABEL, RANGE_TIP = th.RANGE_LABEL, th.RANGE_TIP
+SERVICE_SPLIT_NOTE = "Service split uses IHME programme-area shares; OECD lacks programme detail."   # D7
+
+
+def split_note() -> str:
+    """D7: the source line wherever a disease's aid is split into service lines (OECD has no programme detail)."""
+    return (" " + SERVICE_SPLIT_NOTE) if source() == "oecd" else ""
+
+
 def src_model() -> str:
     """The 'Source:' line under the model's charts, naming the aid data source picked at the top of the page."""
     return (f"Model estimates from {hm.SOURCES[source()]} aid data ({hm.SOURCE_BASE_YEAR}), WHO, UNAIDS and World "
@@ -1293,7 +1301,7 @@ def _country_results(iso3, country_name, ctl, sk, imf):
                  if worst is not None and worst[3] >= 0.5 else "Service Coverage, Year by Year")
     _service_grid(rows)
     st.markdown("<div style='height:10px'></div>" + th.source_html("Model estimates; coverage today: UNAIDS/WHO 2025 (HIV), WHO 2024 (TB), Malaria Atlas "
-                               "Project 2025 (malaria), WUENIC (DTP3).", None), unsafe_allow_html=True)
+                               "Project 2025 (malaria), WUENIC (DTP3)." + split_note(), None), unsafe_allow_html=True)
 
     # ------------------------------ service table (with deaths) ------------------------------ #
     ap = announced_path(iso3) if ctl["preset"] == scn.ANNOUNCED else None
@@ -1328,7 +1336,8 @@ def _country_results(iso3, country_name, ctl, sk, imf):
             "narrower than adding the rows' ranges.")
     short = ("Aid Lost covers only HIV, TB, malaria and vaccine aid"
              + ("; the fiscal panel below counts all health aid." if all_aid else ".")
-             + "<br>Other Aid is orphan support and systems money the model does not link to services or deaths.")
+             + "<br>Other Aid is orphan support and systems money the model does not link to services or deaths."
+             + (f"<br>{SERVICE_SPLIT_NOTE}" if split_note() else ""))
     st.markdown(f"<div class='ed-cap' title='{html.escape(full, quote=True)}'>{short}{th.help_icon()}</div>"
                 .replace("$", "&#36;"), unsafe_allow_html=True)
 
