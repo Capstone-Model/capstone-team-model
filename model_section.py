@@ -1240,7 +1240,10 @@ def _country_results(iso3, country_name, ctl, sk, imf):
                 chart(_who_cut_fig(cl, n_rows))
 
     # ------------------------------ services ------------------------------ #
-    st.subheader("Service Coverage, Year by Year")
+    paths = _service_paths(rows)
+    worst = max(paths, key=lambda p: p[3]) if paths else None
+    st.subheader(f"Service Coverage, Year by Year: Largest Drop in {worst[0].name} ({_pts(worst[3])} by {LAST_YEAR})"
+                 if worst is not None and worst[3] >= 0.5 else "Service Coverage, Year by Year")
     _service_grid(rows)
     st.markdown("<div style='height:10px'></div>" + th.source_html("Model estimates; coverage today: UNAIDS/WHO 2025 (HIV), WHO 2024 (TB), Malaria Atlas "
                                "Project 2025 (malaria), WUENIC (DTP3).", None), unsafe_allow_html=True)
@@ -1523,9 +1526,9 @@ def _loss_by_bucket_fig(B: pd.DataFrame, any_replaced: bool = False, n_rows: int
                              text=["  " + money(t) for t in tot], textposition="middle right",
                              textfont=dict(color=INK), showlegend=False, hoverinfo="skip", cliponaxis=False))
     fig.update_layout(barmode="stack", bargap=gap)
-    _layout(fig, h=h, title=_title(th.title_sub("Aid Lost per Year", "Lighter = replaced by government")
-                                   if any_replaced else "Aid Lost per Year"),
-            margin=dict(l=10, r=20, t=50, b=10), xaxis=dict(range=[0, xmax]))
+    head = f"Aid Lost per Year: Most From {bk[int(np.argmax(tot))]}" if len(bk) > 1 else "Aid Lost per Year"
+    _layout(fig, h=h, title=_title(th.title_sub(head, "Lighter = replaced by government") if any_replaced else head),
+            margin=dict(l=10, r=20, t=50, b=10), xaxis=dict(range=[0, xmax], tickprefix="$"))
     return fig
 
 
@@ -1555,8 +1558,9 @@ def _who_cut_fig(cl: pd.DataFrame, n_rows: int | None = None):
                            text=[money(v) for v in vals], textposition="outside", cliponaxis=False,
                            textfont=dict(color=INK), hovertemplate="<b>%{y}</b>: %{text} a year<extra></extra>"))
     fig.update_layout(bargap=gap)
-    _layout(fig, h=h, title=_title("Who Cut the Money"), margin=dict(l=10, r=58, t=50, b=10),     # room for labels
-            xaxis=dict(range=[0, xmax]))
+    head = f"Who Cuts the Most: {labels[-1]}" if len(labels) > 1 and labels[-1] != "All other" else "Who Cut the Money"
+    _layout(fig, h=h, title=_title(head), margin=dict(l=10, r=58, t=50, b=10),     # room for labels
+            xaxis=dict(range=[0, xmax], tickprefix="$"))
     return fig
 
 
@@ -2077,7 +2081,8 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
                          hovertemplate="%{y}: filled by the government %{customdata}<extra></extra>"))
     fig.add_trace(go.Bar(y=names, x=[v["left"] for v in vals], base=[v["filled"] for v in vals], orientation="h",
                          width=0.42, name="Gap left", marker=dict(color=LOSS),
-                         text=[money(v["left"]) if v["left"] > 0.02 * xmax else "" for v in vals],
+                         # inside label only when part is replaced (otherwise it repeats the total shown at the end)
+                         text=[money(v["left"]) if v["left"] > 0.02 * xmax and v["filled"] > 0 else "" for v in vals],
                          textposition="inside", insidetextanchor="middle", textfont=dict(color="white"),
                          customdata=[money(v["left"]) for v in vals],
                          hovertemplate="%{y}: gap left %{customdata}<extra></extra>"))
@@ -2092,7 +2097,7 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
     fig.update_layout(barmode="overlay", bargap=0.35, legend=dict(orientation="h", y=-0.18, x=0))
     _layout(fig, h=190 + 70 * len(views),
             title=_title(th.title_sub("The Gap and the Government Response", f"US$ per year; {aid_note}")),
-            xaxis=dict(range=[0, xmax], nticks=4, tickangle=0), yaxis=dict(type="category"),
+            xaxis=dict(range=[0, xmax], nticks=4, tickangle=0, tickprefix="$"), yaxis=dict(type="category"),
             margin=dict(l=10, r=90, t=70, b=10))
     note = (None if on_scale or cap <= 0 else
             f"Backfill capacity (fiscal space), {money(cap)} a year, is off the scale of this chart.")
