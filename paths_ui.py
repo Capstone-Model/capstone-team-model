@@ -195,7 +195,7 @@ def _chart(cut, pts, G_t, R_t, gov_usd, gradual, cut_name=None):
                       fillcolor=th.tint(th.ROSE if unfilled else th.BLUE, 0.08 if unfilled else 0.07))
     first_red = next((y for i, y in enumerate(YEARS) if gap[i] > 1e-6 and G_t[i] > 0), None)
     first_blue = next((y for i, y in enumerate(YEARS) if not (gap[i] > 1e-6 and G_t[i] > 0)), None)
-    for y, txt, col in ((first_red, "Unfilled Gap", th.ROSE), (first_blue, "Gap Filled", th.BLUE)):
+    for y, txt, col in ((first_red, "Not Fully Replaced", th.ROSE), (first_blue, "Fully Replaced", th.BLUE)):
         if y is not None:                          # short, at the bottom-left of the first block of each kind
             fig.add_annotation(x=y - 0.45, y=0.0, yref="paper", xanchor="left", yanchor="bottom", yshift=3,
                                showarrow=False, text=f"<b>{txt}</b>", font=dict(size=11, color=col))

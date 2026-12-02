@@ -198,7 +198,7 @@ def test_phase_out_by_funder():
 
 
 def test_fiscal_panel_uses_all_health_aid_lost():
-    """Can the Country Fill the Gap? uses the Announced donor cuts headline money (all health aid lost each year), and
+    """Can the Country Replace the Lost Aid? uses the Announced donor cuts headline money (all health aid lost each year), and
     the government fills it by the chosen response, capped at fiscal space."""
     import model_section as ms
     r = hm.run_country("KEN", SC, NONE, I, P, n_draws=0)

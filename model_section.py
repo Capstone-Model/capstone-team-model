@@ -946,7 +946,7 @@ TREATMENT_LINES = ["hiv_art", "hiv_pmtct", "tb_ds", "tb_dr", "mal_cm"]
 PREVENTION_LINES = ["mal_itn", "mal_irs", "imm"]
 ART_UNIT_NOTE = ("People who stop ART = the full-cost equivalents of the lost money (lost ART money ÷ full cost per "
                  "patient-year, after government replacement and continuity). The model treats each as a person who "
-                 "actually stops treatment: they face the death risk and transmission of someone off ART. It is not "
+                 "actually stops treatment. It is not "
                  "a count of patients at donor-supported sites, where support may be withdrawn thinly across more "
                  "people.")
 TREATMENT_TIP = ("Treatment the lost money would have paid for, each year the cut lasts, under the selected scenario "
@@ -2066,7 +2066,7 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
     F = res["fiscal"]
     stress = (f" {interest_text(F)}, so the debt-stress factor is {F['stress_factor']:.2f} (1 at 10% of revenue or "
               "less, falling to 0.25 at 40%).")
-    st.subheader(f"Can {country_name} Fill the Gap?",
+    st.subheader(f"Can {country_name} Replace the Lost Aid?",
                  help=_esc("All three numbers come from the same run as the headline, as averages per year over "
                            "2026-2030 (2030 shown underneath when it differs). Backfill capacity (fiscal space) = "
                            "government health spending x (strong-year growth minus typical growth) x a debt-stress "
@@ -2104,22 +2104,22 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
     fig = go.Figure()
     names = [n for n, _ in views][::-1]
     vals = [v for _, v in views][::-1]
-    fig.add_trace(go.Bar(y=names, x=[v["gap"] for v in vals], orientation="h", width=0.62, name="Gap",
+    fig.add_trace(go.Bar(y=names, x=[v["gap"] for v in vals], orientation="h", width=0.62, name="Aid lost",
                          marker=dict(color=th.tint(LOSS, 0.18)), hoverinfo="skip", showlegend=False))
     fig.add_trace(go.Bar(y=names, x=[v["filled"] for v in vals], base=[0] * len(vals), orientation="h", width=0.42,
-                         name="Filled by the government", marker=dict(color=th.BLUE),
+                         name="Replaced by the government", marker=dict(color=th.BLUE),
                          text=[money(v["filled"]) if v["filled"] > 0.02 * xmax else "" for v in vals],
                          textposition="inside", insidetextanchor="middle", textfont=dict(color="white"),
                          customdata=[money(v["filled"]) for v in vals],
-                         hovertemplate="%{y}: filled by the government %{customdata}<extra></extra>"))
+                         hovertemplate="%{y}: replaced by the government %{customdata}<extra></extra>"))
     fig.add_trace(go.Bar(y=names, x=[v["left"] for v in vals], base=[v["filled"] for v in vals], orientation="h",
-                         width=0.42, name="Gap left", marker=dict(color=LOSS),
+                         width=0.42, name="Not replaced", marker=dict(color=LOSS),
                          text=[money(v["left"]) if v["left"] > 0.02 * xmax else "" for v in vals],
                          textposition="inside", insidetextanchor="middle", textfont=dict(color="white"),
                          customdata=[money(v["left"]) for v in vals],
-                         hovertemplate="%{y}: gap left %{customdata}<extra></extra>"))
+                         hovertemplate="%{y}: not replaced %{customdata}<extra></extra>"))
     fig.add_trace(go.Scatter(y=names, x=[v["gap"] for v in vals], mode="text", showlegend=False, hoverinfo="skip",
-                             text=["  " + money(v["gap"]) + " gap" for v in vals], textposition="middle right",
+                             text=["  " + money(v["gap"]) + " lost" for v in vals], textposition="middle right",
                              textfont=dict(color=INK), cliponaxis=False))
     if on_scale:
         fig.add_vline(x=cap, line=dict(color=INK, width=1.5, dash="dash"))
@@ -2128,7 +2128,7 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
                            bgcolor=th.tint(th.SURFACE, 0.85))
     fig.update_layout(barmode="overlay", bargap=0.35, legend=dict(orientation="h", y=-0.18, x=0))
     _layout(fig, h=190 + 70 * len(views),
-            title=_title(th.title_sub("The Gap and the Government Response", f"US$ per year; {aid_note}")),
+            title=_title(th.title_sub("Aid Lost and the Government Response", f"US$ per year; {aid_note}")),
             xaxis=dict(range=[0, xmax], nticks=4, tickangle=0), yaxis=dict(type="category"),
             margin=dict(l=10, r=90, t=70, b=10))
     note = (None if on_scale or cap <= 0 else
