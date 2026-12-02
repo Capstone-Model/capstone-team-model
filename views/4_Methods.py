@@ -192,7 +192,7 @@ with tabs[1]:
     |---|---|
     | Donor Scenario | Announced donor cuts; Custom (donor and channel cuts set by the user; default: a 100% cut to US bilateral and NGO aid, which also covers US aid through the other direct channels (Gates direct and Other)) |
     | How Funding Changes (Custom only) | Sudden; linear, front-loaded, back-loaded, S-curve or custom phase-in (*Funding Paths*) |
-    | Government Response | No government replacement; replace a set share (default 25%); gradual budget increase |
+    | Government Response | No government replacement; replace a set share (default 0%: no replacement, as in past aid declines); gradual budget increase |
     | Fiscal-Space Ceiling | 75th percentile growth (strong year); 90th (best years) |
     | Cap Replacement at Fiscal Space | Off; on |
     | Advanced: where replacement money goes | Pro-rata; hypothetical best case (triage) |
@@ -415,7 +415,7 @@ with tabs[2]:
     are not modelled). The government replaces, each year:
 
     - **No Government Replacement** (default): nothing.
-    - **Replace a Set Share:** θ x G_t, θ set by the user (default 25%).
+    - **Replace a Set Share:** θ x G_t, θ set by the user (default 0%: historically governments did not replace lost aid; move the slider to test a policy response).
     - **Gradual Budget Increase:** see *Funding Paths*.
     - **As Much as Fiscal Space Allows:** all of G_t up to capacity (offered only for the second scenario under
       Advanced → *Compare with a Second Scenario*, where it is the default).

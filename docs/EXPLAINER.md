@@ -187,7 +187,8 @@ find in a year.
 **Options.**
 - **No Government Replacement** (default): nothing is replaced.
 - **Replace a Set Share**: the government replaces a share of the lost aid set with the Share of Lost Aid Replaced (%)
-  slider (default 25%), capped at fiscal space when Cap Replacement at Fiscal Space is ticked (default on).
+  slider (default 0%: no replacement, as in past aid declines), capped at fiscal space when Cap Replacement at
+  Fiscal Space is ticked (default off).
 - **As Much as Fiscal Space Allows**: all of the loss, capped at fiscal space.
 - **Gradual Budget Increase**: the government raises health's share of its total budget by a number of percentage
   points a year (Points per Year; Steady, Fast start, Slow start or Custom shapes), never past the Abuja target of
