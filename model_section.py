@@ -2078,8 +2078,8 @@ def interest_text(F: dict) -> str:
 
 def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_FISCAL):
     F = res["fiscal"]
-    stress = (f" {interest_text(F)}, so the debt-stress factor is {F['stress_factor']:.2f} (1 at 10% of revenue or "
-              "less, falling to 0.25 at 40%).")
+    stress = (f" {interest_text(F)}, so the debt-stress factor is {F['stress_factor']:.2f} (assumption: 1 at 10% of "
+              "revenue or less, falling to 0.25 at 40%; no study sets these thresholds).")
     st.subheader(f"Can {country_name} Fill the Gap?",
                  help=_esc("All three numbers come from the same run as the headline, as averages per year over "
                            "2026-2030 (2030 shown underneath when it differs). Backfill capacity (fiscal space) = "

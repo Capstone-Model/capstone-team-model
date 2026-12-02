@@ -207,7 +207,7 @@ governments did not replace falling aid. (The earlier estimate on IHME data was 
 strong year, times a debt-stress factor. In symbols: capacity = GHES_2023 x max(0, g_strong - max(g_typical, 0)) x s,
 where g_typical is the country's median real growth in government health spending 2001 to 2023 (WHO GHED), g_strong its
 75th percentile (Strong year; or the 90th percentile under Best years in Advanced), and the debt-stress factor s =
-clip(1 - (interest as % of revenue - 10) / 40, 0.25, 1): 1 when interest takes 10% of revenue or less, falling to
+clip(1 - (interest as % of revenue - 10) / 40, 0.25, 1) (thresholds are an assumption): 1 when interest takes 10% of revenue or less, falling to
 0.25 at 40% or more. Interest as a share of revenue is IMF World Economic Outlook (October 2026) net interest, with the World Bank
 series as a flagged fallback (not needed by any country).
 
