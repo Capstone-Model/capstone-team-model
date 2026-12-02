@@ -1807,7 +1807,7 @@ def health_share(iso3: str) -> dict:
 def health_budget(iso3: str, inputs: dict) -> dict:
     """Health's share of government spending today (health_share: WHO GHED), total government
     spending implied by it (government health spending 2023 / share, US$), the room to the Abuja 15% ceiling, and the
-    fastest sustained rise in the country's history (90th percentile of its yearly changes in the GHED share,
+    strong yearly rise in the country's history (90th percentile of its single-year changes in the GHED share,
     percentage points). Every 'points of the budget' to dollars conversion uses gov_spend_usd from here.
     Feeds: the Gradual Budget Increase sliders, break-even and the path panel."""
     row = inputs["ci"].loc[iso3] if iso3 in inputs["ci"].index else pd.Series(dtype=float)

@@ -239,8 +239,8 @@ def outcome_panel(country_name, shape, response_phrase, res, base_people, people
     share, p90 = budget["share_pct"], budget["p90_rise_pp"]
     if share == share:
         when = f"{budget.get('share_year')}, WHO Global Health Expenditure Database"
-        st.caption(f"{country_name}: health is {share:.1f}% of government spending ({when}); fastest sustained rise in "
-                   f"its history: {p90:.1f} points a year (90th percentile of its 2001-2023 yearly changes)."
+        st.caption(f"{country_name}: health is {share:.1f}% of government spending ({when}); a strong yearly rise in "
+                   f"its history: {p90:.1f} points (90th percentile of its 2001-2023 yearly changes)."
                    if p90 == p90 else f"{country_name}: health is {share:.1f}% of government spending ({when}).")
     T = res["totals"]
     kept = base_people - people
