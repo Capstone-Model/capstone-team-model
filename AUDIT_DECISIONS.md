@@ -1,6 +1,6 @@
 # Dashboard Audit: 2 December 2026
 
-Status: IN PROGRESS. Phases: [x] Setup [ ] 1 Model map [ ] 2 Logic/math [ ] 3 Visual/text [ ] 4 Final verification
+Status: IN PROGRESS. Phases: [x] Setup [x] 1 Model map [x] 2 Logic/math [ ] 3 Visual/text [ ] 4 Final verification
 
 Setup record:
 - Safety tags pushed: `pre-audit-main-20261202` (f100383, main after PR #9) and `pre-audit-coverage-20261202`
@@ -79,6 +79,12 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 
 | ID | File:line | What was wrong | What I changed | Applied to | Effect on outputs | Commits (coverage / main) |
 |---|---|---|---|---|---|---|
+| F1 | views/1_Dashboard.py:140 | pandas FutureWarning (fillna downcast) on every Dashboard load | null-safe map instead of fillna | BOTH | none (warning gone) | 823bbce / cc237ee |
+| F2 | model_section.py fiscal panel; paths_ui.py:198; views/4_Methods.py | "funding gap" framing: "Can Kenya Fill the Gap?", "The Gap and the Government Response", "Gap left", "$293M gap", "Unfilled Gap / Gap Filled" | "Can Kenya Replace the Lost Aid?", "Aid Lost and the Government Response", "Not replaced", "$293M lost", "Not Fully Replaced / Fully Replaced"; Methods row to match | COVERAGE-ONLY | visual/text only | e5b1cd0 / — |
+| F3 | model_section.py ART_UNIT_NOTE | tooltip on "people who stop ART" said they "face the death risk" | phrase removed | COVERAGE-ONLY | text only | e5b1cd0 / — |
+| F4 | paths_ui.py:242, health_model.py docstring, views/4_Methods.py:839 | caption called the 90th percentile of single-year changes the "fastest sustained rise" | "a strong yearly rise … (90th percentile of its 2001-2023 yearly changes)" | BOTH | text only | ea1eda8 / ac235da |
+| F5 | model_section.py REENGAGE_TIP | said return-to-care rate has "no published source"; model_params.csv cites indirect evidence (Kranzer 2010 et al.) | says it rests on indirect evidence, not a programme restart | BOTH (visible on main only) | text only | ea1eda8 / ac235da |
+| F6 | audit/ | the Oct 2026 recompute was written for a superseded model | archived; new independent recompute, invariant tests, all-country loop, live app check | BOTH | none (tooling) | b5e2a34, 88ef59b, 397f06f / c3ad0bb, 71703b8, 25898d0 |
 
 ## Needs Nick's decision
 
