@@ -52,9 +52,12 @@ def pick(page, label: str, option: str):
 def extreme(page):
     """Donor Scenario = Custom (US 100% bilateral by default), then every channel-cut slider to 100%."""
     pick(page, "Donor Scenario", "Custom")
-    for s in page.locator("[data-testid='stSlider']").filter(has_text="Channel Cut").all():
-        s.locator("[role='slider']").first.focus()
-        page.keyboard.press("End")
+    sliders = page.locator("[data-testid='stSlider']").filter(has_text="Channel Cut")
+    for i in range(sliders.count()):                      # re-found after every rerun (the page re-renders)
+        s = page.locator("[data-testid='stSlider']").filter(has_text="Channel Cut").nth(i)
+        s.scroll_into_view_if_needed()
+        box = s.locator("[data-baseweb='slider']").first.bounding_box() or s.bounding_box()
+        page.mouse.click(box["x"] + box["width"] - 2, box["y"] + box["height"] / 2)      # right end of the track
         wait_idle(page)
 
 
