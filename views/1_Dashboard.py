@@ -84,10 +84,10 @@ SOURCE_LABELS = {"Debt repayments": "World Bank Lending (Loan Repayments)", "Pri
 
 # Chart 2 components (WHO GHED): (column prefix, label, color). Stack order = bottom to top.
 SPEND_PARTS = [                                     # external (donor) money at the bottom of every bar
-    ("ext", "External (Donor) Funding", th.ROSE),
-    ("gov", "Government", th.GRAPE),
-    ("ppp", "Prepaid Private", th.BLUE),
-    ("oop", "Out-of-Pocket", th.TEAL),
+    ("ext", "External (Donor) Funding", th.FUNDER_COLORS["United States"]),   # D10: neutral, not disease colours
+    ("gov", "Government", th.NEUTRALS[0]),
+    ("ppp", "Prepaid Private", "#6E6977"),
+    ("oop", "Out-of-Pocket", th.NEUTRALS[3]),
 ]
 COFOG_ALL_DIR = ROOT / "cofog_all"        # IMF: whole-government spending by function, per ISO3
 _HEALTH = ["Hospital services", "Outpatient services", "Medical products", "Public health services", "Health R&D",
