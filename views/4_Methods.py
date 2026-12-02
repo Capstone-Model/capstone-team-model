@@ -836,7 +836,7 @@ with tabs[2]:
     funding path, on top of the chosen government response. Found by bisection between 0 and the rise that reaches
     15% in 2030; "not reachable by 15%" if even that falls short in some year.
 
-    **Assumptions.** New government money is spent as efficiently as donor money. The benchmark under the sliders is the country's fastest sustained rise in health's share of
+    **Assumptions.** New government money is spent as efficiently as donor money. The benchmark under the sliders is a strong yearly rise in health's share of the country's
     government spending: the 90th percentile of its 2001-2023 yearly changes (WHO GHED).
     """)
     st.latex(r"A(t)=\frac{\text{points}(t)}{100}\times\frac{\text{GHES}_{2023}}{\text{health share}},\qquad"
