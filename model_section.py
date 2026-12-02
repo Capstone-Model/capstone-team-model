@@ -1075,8 +1075,10 @@ def story_lede(iso3: str, country_name: str, ctl: dict, sk: str) -> str:
             head = (f"{phrase}, {country_name} would lose {money_words(T['gross'])} a year of HIV, TB, malaria and "
                     f"vaccine aid, and about {approx_words(people_lost(res))} people a year would lose a service")
             dek = ""
+    note = announced_range_text(iso3, country_name) if ctl["preset"] == scn.ANNOUNCED and not dek else ""
     lede = (f"<div class='ed-lede'><div class='ed-headline'>{_num_spans(e(head))}</div>"
-            + (f"<p class='ed-dek'>{e(dek)}</p>" if dek else "") + "</div>")
+            + (f"<p class='ed-dek'>{e(dek)}</p>" if dek else "")
+            + (f"<p class='ed-dek' style='font-size:15px'>{e(note)}</p>" if note else "") + "</div>")
     if dek:                                    # nothing is lost: no cards
         return lede.replace("$", "&#36;")
     return (lede + _hero_cards_html(iso3, res, ctl)).replace("$", "&#36;")
@@ -1185,6 +1187,37 @@ def risk_lines(iso3: str, res: dict) -> list:
         out.append(f"Hardest-hit service: {r['name']}, coverage {cov_pair(r['cov0'], r['after'])} "
                    f"({_pts(r['drop'])}).")
     return out
+
+
+@st.cache_data(show_spinner=False, max_entries=256)
+def announced_range_c(src: str, iso3: str):
+    """(low, high) all health aid lost in 2030 under Announced donor cuts if US bilateral and NGO aid in a country
+    without a signed MOU kept 50% / nothing instead of the projection's 25%: the workbook cells with a predicted MOU cut
+    (mou_pred_cut, a flat 75%) get a 50% / 100% cut, every other cell keeps its own cut. None if no cell has one."""
+    f = hm.source_dir(src) / "announcement_cuts.csv"
+    if not f.exists():
+        return None
+    a = pd.read_csv(f)
+    a = a[a["iso3"] == iso3]
+    y = scn.YEARS[-1]
+    pred = a[f"mou_pred_cut_{y}"] > 0
+    if a.empty or not pred.any():
+        return None
+    base = a["base_kusd"].to_numpy(float) * 1e3
+    lost = lambda keep: max(float((base * np.clip(np.where(pred, 1 - keep, a[f"cut_{y}"]), -1, 1)).sum()), 0.0)  # noqa: E731
+    return lost(0.5), lost(0.0)
+
+
+def announced_range_text(iso3: str, country_name: str) -> str:
+    """D2: one line under the Announced donor cuts headline: this is the central projection, with the 2030 range if US
+    bilateral and NGO aid in a country without a signed MOU kept 50% or nothing instead of the projection's 25%."""
+    r = announced_range_c(source(), iso3) if announced_path(iso3)["all"] else None
+    if r is not None and money_words(r[0]) != money_words(r[1]):
+        return (f"Central projection. If US bilateral aid outside a signed MOU kept 50% (not 25%) or nothing, the "
+                f"{scn.YEARS[-1]} loss would range from {money_words(r[0])} to {money_words(r[1])}.")
+    if iso3 in set(scn.mou_signed()["iso3"]):
+        return f"Central projection. US bilateral aid to {country_name} follows its signed MOU, so the US part has no range."
+    return "Central projection of the announced cuts."
 
 
 def _money_head(iso3: str, country_name: str) -> tuple:
