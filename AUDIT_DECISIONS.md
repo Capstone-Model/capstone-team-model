@@ -194,5 +194,22 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 - BRANCHES: ____
 
 ## Checked and OK
+- **Independent recompute** (`audit/recompute.py`, no app imports, from SPEC sections 2-5 and the raw CSVs): matches the app on all 1,016 cells (8 countries from Malawi to Iraq x no cut / announced / announced + 25% replacement / severe x 8 services x people lost, coverage drop mean and 2030, money lost). Two first-run mismatches were in my script (scenario definition; Panama's fallback ART cost), not the app.
+- **Invariants** (`audit/test_invariants.py`, 701 checks, 71 countries x both sources): no cut = baseline; bigger cuts never lose less; replacement never raises losses; coverage within 0-100%; totals = sum of parts (base, gross, replaced, net, per disease, 5-year = sum of years); no NaN / inf.
+- **All-country loop** (`audit/all_country_loop.py`, 5,600 rows: 71 countries x 2 sources x 5 settings incl. every donor and channel cut 100%, full replacement, triage, back-loaded): 0 errors, 0 NaN, 0 coverage outside 0-100%, no service losing more people than its lost money buys. Drops above 50 points only under extreme cuts, plus Haiti ART under the default (see risks).
+- **Sense of the rankings**: average coverage drop rises with aid dependence (rank correlation 0.66 with aid / GGHE-D); median drop low-income 8.2 points, lower-middle 5.8, upper-middle 3.5; HIV services fall most (median 11.6 points), then TB (5.2), vaccines (2.2), malaria (0.4).
+- **Units and years**: all money constant 2023 US$ (OECD constant-2024 values ÷ 1.02; GHED constant 2023; WEO real growth for GDP); MOU amounts nominal but used only as ratios; coverage drop = people lost ÷ people in need (ART: ÷ PLHIV) in points, not percent.
+- **Debt servicing is wired in**: interest as % of revenue (more recent of World Bank WDI and IMF WEO) sets the debt-stress factor in fiscal capacity, shown in the fiscal panel tooltip (thresholds: D6).
+- **Text claims recomputed**: OECD scope "93%" (93.0%), IHME "89%" (88.8%), 400 draws, malaria trend clip ±5%, regression years, OECD years 2019/2022/2023, workbook settings (US keeps 25% outside MOUs; Gates +2.9% a year).
+- **Disease colours**: one definition (`theme.DISEASE_COLORS`) used by every chart; distinguishable under simulated protan / deutan / tritan vision (min ΔE 14-16).
+- **Headline wording is conditional** ("If donors cut aid as announced, Kenya would lose ...").
+- **Live app**: loads with no exception, error box, warning box, console error or server warning for every country tried (Kenya, Malawi, DRC, Iraq, Haiti, Panama), default and extreme, at 1920x1080, 1366x768, 1280x720, on both branches.
 
 ## Remaining risks / open questions
+- **Haiti**: ART coverage 85% -> 32% by 2030 under the default announced cuts (US funds most HIV treatment there). Direction is plausible; be ready to explain that people losing ART are full-cost equivalents of the lost money, not a headcount at donor sites.
+- **Cambodia** looks worst on the equal-weight average because of tiny malaria caseloads (765 cases) - see D3.
+- **No coping in the central case**: continuity = 0 (range 0-30%), so central coverage losses are an upper-end estimate; aid increases are not modelled as gains.
+- **Systems money does not cut services** (σ = 0): lowers losses where much aid is health-systems money; a WHO health-systems audience may challenge this either way.
+- **OECD constant-2024 to 2023 dollars** uses one factor (÷ 1.02) for all donors.
+- **Reallocation tab** still reports deaths and lives saved on both branches (kept on purpose); its "cost per life" protection factor is a mortality-based ranking even when the outputs are shown as coverage.
+- **State of main (report only)**: main still shows deaths on the Dashboard tab (third headline card "Extra Deaths", the table's "Extra Deaths, 2026-2030 Total" column, death-only settings in Advanced, the "death risk" ART tooltip), "funding gap" wording in the fiscal panel, lives saved / cost per life on the Reallocation tab, and the deaths step on Methods.
