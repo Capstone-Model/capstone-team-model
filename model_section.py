@@ -335,6 +335,7 @@ def _title(text):
 
 def _resp_label(fiscal_t) -> str:
     mode, theta, _, alloc, ceiling = fiscal_t
+    mode = "none" if mode == "custom" and theta <= 0 else mode       # a 0% set share is no replacement
     lbl = {"none": NO_REPLACEMENT, "custom": f"Government replaces {theta:.0%}",
            "max": "As much as fiscal space allows", "gradual": "Gradual budget increase"}[mode]
     if mode not in ("none", "gradual"):
@@ -703,7 +704,7 @@ def _controls(iso3, country_name, I) -> dict:
                           + backfill_regression_text(I["reg"])))]
             theta = 0.0
             if mode == "custom":
-                th.init_state("m_theta", 25)
+                th.init_state("m_theta", 0)      # default: no replacement
                 theta = st.slider("Share of Lost Aid Replaced (%)", 0, 100, step=5, key="m_theta",
                                   help=_esc(replace_default_help())) / 100
             if mode != "gradual":
@@ -771,7 +772,7 @@ def _controls(iso3, country_name, I) -> dict:
                 th.init_state("mb_alloc", LIVES_FIRST, valid=ALLOCS)
                 mode_b = GOV_MODES[st.radio("Government Response (B)", list(GOV_MODES), key="mb_mode",
                                             format_func=title_case)]
-                th.init_state("mb_theta", 25)
+                th.init_state("mb_theta", 0)
                 theta_b = st.slider("Share of Lost Aid Replaced (B, %)", 0, 100, step=5, key="mb_theta",
                                     help=_esc(replace_default_help())) / 100 \
                     if mode_b == "custom" else 0.0
@@ -850,12 +851,11 @@ INTRO = ("A three-step model for HIV, TB, malaria and immunization: the donor sc
 
 
 def replace_default_help() -> str:
-    """D9: tooltip of the 'Share of Lost Aid Replaced' sliders: 25% is illustrative; the historical estimate (WHO GHED
-    regression, the same numbers as the Methods page) is that governments did not replace falling aid."""
-    th_c, th_lo, th_hi = hm.theta_historical(_inputs()["reg"])
-    return (f"Illustrative default: 25%, not an estimate. Historically governments did not replace falling aid: the "
-            f"WHO GHED estimate is {th_c:+.2f} per US$1 of aid lost (95% CI {th_lo:+.2f} to {th_hi:+.2f}), i.e. their "
-            "own health spending fell a little too (Methods).")
+    """Tooltip of the 'Share of Lost Aid Replaced' sliders: the default is no replacement, as in past aid declines
+    (WHO GHED regression, the same number as the Methods page)."""
+    th_c = hm.theta_historical(_inputs()["reg"])[0]
+    return (f"Default: no replacement. Historically, governments have not replaced lost aid ({th_c:+.2f} per $1 lost, "
+            "GHED regression). Move the slider to test a policy response.").replace("-", "−", 1)
 
 
 def budget_targets(iso3: str) -> tuple:
@@ -931,6 +931,7 @@ def response_phrase(ctl) -> str:
         steady = all(abs(p[i] - p[0] * (i + 1)) < 0.051 for i in range(5))
         return (f"raising health's budget share by {p[0]:.1f} points a year" if steady and p[0] > 0
                 else f"raising health's budget share to +{p[-1]:.1f} points by 2030")
+    mode = "none" if mode == "custom" and theta <= 0 else mode       # a 0% set share is no replacement
     return {"none": "with no government response", "custom": f"with the government replacing up to {theta:.0%} of "
             "the lost aid", "max": "with the government replacing what its budget allows"}.get(mode, "")
 
@@ -1017,6 +1018,7 @@ def care_split(L: pd.DataFrame) -> dict:
 
 def response_kicker(fiscal_t) -> str:
     mode, theta = fiscal_t[0], fiscal_t[1]
+    mode = "none" if mode == "custom" and theta <= 0 else mode       # a 0% set share is no replacement
     capped = len(fiscal_t) > 2 and fiscal_t[2]
     return {"none": NO_REPLACEMENT,
             "custom": f"Government Replaces {'Up to ' if capped else ''}{theta:.0%}",
@@ -1123,7 +1125,8 @@ def _hero_cards_html(iso3: str, res: dict, ctl: dict) -> str:
                f"government replacement: the Aid Lost total in the service table. Before replacement "
                f"{money(T['gross'])} a year"
                + (f" ({T['gross'] / T['base']:.0%} of the {money(T['base'])} a year these four diseases receive now)"
-                  if T["base"] else "") + f"; the government replaces {money(T['replaced'])} a year. ")
+                  if T["base"] else "")
+               + (f"; the government replaces {money(T['replaced'])} a year. " if T["replaced"] > 0.5 else ". "))
     _yrs = _inputs()["reg"]["fiscal_replacement"]["years"]
     aid_tip += ("The rest is lost to services. " if T["replaced"] > 0 else
                 f"In past aid declines ({_yrs[0]}-{_yrs[1]}, WHO Global Health Expenditure Database), governments on "
@@ -2059,6 +2062,7 @@ def fiscal_gap_values(res) -> tuple:
 
 def _response_phrase_short(fiscal_t) -> str:
     mode, theta = fiscal_t[0], fiscal_t[1]
+    mode = "none" if mode == "custom" and theta <= 0 else mode       # a 0% set share is no replacement
     return {"none": NO_REPLACEMENT, "custom": f"a {theta:.0%} replacement",
             "max": "replacement up to fiscal space", "gradual": "a gradual budget increase"}.get(mode, "this response")
 
