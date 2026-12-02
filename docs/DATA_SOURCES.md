@@ -184,7 +184,7 @@ none measures the quantity, so `continuity` stays an assumption).
 | `mal_u5_share_*` ranges | plus or minus 5 points | | WHO gives point estimates (or a bound) without ranges |
 | Malaria death-trend clip | plus or minus 5% a year | | Keeps short, noisy WHO series from projecting far; no source |
 | Under-5 mortality trend clip | -8% to +2% a year | | As above (legacy vaccine rule) |
-| Fiscal-space thresholds | debt stress 1 at 10% interest / revenue, 0.25 at 40% | | Thresholds unsourced (logic review L-29) |
+| Fiscal-space thresholds | debt stress 1 at 10% interest / revenue, 0.25 at 40% | | Assumption: thresholds unsourced (logic review L-29) |
 | Ramp-up shares (LAG) | PMTCT 0.6, TB 0.7, bednets 0.5, spraying 0.8 in year 1 | | How fast each service's full effect appears is not measured |
 | Vaccine deaths at age 5 and over for meningitis A and yellow fever | 0 within the window | | The all-age VIMC timing fit does not identify them; counted as lifetime deaths beyond 2035 (conservative) |
 | Spraying coverage implied by donor money | people donor IRS money pays for / population at risk, where larger than MAP | | MAP models IRS for Africa only and shows 0 in some countries where donors fund spraying |
