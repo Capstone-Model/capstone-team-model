@@ -49,7 +49,8 @@ RANGE_LABEL, RANGE_TIP = th.RANGE_LABEL, th.RANGE_TIP
 # The dashboard reports coverage, not deaths: the model still estimates deaths (the Methods and Validation pages and
 # the allocation model's cost-effectiveness factor use them), but no headline, card or table shows them.
 SHOW_DEATHS = False
-DEATH_ONLY_PARAMS = {"art_hazard_mult", "tb_resp_mult", "imm_dpc_mult", "art_reengage"}   # change deaths only
+DEATH_ONLY_PARAMS = {"art_hazard_mult", "tb_resp_mult", "imm_dpc_mult", "art_reengage",   # change deaths only,
+                     "cpia_ref"}                  # or HIV infections (prevention cost; D4: prevention is not modelled)
 def src_model() -> str:
     """The 'Source:' line under the model's charts, naming the aid data source picked at the top of the page."""
     return (f"Model estimates from {hm.SOURCES[source()]} aid data ({hm.SOURCE_BASE_YEAR}), WHO, UNAIDS and World "
@@ -1339,8 +1340,8 @@ def _country_results(iso3, country_name, ctl, sk, imf):
     if not SHOW_DEATHS:
         notes.append("Money and people are yearly averages over 2026-2030 (constant 2023 US$); coverage is today -> "
                      "2030, as in the charts above; the Total row averages the services within each disease, then the diseases equally. HIV "
-                     "prevention turns money into infections averted, so it has no single target group to measure "
-                     "coverage against. " + systems_note(ptab) + " HIV testing & care has no patients of its own, so it "
+                     "prevention has no single target group, so its people and coverage are not modelled (its money "
+                     "is kept in the totals). " + systems_note(ptab) + " HIV testing & care has no patients of its own, so it "
                      "has no row: " + care_ct_note() + " Its money is in Other Aid.")
     else:
         notes.append("Money and people are yearly averages over 2026-2030 (constant 2023 US$); coverage is today -> 2030, "
@@ -1471,7 +1472,7 @@ def _headline_items(res, ptab=None, basis: str = "Assumes the cut is sustained f
         ("Net Aid Lost", money(T["net"]), *net_aid_note(res, ptab)),
         ("People Losing a Service (per Year)", num(people_lost(res)), "all four diseases",
          "People-equivalents: the services the lost money would have paid for (aid lost ÷ cost per person, capped at "
-         "the people donors fund). HIV prevention is counted in infections averted and left out here."),
+         "the people donors fund). HIV prevention has no single target group and is left out here."),
     ]
     return [(title_case(lbl), val, title_case(sub), hlp) for lbl, val, sub, hlp in items]
 
@@ -1787,8 +1788,10 @@ def _service_table_html(rows: pd.DataFrame, country_name: str = "", T: dict | No
         short, tip = COST_CELL.get(r.line, (r.cost_unit, ""))
         unit = (f"<span title='{e(tip, quote=True)}'>{e(short)}{th.help_icon()}</span>" if tip
                 else e(short).replace('per infection averted', 'per infection<br>averted'))
-        cells = [money(r.base_usd), money(r.net_loss_usd), f"<span class='big'>{e(r.cost_big)}</span><br>{grey(unit)}",
-                 people, cov] + ([deaths] if SHOW_DEATHS else [])
+        cost_cell = f"<span class='big'>{e(r.cost_big)}</span><br>{grey(unit)}"
+        if r.line == "hiv_prev" and not SHOW_DEATHS:      # D4: money kept; no people, cost or coverage (no target group)
+            cost_cell, people, cov = nm, nm, nm
+        cells = [money(r.base_usd), money(r.net_loss_usd), cost_cell, people, cov] + ([deaths] if SHOW_DEATHS else [])
         body.append("<tr>" + service + "".join(f"<td>{c}</td>" for c in cells) + "</tr>")
     if prev is not None:
         body += _gain_rows(prev, gains)
@@ -2392,7 +2395,7 @@ def cross_country(sk, ctl, iso3, names) -> pd.DataFrame:
          f"Net Aid Lost {money(tot['net_loss_usd'])}"),
         ("People Losing a Service per Year", num(tot["people_lost"]),
          "People-equivalents: the services the lost money would have paid for (aid lost ÷ cost per person, capped at "
-         "the people donors fund). HIV prevention, counted in infections averted, is left out. Totals add up each "
+         "the people donors fund). HIV prevention, which has no single target group, is left out. Totals add up each "
          "country's central estimate.", ""),
         ("HIV and TB Treatment Lost per Year", num(tot["people_lost_HIV"] + tot["people_lost_TB"]),
          "People-equivalents on HIV treatment, PMTCT and TB treatment.", ""),
