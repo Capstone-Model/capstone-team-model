@@ -50,7 +50,3 @@ audit/merge/snapshot_chipmunk.csv
 # macOS duplicate copies ("file 2.py", "folder 2"); never commit them
 * 2.*
 * 2
-
-# audit live-check server logs
-audit/.streamlit_*.log
-audit/screenshots/

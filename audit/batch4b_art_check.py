@@ -101,7 +101,7 @@ def art_minimum(isos) -> pd.DataFrame:
 def main():
     I, P = hm.load_inputs(), hm.load_params()
     ci = I["ci"]
-    iso_all = sorted(set(I["lines"].iso3) | set(I["ci"].index))       # D8: every dashboard country (incl. Panama)
+    iso_all = sorted(set(I["lines"].iso3))
     Pc = hm.draw_params(P, 0)
     markup = 1.0 / (1.0 - float(Pc["asd_share"][0]))
     # (a) the cost now used

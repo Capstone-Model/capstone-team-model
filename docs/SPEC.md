@@ -104,7 +104,7 @@ Country columns used (`country_inputs.csv`):
 | ART_INFECT_LAG (by years off ART 1..5; the year-5 value after that) | 0.5, 1, 1, 1, 1 |
 | HIV Weibull shape | 2.25 |
 | POST_YEARS | 5 |
-| CPI-U | 2010: 218.056, 2014: 236.736, 2017: 245.120, 2018: 251.107, 2019: 255.657, 2020: 258.811, 2021: 270.970, 2022: 292.655, 2023: 304.702 (`health_model.CPI_U`; `audit/batch4b_art_check.py` adds 2015: 237.017, 2016: 240.007, 2017: 245.120, 2024: 313.689, 2025: 321.943) |
+| CPI-U | 2014: 236.736, 2018: 251.107, 2019: 255.657, 2020: 258.811, 2021: 270.970, 2022: 292.655, 2023: 304.702 (`health_model.CPI_U`; `audit/batch4b_art_check.py` adds 2015: 237.017, 2016: 240.007, 2017: 245.120, 2024: 313.689, 2025: 321.943) |
 
 **LAG** (share of the full yearly effect by years the cut has been in force, index d = 0..4):
 

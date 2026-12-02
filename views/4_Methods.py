@@ -182,7 +182,7 @@ with tabs[1]:
     | Headline sentence | Announced donor cuts: health aid lost in 2026 and 2030, before government replacement; all health aid where the projection workbook covers the country, otherwise HIV, TB, malaria and vaccine aid. Custom: HIV, TB, malaria and vaccine aid lost a year and people-equivalents losing a service |
     | Aid Lost card | HIV, TB, malaria and vaccine aid lost a year, 2026-2030 average, **after** government replacement (= the Total row of *What Each Service Loses*) |
     | People Losing a Service card | People-equivalents losing a service a year, 2026-2030 average (= table total; HIV prevention excluded). Hover: treatment vs prevention |
-    | Average Coverage Drop card | Coverage today minus coverage in 2030, in percentage points: the services in *What Each Service Loses* that have a coverage measure are averaged within each disease (HIV, TB, malaria, vaccines), then the diseases count equally (= the table's Total row). Underneath: the service with the largest drop. The Dashboard shows no deaths |
+    | Extra Deaths card | Extra deaths, 2026-2030 total, with the range across parameter values |
     | Aid lost each year (Announced donor cuts) | The headline's yearly aid lost, split into **known** (rules applying a published figure: US MOUs, Global Fund GC7/GC8 allocations, Gavi 6.0 pledges, exits, UK and Australian allocations, German and Dutch budgets), **predicted MOU cut** (US bilateral aid in countries without an MOU) and **predicted** (donor ODA outlooks) |
     | Announced phase-out, by funder | Share of each funder's 2023 aid to the country cut each year. At most seven lines: United States (all channels except the Global Fund and Gavi); Global Fund and Gavi (all donors' money through them); the two other donor governments with the largest 2030 loss; the remaining governments as one line (weighted by 2023 aid); foundations, banks and others. Source: team projection workbook |
 
@@ -192,7 +192,7 @@ with tabs[1]:
     |---|---|
     | Donor Scenario | Announced donor cuts; Custom (donor and channel cuts set by the user; default: a 100% cut to US bilateral and NGO aid, which also covers US aid through the other direct channels (Gates direct and Other)) |
     | How Funding Changes (Custom only) | Sudden; linear, front-loaded, back-loaded, S-curve or custom phase-in (*Funding Paths*) |
-    | Government Response | No government replacement; replace a set share (default 0%: no replacement, as in past aid declines); gradual budget increase |
+    | Government Response | No government replacement; replace a set share (default 25%); gradual budget increase |
     | Fiscal-Space Ceiling | 75th percentile growth (strong year); 90th (best years) |
     | Cap Replacement at Fiscal Space | Off; on |
     | Advanced: where replacement money goes | Pro-rata; hypothetical best case (triage) |
@@ -289,9 +289,9 @@ with tabs[1]:
     |---|---|
     | Where the Money Is Lost | Left: aid lost a year per disease, 2026-2030 average, with the government-replaced part lighter. Right: the same loss by donor x channel (largest 11; the rest grouped) |
     | Service Coverage, Year by Year | One panel per service with a coverage figure, largest drop first: coverage now and each year 2026-2030 on a common 0-100% axis, with the start and 2030 values and the drop in points labelled; cost per person in the subtitle. Baseline coverage: UNAIDS/WHO 2025 (HIV), WHO 2024 (TB), Malaria Atlas Project 2025 (malaria), WUENIC (DTP3) |
-    | What Each Service Loses | Per service line: donor aid now (2023); aid lost a year after replacement (2026-2030 average); cost per person; people-equivalents losing the service a year (5-year total underneath, except HIV treatment, where mostly the same people stay off ART); coverage now → 2030 (the Total row: services averaged within each disease, then the diseases equally). HIV testing & care has no row (its effect is counted under HIV treatment). An **Other Aid** row (HIV testing & care money, orphan support, and systems money not converted to services) and a **Total** row reconcile the table with the headline |
+    | What Each Service Loses | Per service line: donor aid now (2023); aid lost a year after replacement (2026-2030 average); cost per person; people-equivalents losing the service a year (5-year total underneath, except HIV treatment, where mostly the same people stay off ART); coverage now → 2030; extra deaths 2026-2030 (range). HIV testing & care has no row (its effect is counted under HIV treatment). An **Other Aid** row (HIV testing & care money, orphan support, and systems money not converted to services) and a **Total** row reconcile the table with the headline |
     | Government replacement sentence | People-equivalents kept by the replacement, compared with no replacement (shown when the government replaces money) |
-    | Can [Country] Replace the Lost Aid? | Pills: government health spending 2023 (WHO GHED, GGHE-D); average yearly gross aid lost ÷ government health spending 2023; the same ÷ government revenue (GDP x World Bank WDI revenue excluding grants, % of GDP; IMF revenue file if missing); health share of government spending (*Funding Paths*). Chart: averages a year 2026-2030 (and 2030 when different) of the aid lost before replacement, the part the government replaces (chosen response plus any budget increase) and the part not replaced. Under Announced donor cuts, where the workbook covers the country, these use **all health aid lost**, so they exceed the HIV, TB, malaria and vaccine figures above. The dashed line is fiscal space (*Step 2*), drawn when within 4x the aid lost |
+    | Can [Country] Fill the Gap? | Pills: government health spending 2023 (WHO GHED, GGHE-D); average yearly gross aid lost ÷ government health spending 2023; the same ÷ government revenue (GDP x World Bank WDI revenue excluding grants, % of GDP; IMF revenue file if missing); health share of government spending (*Funding Paths*). Chart: averages a year 2026-2030 (and 2030 when different) of the gap before replacement, the part the government fills (chosen response plus any budget increase) and the gap left. Under Announced donor cuts, where the workbook covers the country, these use **all health aid lost**, so they exceed the HIV, TB, malaria and vaccine figures above. The dashed line is fiscal space (*Step 2*), drawn when within 4x the gap |
     | Scenario A vs B (Advanced → Compare) | Aid at risk (gross loss), replaced by government, net aid lost and people losing a service for both scenarios, and net aid lost by disease |
     | All Countries page | Totals add country results; people losing a service per 100,000 = people-equivalents a year ÷ population x 100,000; budget exposure = gross loss ÷ government health spending |
     | Reallocation page | The team allocation model: the selected source's projected 2026 aid pool, re-divided so each country's cut = λ x its capacity to replace aid (new tax revenue for health plus a budget shift) x 1/(1 + 4 x need) x 1/(1 + 4 x efficiency), never more than its 2023 aid; λ makes the cuts sum to the projected 2026 total. Efficiency = lives saved per US$1M in this model |
@@ -415,7 +415,7 @@ with tabs[2]:
     are not modelled). The government replaces, each year:
 
     - **No Government Replacement** (default): nothing.
-    - **Replace a Set Share:** θ x G_t, θ set by the user (default 0%: historically governments did not replace lost aid; move the slider to test a policy response).
+    - **Replace a Set Share:** θ x G_t, θ set by the user (default 25%).
     - **Gradual Budget Increase:** see *Funding Paths*.
     - **As Much as Fiscal Space Allows:** all of G_t up to capacity (offered only for the second scenario under
       Advanced → *Compare with a Second Scenario*, where it is the default).
@@ -548,8 +548,7 @@ with tabs[2]:
 
     th.section_header("favorite", "Step 4: Lives (Extra Deaths)")
     md("Deaths = people losing a service x deaths per person who loses it, year by year over five years. The Dashboard "
-       "tab does not show them: it reports coverage. They are used by the Reallocation tab (extra deaths under each "
-       "scenario, and each country's cost per life saved).")
+       "shows them in the last column of *What Each Service Loses*, as the 2026-2030 total.")
     md(f"""
     **HIV treatment.** The people counted are the people who stop ART: the full-cost equivalents of the lost money
     (lost ART money ÷ full cost per patient-year), each treated as a person who actually stops treatment. The share
@@ -836,7 +835,7 @@ with tabs[2]:
     funding path, on top of the chosen government response. Found by bisection between 0 and the rise that reaches
     15% in 2030; "not reachable by 15%" if even that falls short in some year.
 
-    **Assumptions.** New government money is spent as efficiently as donor money. The benchmark under the sliders is a strong yearly rise in health's share of the country's
+    **Assumptions.** New government money is spent as efficiently as donor money. The benchmark under the sliders is the country's fastest sustained rise in health's share of
     government spending: the 90th percentile of its 2001-2023 yearly changes (WHO GHED).
     """)
     st.latex(r"A(t)=\frac{\text{points}(t)}{100}\times\frac{\text{GHES}_{2023}}{\text{health share}},\qquad"

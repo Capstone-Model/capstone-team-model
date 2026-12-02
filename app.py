@@ -29,8 +29,7 @@ SRC_NOTES = {
     "oecd": "OECD CRS health aid (gross disbursements), 2023: what donor governments and multilaterals report to the "
             "OECD. It leaves out most private NGO money, so totals are smaller.",
 }
-SHOW_SOURCE_TOGGLE = False     # D7: OECD only on the dashboard (the IHME inputs and code stay, behind this switch)
-if not SHOW_SOURCE_TOGGLE or st.session_state.get("data_source") not in hm.SOURCES:
+if st.session_state.get("data_source") not in hm.SOURCES:
     st.session_state["data_source"] = hm.DEFAULT_SOURCE
 st.session_state["data_source"] = st.session_state["data_source"]     # keep the choice across pages
 
@@ -40,12 +39,8 @@ pg = st.navigation([st.Page(path, title=title, icon=icon, default=(i == 0))
 with st.container(key="src_bar"):
     _c1, _c2 = st.columns([1, 2.6], vertical_alignment="center")
     with _c1:
-        if SHOW_SOURCE_TOGGLE:
-            # a radio styled as a two-button switch (theme.py, .st-key-src_bar): Streamlit's test harness can drive it
-            st.radio("Aid Data Source", list(hm.SOURCES), format_func=hm.SOURCES.get, key="data_source",
-                     horizontal=True)
-        else:
-            st.markdown(f"**Aid data:** {hm.SOURCES[st.session_state['data_source']]}")
+        # a radio styled as a two-button switch (theme.py, .st-key-src_bar): Streamlit's test harness can drive it
+        st.radio("Aid Data Source", list(hm.SOURCES), format_func=hm.SOURCES.get, key="data_source", horizontal=True)
     with _c2:
         st.caption(SRC_NOTES[st.session_state["data_source"]])
 pg.run()
