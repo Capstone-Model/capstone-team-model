@@ -85,6 +85,11 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 | F4 | paths_ui.py:242, health_model.py docstring, views/4_Methods.py:839 | caption called the 90th percentile of single-year changes the "fastest sustained rise" | "a strong yearly rise … (90th percentile of its 2001-2023 yearly changes)" | BOTH | text only | ea1eda8 / ac235da |
 | F5 | model_section.py REENGAGE_TIP | said return-to-care rate has "no published source"; model_params.csv cites indirect evidence (Kranzer 2010 et al.) | says it rests on indirect evidence, not a programme restart | BOTH (visible on main only) | text only | ea1eda8 / ac235da |
 | F6 | audit/ | the Oct 2026 recompute was written for a superseded model | archived; new independent recompute, invariant tests, all-country loop, live app check | BOTH | none (tooling) | b5e2a34, 88ef59b, 397f06f / c3ad0bb, 71703b8, 25898d0 |
+| F7 | views/1_Dashboard.py:365, :676; model_section.py Scenario B, m_theta, m_cap, m_compare, channel sliders | yellow Streamlit warning box on the projected page ("The widget with key 'c4_year_KEN' was created with a default value but also had its value set via the Session State API"), and the same latent bug on 8 other widgets after a rerun or page switch | `th.init_state()` seeds each persisted widget through session state; no competing default argument | BOTH | visual (warning box gone); values unchanged | f2c6b15 / 5a4c2b7 |
+| F8 | model_section.py loss charts, coverage grid, fiscal chart | chart and section titles named the variable, not the takeaway; money axes had no currency ("100M"); fiscal bar printed its total twice | "Aid Lost per Year: Most From HIV", "Who Cuts the Most: US · Bilateral", "Service Coverage, Year by Year: Largest Drop in Mother-to-Child Transmission (−32 pts by 2030)"; "$" tick prefix; inside label only when part is replaced | BOTH (main keeps its "gap" wording; conflict resolved by hand) | visual only | fc61f55 / 6f41aeb |
+| F9 | model_section.py `num` | millions always had 2 decimals ("10.10M") while thousands use 3 significant figures ("158K") | 3 significant figures throughout (1.65M, 10.1M, 158M) | BOTH | display only (e.g. DRC "10.10M" -> "10.1M") | 2517064 / 992c9c0 |
+| F10 | model_section.py Custom donor table | in its third-width column the cut values were scrolled out of view at 1280-1920 px | short headers ("Direct", "Multi", with tooltips) and fixed widths; all three columns visible | BOTH | visual only | fc84566 / cdbf22f |
+| F11 | docs/SPEC.md:107; health_model.py FALLBACK_MORTALITY_TREND comment | SPEC's CPI-U list omitted 2010 and 2017 (used for IRS costs); comment said "%/yr" for a share | completed / corrected | BOTH | none | 40d2481 / 72393c3 |
 
 ## Needs Nick's decision
 
@@ -167,6 +172,24 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 - Options: A) keep and say "illustrative default" in the tooltip / B) tie 25% to the historical replacement estimate (θ = 0.30 from the GHED regression).
 - Recommendation: A.
 - Suggested branches: BOTH
+- DECISION: ____
+- BRANCHES: ____
+
+### D10: Disease colours are reused for other meanings
+- Where: "Money Spent on Health" (External = HIV rose, Government = TB purple, Prepaid private = malaria blue, Out-of-pocket = vaccine teal); "Health Aid by Funder" (US = TB purple, Gates = vaccine teal, France = HIV rose, UK = malaria blue).
+- Issue: each disease has one colour everywhere (checked; colourblind-safe: min ΔE 14-16 under protan/deutan/tritan simulation), but the same four colours mean other things on the spending and funder charts, which can mislead on a projector.
+- Options: A) keep / B) give financing sources and funders a neutral palette (greys and the brand purple) so the four disease colours mean diseases only.
+- Recommendation: B.
+- Suggested branches: BOTH
+- DECISION: ____
+- BRANCHES: ____
+
+### D11: Making "coverage change differs across countries and diseases" obvious on the main slide
+- Where: Dashboard tab, between the headline cards and the scenario box.
+- Issue: the country view shows coverage by service (grid sorted by drop) and the takeaway heading now names the largest drop, but there is no single picture comparing diseases, and no cross-country comparison on the main slide (it is on the All Countries page).
+- Options: A) leave as is / B) add one compact chart under the headline cards: coverage drop by 2030 for HIV, TB, malaria, vaccines in this country, next to the median of all 71 countries / C) move a small "where this country ranks" strip (its average drop vs the 71) into the header.
+- Recommendation: B; one chart answers both comparisons at a glance.
+- Suggested branches: COVERAGE-ONLY
 - DECISION: ____
 - BRANCHES: ____
 
