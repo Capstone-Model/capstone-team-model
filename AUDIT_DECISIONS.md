@@ -115,7 +115,7 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 - Options: A) add US low / central / high presets (e.g. US keeps 50% / 25% / 0% outside MOUs) / B) keep one preset but add a one-line note under the headline that it is the central projection and give the 24-44% range / C) no change.
 - Recommendation: B for Thursday (text only, no model change); A afterwards.
 - Suggested branches: BOTH
-- DECISION: ____
+- DECISION: B (implemented, see Implemented)
 - BRANCHES: ____
 
 ### D3: How the "Average Coverage Drop" headline weights services
@@ -125,7 +125,7 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 - Options: A) keep equal weights (as slide 23 does) / B) weight by people in need (bednets dominate; drops look small) / C) show the largest service drop as the headline and the average underneath / D) average by disease first (HIV, TB, malaria, vaccines), then across diseases.
 - Recommendation: D; it matches the "differs across diseases" message and stops 3 malaria lines outweighing 1 vaccine line.
 - Suggested branches: COVERAGE-ONLY
-- DECISION: ____
+- DECISION: D (implemented, see Implemented)
 - BRANCHES: ____
 
 ### D4: HIV prevention row reports infections averted (an outcome beyond coverage)
@@ -134,7 +134,7 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 - Options: A) keep / B) keep the money columns and show "Not Modelled" for people and coverage / C) drop the row into Other Aid.
 - Recommendation: B; keeps the money reconciling and the endpoint at coverage.
 - Suggested branches: COVERAGE-ONLY
-- DECISION: ____
+- DECISION: B (implemented, see Implemented)
 - BRANCHES: ____
 
 ### D5: Financial protection (out-of-pocket spending) is shown but not modelled
@@ -143,7 +143,7 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 - Options: A) say clearly on the slide that OOP is context, not modelled / B) add a simple OOP pass-through (share of lost services people pay for themselves) as a labelled assumption / C) add a GHED-based catastrophic-spending indicator per country (context).
 - Recommendation: A now; C after Thursday.
 - Suggested branches: BOTH
-- DECISION: ____
+- DECISION: A (implemented, see Implemented)
 - BRANCHES: ____
 
 ### D6: Debt-stress thresholds (10% / 40% of revenue, floor 0.25) have no source
@@ -152,7 +152,7 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 - Options: A) keep, label as assumption / B) anchor to the IMF-World Bank LIC-DSF interest-to-revenue benchmarks / C) drop the factor.
 - Recommendation: A for Thursday, B later.
 - Suggested branches: BOTH
-- DECISION: ____
+- DECISION: A (implemented, see Implemented)
 - BRANCHES: ____
 
 ### D7: Where IHME is still used
@@ -160,7 +160,7 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 - Options: A) keep the toggle / B) hide the IHME toggle for the WHO presentation (one line in `app.py`) / C) also replace the programme-mix split with Global Fund GC7 module shares.
 - Recommendation: B for the presentation; C later.
 - Suggested branches: BOTH
-- DECISION: ____
+- DECISION: B (implemented, see Implemented)
 - BRANCHES: ____
 
 ### D8: Panama's ART cost uses the old fallback rule
@@ -169,15 +169,15 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 - Options: A) rerun `batch34_inputs.py --art` (and the PEPFAR floor) for Panama / B) keep and note it.
 - Recommendation: A (changes Panama's HIV numbers only).
 - Suggested branches: BOTH
-- DECISION: ____
+- DECISION: A (implemented, see Implemented)
 - BRANCHES: ____
 
 ### D9: Defaults with no stated source
 - Where: "Share of Lost Aid Replaced" default 25% (`model_section.py:687`), gradual increase default 0.5 points a year (`paths_ui.py:27`), dose-response chart's 100 draws vs 400 elsewhere (`model_section.py:142`).
-- Options: A) keep and say "illustrative default" in the tooltip / B) tie 25% to the historical replacement estimate (θ = 0.30 from the GHED regression).
+- Options: A) keep and say "illustrative default" in the tooltip / B) tie 25% to the historical replacement estimate (corrected: θ = −0.30 from the GHED regression, i.e. governments did not replace falling aid, so it cannot anchor 25%).
 - Recommendation: A.
 - Suggested branches: BOTH
-- DECISION: ____
+- DECISION: A (implemented, see Implemented)
 - BRANCHES: ____
 
 ### D10: Disease colours are reused for other meanings
@@ -186,7 +186,7 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 - Options: A) keep / B) give financing sources and funders a neutral palette (greys and the brand purple) so the four disease colours mean diseases only.
 - Recommendation: B.
 - Suggested branches: BOTH
-- DECISION: ____
+- DECISION: B (implemented, see Implemented)
 - BRANCHES: ____
 
 ### D11: Making "coverage change differs across countries and diseases" obvious on the main slide
@@ -195,8 +195,33 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 - Options: A) leave as is / B) add one compact chart under the headline cards: coverage drop by 2030 for HIV, TB, malaria, vaccines in this country, next to the median of all 71 countries / C) move a small "where this country ranks" strip (its average drop vs the 71) into the header.
 - Recommendation: B; one chart answers both comparisons at a glance.
 - Suggested branches: COVERAGE-ONLY
-- DECISION: ____
+- DECISION: B (implemented, see Implemented)
 - BRANCHES: ____
+
+## Implemented (2 Dec 2026, Nick's decisions on D2-D11)
+
+One commit per decision on coverage-not-deaths; BOTH items cherry-picked with -x onto local main (not pushed; Nick pushes
+main). D6 and D7 conflicted on main only because main keeps its "gap" wording and has no coverage-only switches; resolved
+by hand keeping main's wording. Re-verified on both branches after all changes: 459 tests, 701 invariants, recompute 0
+mismatches on 1,016 cells, all-country loop 0 errors (5,600 rows), live app clean.
+
+| ID | Option | Branches | What changed | Effect on outputs | Commit (coverage / main) |
+|---|---|---|---|---|---|
+| D2 | B | BOTH | One line under the Announced donor cuts headline: "Central projection." plus the 2030 range if US bilateral and NGO aid outside a signed MOU kept 50% or nothing instead of 25%. Computed from the workbook cells: the cells carrying the predicted US cut (a flat 75%) get 50% / 100%, every other cell keeps its announced cut (a pure Custom run would have dropped every other donor's announced cuts). Countries with a signed MOU say the US part has no range. No new presets. | Text only. Haiti 2030: $91M central, $64M-$118M; Benin $39M, $33M-$45M; Kenya, Malawi, Nigeria, DRC: signed MOU, no range | 24acb11 / 8ef8b74 |
+| D3 | D | COVERAGE-ONLY | Average Coverage Drop (headline card and table Total row): services averaged within each disease, then the four diseases equally; card note "4 diseases weighted equally", tooltip, table note, Methods row updated. | Default OECD scenario: Cambodia stays #1 (18.6 -> 17.5 pts; its TB treatment -25, PMTCT -38 on 555 pregnancies and malaria treatment -46 on 765 cases are all large); rank correlation with aid / GGHE-D 0.59 -> 0.63. Top 10 before: Cambodia, Lesotho, Zimbabwe, Laos, Uganda, Rwanda, Tanzania, Kenya, Malawi, Eswatini; after: Cambodia, Lesotho, Zimbabwe, Tanzania, Uganda, Laos, Kenya, Rwanda, Eswatini, Malawi. Kenya 11.6 -> 11.8 | 5f8f9a2 / — |
+| D4 | B | COVERAGE-ONLY | HIV Prevention row keeps Donor Aid Now and Aid Lost; cost, people and coverage show Not Modelled. "Infections averted" removed from the table note, the comparison-mode and All Countries tooltips; the prevention-cost setting (cpia_ref, affects infections only) hidden from Advanced. | Display only; totals unchanged and still reconcile (Kenya $471.4M / $122.5M / 1.65M people) | 70c9704 / — |
+| D5 | A | BOTH | Note under Money Spent on Health: "Out-of-pocket spending is shown for context; the model does not change it." | Text only | 8bb5517 / 3325bde |
+| D6 | A | BOTH | Debt-stress thresholds labelled "assumption" in the fiscal panel tooltip, EXPLAINER and DATA_SOURCES (Methods and SPEC already said so). | Text only | 9ff4f77 / 8a754c9 |
+| D7 | B | BOTH | IHME toggle hidden (`SHOW_SOURCE_TOGGLE = False` in app.py; the page shows "Aid data: OECD"); "Service split uses IHME programme-area shares; OECD lacks programme detail." under the coverage grid, the service table, the new disease chart (coverage only) and the Reallocation services table; Channel Settings help no longer names IHME. | No number changes (OECD was already the default) | d168810 / d5db626 |
+| D8 | A | BOTH | Panama added to the ART cost evidence tables (`audit/batch34_art_costs.py` and `audit/batch4b_art_check.py` now cover every dashboard country), then `batch34_inputs.py --art`, the Batch 4b rebuild and `--art-pepfar` (PEPFAR floor does not bind). Raw GHCC / Value TB / Stover / UNAIDS files were linked read-only from `capstone_nick/datasets` for the run, then unlinked. OECD precomputed results rebuilt. | Panama ART cost $373 -> $400 per patient-year (GHCC-based $400 x AMR observed/GHCC ratio, gated); ART coverage drop by 2030 6.8 -> 6.3 pts (people stopping ART 2,128 -> 1,984 a year); PMTCT unchanged. Only Panama's rows changed in country_inputs.csv (8 ART columns) and in every OECD results file; the other 70 countries are identical | 71f4778 / b5070b8 |
+| D9 | A | BOTH | Tooltips: "Share of Lost Aid Replaced" (A and B) say "Illustrative default: 25%, not an estimate" and give the historical WHO GHED estimate; the Extra Health Share sliders say "Illustrative default: +0.5 points ... a year". **Correction:** the historical estimate is -0.30 per $1 lost (95% CI -0.51 to -0.09: governments did not replace falling aid; their own health spending fell a little too), not "+30%" as D9 previously said; the tooltip uses the correct sign and reads the number from the regression. Draw counts untouched. | Text only | 9f2429c / 093f508 |
+| D10 | B | BOTH | Funders (funder chart, who-cuts chart, phase-out lines) and financing sources (spending chart) use greys plus the brand's dark purple (#3E2466, for the US / external funding; the lighter brand purple #63458A was too close to TB). Disease colours now mean diseases only. Colourblind recheck (protan / deutan / tritan simulation): spending min ΔE 11.9; dark purple vs TB purple ≥ 16.9; adjacent funder greys ≥ 6.6 (greys separate by lightness only; every funder is labelled directly). | Visual only | 94ba9cb / 9e4378d |
+| D11 | B | COVERAGE-ONLY | Compact chart under the headline cards: coverage drop by 2030 for HIV, TB, malaria and vaccines in the country (disease colour) next to the median of all 71 countries (same colour, lighter), same donor scenario, funding path and government response (the country-specific gradual budget increase is not applied to the median; the note says so). Disease values use the D3 averaging. Checked at 1920x1080 and 1366x768: no overlap. First load computes the 71 countries (about 2 s), then cached. | New chart; e.g. Kenya HIV -27 pts vs median -11, TB -14 vs -6.2 | 207e4df / — |
+| — | — | BOTH | Audit outputs refreshed after D8 (Panama rows only) | none beyond D8 | df47a0e / 3b8286a |
+
+Screenshots retaken after D2-D11 (audit/screenshots/after: 5 countries x 3 sizes x default/extreme, 30/30 clean; main_after: 3 countries x 2 sizes x default/extreme, 12/12 clean). Residual noted, not changed: the "Aid lost each year" chart still colours "Predicted MOU cut" in the malaria blue (it shows cut types, outside D10's funders / financing sources scope).
+
+Remaining "IHME" text on the coverage-not-deaths Dashboard: only the required service-split source line (D7). No "lives", "deaths", "mortality", "averted", "saved" or "funding gap" in any rendered state checked (default, set share, gradual, comparison, Custom; Kenya and Haiti).
 
 ## Checked and OK
 - **Independent recompute** (`audit/recompute.py`, no app imports, from SPEC sections 2-5 and the raw CSVs): matches the app on all 1,016 cells (8 countries from Malawi to Iraq x no cut / announced / announced + 25% replacement / severe x 8 services x people lost, coverage drop mean and 2030, money lost). Two first-run mismatches were in my script (scenario definition; Panama's fallback ART cost), not the app.
