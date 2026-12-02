@@ -84,10 +84,10 @@ SOURCE_LABELS = {"Debt repayments": "World Bank Lending (Loan Repayments)", "Pri
 
 # Chart 2 components (WHO GHED): (column prefix, label, color). Stack order = bottom to top.
 SPEND_PARTS = [                                     # external (donor) money at the bottom of every bar
-    ("ext", "External (Donor) Funding", th.ROSE),
-    ("gov", "Government", th.GRAPE),
-    ("ppp", "Prepaid Private", th.BLUE),
-    ("oop", "Out-of-Pocket", th.TEAL),
+    ("ext", "External (Donor) Funding", th.FUNDER_COLORS["United States"]),   # D10: neutral, not disease colours
+    ("gov", "Government", th.NEUTRALS[0]),
+    ("ppp", "Prepaid Private", "#6E6977"),
+    ("oop", "Out-of-Pocket", th.NEUTRALS[3]),
 ]
 COFOG_ALL_DIR = ROOT / "cofog_all"        # IMF: whole-government spending by function, per ISO3
 _HEALTH = ["Hospital services", "Outpatient services", "Medical products", "Public health services", "Health R&D",
@@ -137,8 +137,8 @@ def load_countries() -> pd.DataFrame:
     sp = pd.read_csv(sp_path) if sp_path.exists() else pd.DataFrame(columns=["iso3"])
     m = dah.merge(sp.assign(_sp=True), on="iso3", how="outer")
     m["name"] = m["recipient_country"]
-    m["is_country"] = m["is_country"].fillna(True).astype(bool)
-    m["has_spend"] = m["_sp"].fillna(False).astype(bool)
+    m["is_country"] = m["is_country"].map(lambda v: True if pd.isna(v) else bool(v))   # no fillna downcast warning
+    m["has_spend"] = m["_sp"].map(lambda v: False if pd.isna(v) else bool(v))
     m = m[m["iso3"].isin(ALLOWED_COUNTRIES)].copy()
     m["name"] = m["iso3"].map(ALLOWED_COUNTRIES)
     m["is_country"] = True
@@ -340,6 +340,8 @@ lede = st.container()                    # filled after the scenario bar has run
 ctl, sk = ms.scenario_bar(crow["iso3"], country_name)
 with lede:
     st.markdown(ms.story_lede(crow["iso3"], country_name, ctl, sk), unsafe_allow_html=True)
+    if crow["iso3"] in ms._inputs()["ci"].index and crow["iso3"] in set(ms._inputs()["lines"].iso3):
+        ms.disease_drop_chart(crow["iso3"], country_name, ctl, sk)            # D11: by disease, vs the median country
     if ctl["preset"] == ms.scn.ANNOUNCED and crow["iso3"] in set(ms._inputs()["lines"].iso3):
         ms.known_vs_predicted_chart(crow["iso3"], country_name)
 
@@ -362,7 +364,8 @@ def _budget_section():
     default_y = both[0] if both else years_all[0]
     ycol, _ = st.columns([1, 3])
     with ycol:
-        yr4 = st.selectbox("Year", years_all, index=years_all.index(default_y), key=f"c4_year_{iso}")
+        th.init_state(f"c4_year_{iso}", default_y, valid=years_all)
+        yr4 = st.selectbox("Year", years_all, key=f"c4_year_{iso}")
     where = f"{iso} {int(yr4)}"
     extra = ms.budget_sliders(iso, country_name)
 
@@ -611,8 +614,9 @@ else:
             yaxis=dict(title=ylab, rangemode="tozero", automargin=True, **({"range": [0, 100]} if view.startswith("Share") else {})),
             bargap=0.15, hovermode="closest",
         )
-        chart(fig2, labels=True, source="WHO Global Health Expenditure Database (December 2025 update); current "
-                                        "health expenditure; constant 2023 US$.")
+        chart(fig2, labels=True, note="Out-of-pocket spending is shown for context; the model does not change it.",
+              source="WHO Global Health Expenditure Database (December 2025 update); current "
+                     "health expenditure; constant 2023 US$.")
 
         obs = sp[sp["year"] <= SPEND_LAST_OBSERVED].dropna(subset=["che_total"])
         if len(obs):
@@ -666,11 +670,13 @@ else:
             if pa != "All program areas":
                 value_col, metric_label = pa, f"{HFA_LABELS[hfa]}: {pas[pa]}"
     with c3, st.popover("Channel Settings", icon=":material/tune:", width="stretch"):
+        th.init_state("c1_ngo", list(DEFAULT_NONGOV_CHANNELS))
+        st.session_state["c1_ngo"] = [c for c in st.session_state["c1_ngo"] if c in CHANNEL_LABELS]
         nongov = st.multiselect(
             "Channels Drawn as NGO / Foundation (Lighter Shade)",
-            options=list(CHANNEL_LABELS), default=DEFAULT_NONGOV_CHANNELS, key="c1_ngo",
+            options=list(CHANNEL_LABELS), key="c1_ngo",
             format_func=lambda c: title_case(f"{CHANNEL_LABELS[c]} ({c})"),
-            help="Neither the OECD nor IHME records whether a government knew about a flow. "
+            help="The aid data do not record whether a government knew about a flow. "
                  "The channel that delivered the money is used as a proxy.",
         )
 
@@ -853,7 +859,7 @@ else:
 
 
 # =========================================================================== #
-# SECTION 4 - the model: funding cut -> fiscal response -> coverage -> lives
+# SECTION 4 - the model: funding cut -> fiscal response -> coverage
 # =========================================================================== #
 _imf = {}
 _mac4 = load_macro(crow["iso3"]) if any(MACRO_DIR.glob("*.csv")) else None

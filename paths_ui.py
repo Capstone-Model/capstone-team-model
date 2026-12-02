@@ -160,7 +160,9 @@ def year_panel(iso3, country_name, scenario, fiscal, I, gradual: bool, budget: d
                     if room > 0:
                         st.session_state[gk] = min(float(st.session_state.get(gk, 0.0)), room)
                         st.slider("Extra Health Share", 0.0, float(room), step=0.1, key=gk, format="+%.1f pts",
-                                  on_change=_on_gov_slider)
+                                  on_change=_on_gov_slider,
+                                  help=f"Illustrative default: +{DEFAULT_POINTS:g} points of government spending a "
+                                       "year (Steady), not an estimate. Set each year to test other paths.")
                     else:
                         st.caption("Already at the 15% target")
     pts = [float(st.session_state.get(k, 0.0)) if gradual and room > 0 else 0.0 for k in GOV_KEYS]
@@ -195,7 +197,7 @@ def _chart(cut, pts, G_t, R_t, gov_usd, gradual, cut_name=None):
                       fillcolor=th.tint(th.ROSE if unfilled else th.BLUE, 0.08 if unfilled else 0.07))
     first_red = next((y for i, y in enumerate(YEARS) if gap[i] > 1e-6 and G_t[i] > 0), None)
     first_blue = next((y for i, y in enumerate(YEARS) if not (gap[i] > 1e-6 and G_t[i] > 0)), None)
-    for y, txt, col in ((first_red, "Unfilled Gap", th.ROSE), (first_blue, "Gap Filled", th.BLUE)):
+    for y, txt, col in ((first_red, "Not Fully Replaced", th.ROSE), (first_blue, "Fully Replaced", th.BLUE)):
         if y is not None:                          # short, at the bottom-left of the first block of each kind
             fig.add_annotation(x=y - 0.45, y=0.0, yref="paper", xanchor="left", yanchor="bottom", yshift=3,
                                showarrow=False, text=f"<b>{txt}</b>", font=dict(size=11, color=col))
@@ -239,8 +241,8 @@ def outcome_panel(country_name, shape, response_phrase, res, base_people, people
     share, p90 = budget["share_pct"], budget["p90_rise_pp"]
     if share == share:
         when = f"{budget.get('share_year')}, WHO Global Health Expenditure Database"
-        st.caption(f"{country_name}: health is {share:.1f}% of government spending ({when}); fastest sustained rise in "
-                   f"its history: {p90:.1f} points a year (90th percentile of its 2001-2023 yearly changes)."
+        st.caption(f"{country_name}: health is {share:.1f}% of government spending ({when}); a strong yearly rise in "
+                   f"its history: {p90:.1f} points (90th percentile of its 2001-2023 yearly changes)."
                    if p90 == p90 else f"{country_name}: health is {share:.1f}% of government spending ({when}).")
     T = res["totals"]
     kept = base_people - people

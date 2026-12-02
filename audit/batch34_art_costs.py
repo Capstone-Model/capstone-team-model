@@ -88,7 +88,7 @@ def main():
 
     ci = pd.read_csv(ROOT / "model_data" / "country_inputs.csv").set_index("iso3")
     lines = pd.read_csv(ROOT / "model_data" / "dah_lines.csv")
-    iso_all = sorted(set(lines.iso3))
+    iso_all = sorted(set(lines.iso3) | set(ci.index))       # D8: every dashboard country (Panama is not in the legacy aid file)
     own = recs.groupby("iso3").usd.agg(["median", "count", lambda s: s.quantile(.25), lambda s: s.quantile(.75)])
     own.columns = ["median", "n", "q25", "q75"]
     own_all = recs_all.groupby("iso3").usd.agg(["median", "count"])

@@ -39,15 +39,19 @@ GRAPE, ROSE, BLUE, TEAL, LILAC, PINK = "#6A3FA8", "#D9485F", "#3B7DD8", "#1D9A8A
 PALETTE = [GRAPE, ROSE, BLUE, TEAL, LILAC, PINK]      # categorical order, color-blind checked
 OTHER = "#BDB6C8"
 AMBER = "#C7851F"          # Germany and health systems strengthening (lilac sat too close to grape)
-SPARE_FUNDER_COLORS = [PINK, "#8A6D3B", "#5B8DB8"]   # other funders in a country's top 6 (e.g. Japan in Iraq)
+SPARE_FUNDER_COLORS = ["#57525F", "#6E6977", "#86818F"]   # other funders in a country's top 6 (neutral, D10)
 TOP_FUNDERS = 6
 GENERIC_SOURCES = {"Other", "Unallocable", "Other OECD DAC countries", "Non OECD DAC countries",
                    "Non OECD non DAC countries"}          # never given their own color; they stay in All Other Sources
 DISEASE_COLORS = {"HIV": ROSE, "TB": GRAPE, "Malaria": BLUE, "Immunization": TEAL}
 
 OTHER_SOURCES = "All Other Sources"
-FUNDER_COLORS = {"United States": GRAPE, "Gates Foundation": TEAL, "Private Philanthropy": PINK,
-                 "United Kingdom": BLUE, "Germany": AMBER, "France": ROSE, OTHER_SOURCES: OTHER}
+# D10: funders and financing sources use neutral colours (greys, darkest to lightest by importance, plus the brand's
+# dark purple for the one highlighted series), so the four DISEASE_COLORS mean diseases only. Greys stay at or above
+# ~3:1 contrast on white where they also colour a text label.
+NEUTRALS = ["#4A4552", "#625D6B", "#7A7584", "#928D9C", "#AAA5B3"]
+FUNDER_COLORS = {"United States": "#3E2466", "Gates Foundation": NEUTRALS[0], "Private Philanthropy": NEUTRALS[4],
+                 "United Kingdom": NEUTRALS[1], "Germany": NEUTRALS[2], "France": NEUTRALS[3], OTHER_SOURCES: OTHER}
 # source names used by the IHME files and the model, mapped onto the six named funders
 FUNDER_ALIASES = {"Private other": "Private Philanthropy", "Corporate donations": "Private Philanthropy",
                   "Other private": "Private Philanthropy"}
@@ -590,6 +594,14 @@ def setup():
     st.set_page_config(page_title="Health Financing", page_icon=":material/monitor_heart:", layout="wide",
                        initial_sidebar_state="collapsed")
     st.markdown(CSS, unsafe_allow_html=True)
+
+
+def init_state(key: str, value, valid=None):
+    """Give a widget its starting value through session state (when it has none, or an invalid one) instead of the
+    widget's own default argument: app.py writes persisted widget values back on every run, and a widget that gets both
+    a default and a session-state value shows a Streamlit warning box on the page."""
+    if key not in st.session_state or (valid is not None and st.session_state[key] not in valid):
+        st.session_state[key] = value
 
 
 def shared_select(label, options, widget_key, shared_key, default, **kw):

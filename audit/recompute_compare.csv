@@ -1,951 +1,1017 @@
-iso3,scenario,response,line,metric,independent,dashboard,pct_diff,material
-HND,Full US exit,custom25,TOTAL,after_2030_total,494.88458009649287,494.8845800964928,1.1486197215868931e-14,False
-HND,Full US exit,custom25,TOTAL,aid_at_risk,6930856.666666666,6930856.666666666,0.0,False
-HND,Full US exit,custom25,TOTAL,baseline_aid,20290000.0,20290000.0,0.0,False
-HND,Full US exit,custom25,TOTAL,deaths_5y,1362.2452869411302,1362.24528694113,1.6691096502436136e-14,False
-HND,Full US exit,custom25,TOTAL,deaths_y1,115.54489368331733,115.5448936833173,2.4597979646163817e-14,False
-HND,Full US exit,custom25,TOTAL,hiv_infections_5y,1159.985053312031,1159.985053312031,0.0,False
-HND,Full US exit,custom25,TOTAL,hiv_infections_5y_SHOWN,,1159.985053312031,,False
-HND,Full US exit,custom25,TOTAL,net_loss,5198142.5,5198142.5,0.0,False
-HND,Full US exit,custom25,TOTAL,replaced,1732714.1666666665,1732714.1666666665,0.0,False
-HND,Full US exit,custom25,after_hiv_art,deaths,378.29496221421994,378.29496221421994,0.0,False
-HND,Full US exit,custom25,after_hiv_infections,deaths,88.98669975474026,88.98669975474026,0.0,False
-HND,Full US exit,custom25,after_imm,deaths,10.658881449252291,10.658881449252291,0.0,False
-HND,Full US exit,custom25,after_tb,deaths,16.944036678280355,16.94403667828035,2.0967339402390066e-14,False
-HND,Full US exit,custom25,card_HIV,aid_per_death,26377.39578424591,26315.78947368421,0.2341039801344581,False
-HND,Full US exit,custom25,card_HIV,cov_drop_pp,5.511318222707231,5.5,0.20578586740419266,False
-HND,Full US exit,custom25,card_HIV,deaths_5y,189.55624129453625,190.0,-0.2335572134019739,False
-HND,Full US exit,custom25,card_HIV,people,1047.1504623143735,1047.0,0.014370803665090628,False
-HND,Full US exit,custom25,card_Immunization,aid_per_death,32005.297428539892,32051.28205128205,-0.14347202295553463,False
-HND,Full US exit,custom25,card_Immunization,cov_drop_pp,4.168748783090378,4.2,-0.7440765930862371,False
-HND,Full US exit,custom25,card_Immunization,deaths_5y,156.2241379310345,156.0,0.14367816091955468,False
-HND,Full US exit,custom25,card_Immunization,people,9770.114942528737,9770.0,0.0011764844292397074,False
-HND,Full US exit,custom25,card_Malaria,aid_per_death,,,,False
-HND,Full US exit,custom25,card_Malaria,cov_drop_pp,1.0812023371175603,1.1,-1.708878443858162,False
-HND,Full US exit,custom25,card_Malaria,deaths_5y,0.0,0.0,0.0,False
-HND,Full US exit,custom25,card_Malaria,people,106021.85761715072,106022.0,-0.00013429557005558405,False
-HND,Full US exit,custom25,card_TB,aid_per_death,2282.6598982988767,2283.10502283105,-0.019496454509194704,False
-HND,Full US exit,custom25,card_TB,cov_drop_pp,23.33192567567567,23.3,0.13702006727755103,False
-HND,Full US exit,custom25,card_TB,deaths_5y,2190.427055614455,2190.0,0.019500256367816653,False
-HND,Full US exit,custom25,card_TB,people,956.6089527027024,957.0,-0.040861786551476716,False
-HND,Full US exit,custom25,hiv_art,cov_after,0.4893433664430466,0.48934336644304666,-1.1344008121487146e-14,False
-HND,Full US exit,custom25,hiv_art,cov_before,0.78,0.78,0.0,False
-HND,Full US exit,custom25,hiv_art,deaths_5y,970.5652854486436,970.5652854486434,2.342693261877058e-14,False
-HND,Full US exit,custom25,hiv_art,deaths_y1,66.30886651279731,66.30886651279731,0.0,False
-HND,Full US exit,custom25,hiv_art,eff_loss,2942133.6826608707,2942133.6826608707,0.0,False
-HND,Full US exit,custom25,hiv_art,net_line,2206600.261995653,2206600.261995653,0.0,False
-HND,Full US exit,custom25,hiv_art,units_lost,5522.476037582114,5522.476037582114,0.0,False
-HND,Full US exit,custom25,hiv_ovc,deaths_5y,0.0,0.0,0.0,False
-HND,Full US exit,custom25,hiv_ovc,deaths_y1,0.0,0.0,0.0,False
-HND,Full US exit,custom25,hiv_ovc,eff_loss,12420.757263337791,12420.757263337791,0.0,False
-HND,Full US exit,custom25,hiv_ovc,net_line,9315.567947503345,9315.567947503343,1.9526339282763344e-14,False
-HND,Full US exit,custom25,hiv_ovc,units_lost,79.1823275537784,79.1823275537784,0.0,False
-HND,Full US exit,custom25,hiv_pmtct,cov_after,0.481144017896028,0.481144017896028,0.0,False
-HND,Full US exit,custom25,hiv_pmtct,cov_before,0.56,0.56,0.0,False
-HND,Full US exit,custom25,hiv_pmtct,deaths_5y,11.95090571636448,11.950905716364478,1.4863784231582298e-14,False
-HND,Full US exit,custom25,hiv_pmtct,deaths_y1,1.558813789091019,1.5588137890910188,1.4244459888599704e-14,False
-HND,Full US exit,custom25,hiv_pmtct,eff_loss,51705.759399613606,51705.75939961361,-1.4071851373365184e-14,False
-HND,Full US exit,custom25,hiv_pmtct,net_line,38779.319549710206,38779.31954971021,-1.8762468497820246e-14,False
-HND,Full US exit,custom25,hiv_pmtct,units_lost,23.09353761616325,23.093537616163243,3.0768033359375353e-14,False
-HND,Full US exit,custom25,hiv_prev,deaths_5y,2.531545491933288,2.5315454919332887,-3.508443448993057e-14,False
-HND,Full US exit,custom25,hiv_prev,deaths_y1,0.0097183635188302,0.009718363518830245,-4.640988196007078e-13,False
-HND,Full US exit,custom25,hiv_prev,eff_loss,961578.9923279831,961578.9923279835,-3.632004944651294e-14,False
-HND,Full US exit,custom25,hiv_prev,net_line,721184.2442459874,721184.2442459876,-3.228448839690039e-14,False
-HND,Full US exit,custom25,hiv_prev,units_lost,27.414488905409264,27.414488905409275,-3.887776669182586e-14,False
-HND,Full US exit,custom25,imm,cov_after,0.7363786133512522,0.7363786133512522,0.0,False
-HND,Full US exit,custom25,imm,cov_before,0.75,0.75,0.0,False
-HND,Full US exit,custom25,imm,deaths_5y,51.04623706896552,51.04623706896552,0.0,False
-HND,Full US exit,custom25,imm,deaths_y1,4.980120689655173,4.980120689655173,0.0,False
-HND,Full US exit,custom25,imm,eff_loss,435666.6666666667,435666.6666666667,0.0,False
-HND,Full US exit,custom25,imm,net_line,326750.0,326750.0,0.0,False
-HND,Full US exit,custom25,imm,units_lost,3192.385057471264,3192.385057471264,0.0,False
-HND,Full US exit,custom25,mal_cm,cov_after,0.3295817372306612,0.3295817372306612,0.0,False
-HND,Full US exit,custom25,mal_cm,cov_before,0.3554268181324,0.3554268181324,0.0,False
-HND,Full US exit,custom25,mal_cm,deaths_5y,0.0,0.0,0.0,False
-HND,Full US exit,custom25,mal_cm,deaths_y1,0.0,0.0,0.0,False
-HND,Full US exit,custom25,mal_cm,eff_loss,50231.82269503546,50231.82269503546,0.0,False
-HND,Full US exit,custom25,mal_cm,net_line,37673.867021276594,37673.867021276594,0.0,False
-HND,Full US exit,custom25,mal_cm,units_lost,66.13182028334221,66.13182028334221,0.0,False
-HND,Full US exit,custom25,mal_irs,cov_after,0.0016882274404426,0.0016882274404426566,-3.352353601651204e-12,False
-HND,Full US exit,custom25,mal_irs,cov_before,0.0021698976754909,0.0021698976754909605,-2.7980730310451536e-12,False
-HND,Full US exit,custom25,mal_irs,deaths_5y,0.0,0.0,0.0,False
-HND,Full US exit,custom25,mal_irs,deaths_y1,0.0,0.0,0.0,False
-HND,Full US exit,custom25,mal_irs,eff_loss,62976.27659574468,62976.276595744675,1.1553489674991462e-14,False
-HND,Full US exit,custom25,mal_irs,net_line,47232.20744680851,47232.20744680852,-1.5404652899988613e-14,False
-HND,Full US exit,custom25,mal_irs,units_lost,4723.220744680851,4723.220744680852,-1.9255816124985765e-14,False
-HND,Full US exit,custom25,mal_itn,cov_after,0.4983446564100771,0.49834465641007714,-1.1139108349459032e-14,False
-HND,Full US exit,custom25,mal_itn,cov_before,0.5,0.5,0.0,False
-HND,Full US exit,custom25,mal_itn,deaths_5y,0.0,0.0,0.0,False
-HND,Full US exit,custom25,mal_itn,deaths_y1,0.0,0.0,0.0,False
-HND,Full US exit,custom25,mal_itn,eff_loss,56016.90070921986,56016.90070921986,0.0,False
-HND,Full US exit,custom25,mal_itn,net_line,42012.675531914894,42012.675531914894,0.0,False
-HND,Full US exit,custom25,mal_itn,units_lost,16232.170091876204,16232.170091876204,0.0,False
-HND,Full US exit,custom25,tb_dr,cov_after,0.4387548649664323,0.43875486496643235,-1.265197395258621e-14,False
-HND,Full US exit,custom25,tb_dr,cov_before,0.45,0.45,0.0,False
-HND,Full US exit,custom25,tb_dr,deaths_5y,3.90048753774328,3.90048753774328,0.0,False
-HND,Full US exit,custom25,tb_dr,deaths_y1,0.5809236758341055,0.5809236758341055,0.0,False
-HND,Full US exit,custom25,tb_dr,eff_loss,42735.522088353406,42735.522088353406,0.0,False
-HND,Full US exit,custom25,tb_dr,net_line,32051.641566265054,32051.641566265054,0.0,False
-HND,Full US exit,custom25,tb_dr,units_lost,1.844202145505097,1.844202145505097,0.0,False
-HND,Full US exit,custom25,tb_ds,cov_after,0.6134959512787561,0.6134959512787561,0.0,False
-HND,Full US exit,custom25,tb_ds,cov_before,0.65,0.65,0.0,False
-HND,Full US exit,custom25,tb_ds,deaths_5y,322.25082567748007,322.25082567748,1.7639495179354144e-14,False
-HND,Full US exit,custom25,tb_ds,deaths_y1,42.106450652420875,42.10645065242086,3.374982810237169e-14,False
-HND,Full US exit,custom25,tb_ds,eff_loss,157742.81124497988,157742.81124497988,0.0,False
-HND,Full US exit,custom25,tb_ds,net_line,118307.10843373492,118307.1084337349,1.2300119089224074e-14,False
-HND,Full US exit,custom25,tb_ds,units_lost,149.66659975710024,149.66659975710022,1.899001479056163e-14,False
-HND,Full US exit,none,TOTAL,after_2030_total,666.0740367034603,666.07403670346,3.413639669375976e-14,False
-HND,Full US exit,none,TOTAL,aid_at_risk,6930856.666666666,6930856.666666666,0.0,False
-HND,Full US exit,none,TOTAL,baseline_aid,20290000.0,20290000.0,0.0,False
-HND,Full US exit,none,TOTAL,deaths_5y,1821.2623761800544,1821.262376180054,2.4968799489519943e-14,False
-HND,Full US exit,none,TOTAL,deaths_y1,154.0696617750857,154.0696617750857,0.0,False
-HND,Full US exit,none,TOTAL,hiv_infections_5y,1546.6467377493748,1546.6467377493746,1.4701073612588364e-14,False
-HND,Full US exit,none,TOTAL,hiv_infections_5y_SHOWN,,1546.6467377493746,,False
-HND,Full US exit,none,TOTAL,net_loss,6930856.666666666,6930856.666666666,0.0,False
-HND,Full US exit,none,TOTAL,replaced,0.0,0.0,0.0,False
-HND,Full US exit,none,after_hiv_art,deaths,504.39328295229336,504.39328295229313,4.5078648572078167e-14,False
-HND,Full US exit,none,after_hiv_infections,deaths,124.28410267254075,124.28410267254074,1.1434169302122453e-14,False
-HND,Full US exit,none,after_imm,deaths,14.21184193233639,14.21184193233639,0.0,False
-HND,Full US exit,none,after_tb,deaths,23.18480914628979,23.18480914628979,0.0,False
-HND,Full US exit,none,card_HIV,aid_per_death,26377.39578424591,26315.78947368421,0.2341039801344581,False
-HND,Full US exit,none,card_HIV,cov_drop_pp,5.511318222707231,5.5,0.20578586740419266,False
-HND,Full US exit,none,card_HIV,deaths_5y,189.55624129453625,190.0,-0.2335572134019739,False
-HND,Full US exit,none,card_HIV,people,1047.1504623143735,1047.0,0.014370803665090628,False
-HND,Full US exit,none,card_Immunization,aid_per_death,32005.297428539892,32051.28205128205,-0.14347202295553463,False
-HND,Full US exit,none,card_Immunization,cov_drop_pp,4.168748783090378,4.2,-0.7440765930862371,False
-HND,Full US exit,none,card_Immunization,deaths_5y,156.2241379310345,156.0,0.14367816091955468,False
-HND,Full US exit,none,card_Immunization,people,9770.114942528737,9770.0,0.0011764844292397074,False
-HND,Full US exit,none,card_Malaria,aid_per_death,,,,False
-HND,Full US exit,none,card_Malaria,cov_drop_pp,1.0812023371175603,1.1,-1.708878443858162,False
-HND,Full US exit,none,card_Malaria,deaths_5y,0.0,0.0,0.0,False
-HND,Full US exit,none,card_Malaria,people,106021.85761715072,106022.0,-0.00013429557005558405,False
-HND,Full US exit,none,card_TB,aid_per_death,2282.6598982988767,2283.10502283105,-0.019496454509194704,False
-HND,Full US exit,none,card_TB,cov_drop_pp,23.33192567567567,23.3,0.13702006727755103,False
-HND,Full US exit,none,card_TB,deaths_5y,2190.427055614455,2190.0,0.019500256367816653,False
-HND,Full US exit,none,card_TB,people,956.6089527027024,957.0,-0.040861786551476716,False
-HND,Full US exit,none,hiv_art,cov_after,0.3924578219240621,0.39245782192406226,-4.2433465302673083e-14,False
-HND,Full US exit,none,hiv_art,cov_before,0.78,0.78,0.0,False
-HND,Full US exit,none,hiv_art,deaths_5y,1297.1314533260716,1297.1314533260713,1.7528961683891504e-14,False
-HND,Full US exit,none,hiv_art,deaths_y1,88.41967609925652,88.4196760992565,1.6072050183999144e-14,False
-HND,Full US exit,none,hiv_art,eff_loss,2942133.6826608707,2942133.6826608707,0.0,False
-HND,Full US exit,none,hiv_art,net_line,2942133.6826608707,2942133.6826608707,0.0,False
-HND,Full US exit,none,hiv_art,units_lost,7363.301383442819,7363.3013834428175,2.4703449021332353e-14,False
-HND,Full US exit,none,hiv_ovc,deaths_5y,0.0,0.0,0.0,False
-HND,Full US exit,none,hiv_ovc,deaths_y1,0.0,0.0,0.0,False
-HND,Full US exit,none,hiv_ovc,eff_loss,12420.757263337791,12420.757263337791,0.0,False
-HND,Full US exit,none,hiv_ovc,net_line,12420.757263337791,12420.757263337791,0.0,False
-HND,Full US exit,none,hiv_ovc,units_lost,105.5764367383712,105.57643673837121,-1.3460252262934293e-14,False
-HND,Full US exit,none,hiv_pmtct,cov_after,0.4548586905280373,0.4548586905280373,0.0,False
-HND,Full US exit,none,hiv_pmtct,cov_before,0.56,0.56,0.0,False
-HND,Full US exit,none,hiv_pmtct,deaths_5y,15.934540955152638,15.934540955152636,1.1147838173686724e-14,False
-HND,Full US exit,none,hiv_pmtct,deaths_y1,2.078418385454692,2.078418385454692,0.0,False
-HND,Full US exit,none,hiv_pmtct,eff_loss,51705.759399613606,51705.75939961361,-1.4071851373365184e-14,False
-HND,Full US exit,none,hiv_pmtct,net_line,51705.759399613606,51705.75939961361,-1.4071851373365184e-14,False
-HND,Full US exit,none,hiv_pmtct,units_lost,30.791383488217654,30.791383488217654,0.0,False
-HND,Full US exit,none,hiv_prev,deaths_5y,3.883207622107648,3.8832076221076486,-1.1436143854935805e-14,False
-HND,Full US exit,none,hiv_prev,deaths_y1,0.0149072664943162,0.014907266494316273,-4.887441035471176e-13,False
-HND,Full US exit,none,hiv_prev,eff_loss,961578.9923279831,961578.9923279835,-3.632004944651294e-14,False
-HND,Full US exit,none,hiv_prev,net_line,961578.9923279831,961578.9923279835,-3.632004944651294e-14,False
-HND,Full US exit,none,hiv_prev,units_lost,36.55265187387903,36.552651873879036,-1.943888334591293e-14,False
-HND,Full US exit,none,imm,cov_after,0.731838151135003,0.731838151135003,0.0,False
-HND,Full US exit,none,imm,cov_before,0.75,0.75,0.0,False
-HND,Full US exit,none,imm,deaths_5y,68.06164942528737,68.06164942528737,0.0,False
-HND,Full US exit,none,imm,deaths_y1,6.640160919540231,6.640160919540231,0.0,False
-HND,Full US exit,none,imm,eff_loss,435666.6666666667,435666.6666666667,0.0,False
-HND,Full US exit,none,imm,net_line,435666.6666666667,435666.6666666667,0.0,False
-HND,Full US exit,none,imm,units_lost,4256.513409961686,4256.513409961686,0.0,False
-HND,Full US exit,none,mal_cm,cov_after,0.3209667102634149,0.32096671026341494,-1.7294987129880306e-14,False
-HND,Full US exit,none,mal_cm,cov_before,0.3554268181324,0.3554268181324,0.0,False
-HND,Full US exit,none,mal_cm,deaths_5y,0.0,0.0,0.0,False
-HND,Full US exit,none,mal_cm,deaths_y1,0.0,0.0,0.0,False
-HND,Full US exit,none,mal_cm,eff_loss,50231.82269503546,50231.82269503546,0.0,False
-HND,Full US exit,none,mal_cm,net_line,50231.82269503546,50231.82269503546,0.0,False
-HND,Full US exit,none,mal_cm,units_lost,88.17576037778962,88.1757603777896,1.6116509406117404e-14,False
-HND,Full US exit,none,mal_irs,cov_after,0.0015276706954265,0.0015276706954265554,-3.6195176723817094e-12,False
-HND,Full US exit,none,mal_irs,cov_before,0.0021698976754909,0.0021698976754909605,-2.7980730310451536e-12,False
-HND,Full US exit,none,mal_irs,deaths_5y,0.0,0.0,0.0,False
-HND,Full US exit,none,mal_irs,deaths_y1,0.0,0.0,0.0,False
-HND,Full US exit,none,mal_irs,eff_loss,62976.27659574468,62976.276595744675,1.1553489674991462e-14,False
-HND,Full US exit,none,mal_irs,net_line,62976.27659574468,62976.276595744675,1.1553489674991462e-14,False
-HND,Full US exit,none,mal_irs,units_lost,6297.6276595744675,6297.6276595744675,0.0,False
-HND,Full US exit,none,mal_itn,cov_after,0.4977928752134362,0.4977928752134362,0.0,False
-HND,Full US exit,none,mal_itn,cov_before,0.5,0.5,0.0,False
-HND,Full US exit,none,mal_itn,deaths_5y,0.0,0.0,0.0,False
-HND,Full US exit,none,mal_itn,deaths_y1,0.0,0.0,0.0,False
-HND,Full US exit,none,mal_itn,eff_loss,56016.90070921986,56016.90070921986,0.0,False
-HND,Full US exit,none,mal_itn,net_line,56016.90070921986,56016.90070921986,0.0,False
-HND,Full US exit,none,mal_itn,units_lost,21642.893455834943,21642.893455834943,0.0,False
-HND,Full US exit,none,tb_dr,cov_after,0.4350064866219097,0.43500648662190977,-1.2760993902030223e-14,False
-HND,Full US exit,none,tb_dr,cov_before,0.45,0.45,0.0,False
-HND,Full US exit,none,tb_dr,deaths_5y,5.200650050324374,5.200650050324374,0.0,False
-HND,Full US exit,none,tb_dr,deaths_y1,0.7745649011121408,0.7745649011121408,0.0,False
-HND,Full US exit,none,tb_dr,eff_loss,42735.522088353406,42735.522088353406,0.0,False
-HND,Full US exit,none,tb_dr,net_line,42735.522088353406,42735.522088353406,0.0,False
-HND,Full US exit,none,tb_dr,units_lost,2.458936194006796,2.458936194006796,0.0,False
-HND,Full US exit,none,tb_ds,cov_after,0.6013279350383414,0.6013279350383414,0.0,False
-HND,Full US exit,none,tb_ds,cov_before,0.65,0.65,0.0,False
-HND,Full US exit,none,tb_ds,deaths_5y,431.0508748011107,431.0508748011106,2.637434334730716e-14,False
-HND,Full US exit,none,tb_ds,deaths_y1,56.14193420322783,56.14193420322782,1.2656185538389383e-14,False
-HND,Full US exit,none,tb_ds,eff_loss,157742.81124497988,157742.81124497988,0.0,False
-HND,Full US exit,none,tb_ds,net_line,157742.81124497988,157742.81124497988,0.0,False
-HND,Full US exit,none,tb_ds,units_lost,199.55546634280032,199.5554663428003,1.4242511092921223e-14,False
-IRQ,Full US exit,custom25,TOTAL,after_2030_total,21.22650563089812,21.22650563089812,0.0,False
-IRQ,Full US exit,custom25,TOTAL,aid_at_risk,615600.0,615600.0,0.0,False
-IRQ,Full US exit,custom25,TOTAL,baseline_aid,12577666.666666666,12577666.666666668,-1.4809147026986645e-14,False
-IRQ,Full US exit,custom25,TOTAL,deaths_5y,119.46707325200433,119.46707325200433,0.0,False
-IRQ,Full US exit,custom25,TOTAL,deaths_y1,13.576564540919904,13.576564540919904,0.0,False
-IRQ,Full US exit,custom25,TOTAL,hiv_infections_5y,59.78006351822772,59.78006351822771,1.1885948156335542e-14,False
-IRQ,Full US exit,custom25,TOTAL,hiv_infections_5y_SHOWN,,59.78006351822771,,False
-IRQ,Full US exit,custom25,TOTAL,net_loss,461700.0,461700.0,0.0,False
-IRQ,Full US exit,custom25,TOTAL,replaced,153900.0,153900.0,0.0,False
-IRQ,Full US exit,custom25,after_hiv_art,deaths,11.68453758162226,11.68453758162226,0.0,False
-IRQ,Full US exit,custom25,after_hiv_infections,deaths,3.915069523032423,3.915069523032423,0.0,False
-IRQ,Full US exit,custom25,after_imm,deaths,2.2554713688595385,2.2554713688595385,0.0,False
-IRQ,Full US exit,custom25,after_tb,deaths,3.3714271573839003,3.3714271573839003,0.0,False
-IRQ,Full US exit,custom25,card_HIV,aid_per_death,22148.63409218196,22123.893805309734,0.11182609666246805,False
-IRQ,Full US exit,custom25,card_HIV,cov_drop_pp,3.940121343201417,3.9,1.0287523897799264,False
-IRQ,Full US exit,custom25,card_HIV,deaths_5y,225.7475553205741,226.0,-0.11170118558668421,False
-IRQ,Full US exit,custom25,card_HIV,people,1088.5441004949655,1089.0,-0.041864050049081246,False
-IRQ,Full US exit,custom25,card_Immunization,aid_per_death,23769.08903111872,23809.52380952381,-0.16982606930136898,False
-IRQ,Full US exit,custom25,card_Immunization,cov_drop_pp,0.8295542849469005,0.8,3.694285618362561,False
-IRQ,Full US exit,custom25,card_Immunization,deaths_5y,210.35724143461923,210.0,0.17011496886629812,False
-IRQ,Full US exit,custom25,card_Immunization,people,9770.114942528737,9770.0,0.0011764844292397074,False
-IRQ,Full US exit,custom25,card_Malaria,aid_per_death,,,,False
-IRQ,Full US exit,custom25,card_Malaria,cov_drop_pp,1.0671442712977728,1.1,-2.9868844274752093,False
-IRQ,Full US exit,custom25,card_Malaria,deaths_5y,0.0,0.0,0.0,False
-IRQ,Full US exit,custom25,card_Malaria,people,171967.1539118964,171967.0,8.95008323685488e-05,False
-IRQ,Full US exit,custom25,card_TB,aid_per_death,7405.796981239518,7407.407407407408,-0.02174075326651746,False
-IRQ,Full US exit,custom25,card_TB,cov_drop_pp,3.077061044337785,3.1,-0.7399663116843562,False
-IRQ,Full US exit,custom25,card_TB,deaths_5y,675.1467819960606,675.0,0.021745480897859833,False
-IRQ,Full US exit,custom25,card_TB,people,301.55198234510294,302.0,-0.14835021685333033,False
-IRQ,Full US exit,custom25,hiv_art,cov_after,0.653825832880764,0.653825832880764,0.0,False
-IRQ,Full US exit,custom25,hiv_art,cov_before,0.66,0.66,0.0,False
-IRQ,Full US exit,custom25,hiv_art,deaths_5y,29.858481263303226,29.858481263303222,1.1898507655065731e-14,False
-IRQ,Full US exit,custom25,hiv_art,deaths_y1,2.047797803572803,2.047797803572803,0.0,False
-IRQ,Full US exit,custom25,hiv_art,eff_loss,58737.63176512204,58737.63176512204,0.0,False
-IRQ,Full US exit,custom25,hiv_art,net_line,44053.22382384153,44053.22382384153,0.0,False
-IRQ,Full US exit,custom25,hiv_art,units_lost,170.57477695987944,170.57477695987944,0.0,False
-IRQ,Full US exit,custom25,hiv_ovc,deaths_5y,0.0,0.0,0.0,False
-IRQ,Full US exit,custom25,hiv_ovc,deaths_y1,0.0,0.0,0.0,False
-IRQ,Full US exit,custom25,hiv_ovc,eff_loss,980.2263883975944,980.2263883975945,-1.159801848504235e-14,False
-IRQ,Full US exit,custom25,hiv_ovc,net_line,735.1697912981958,735.1697912981958,0.0,False
-IRQ,Full US exit,custom25,hiv_ovc,units_lost,6.2489432260346645,6.2489432260346645,0.0,False
-IRQ,Full US exit,custom25,hiv_pmtct,cov_after,0.6504188802983524,0.6504188802983524,0.0,False
-IRQ,Full US exit,custom25,hiv_pmtct,cov_before,0.66,0.66,0.0,False
-IRQ,Full US exit,custom25,hiv_pmtct,deaths_5y,6.7155149873983015,6.715514987398302,-1.3225767813292004e-14,False
-IRQ,Full US exit,custom25,hiv_pmtct,deaths_y1,0.875936737486735,0.875936737486735,0.0,False
-IRQ,Full US exit,custom25,hiv_pmtct,eff_loss,5088.957080532956,5088.957080532956,0.0,False
-IRQ,Full US exit,custom25,hiv_pmtct,net_line,3816.7178103997167,3816.7178103997167,0.0,False
-IRQ,Full US exit,custom25,hiv_pmtct,units_lost,12.976840555359036,12.976840555359036,0.0,False
-IRQ,Full US exit,custom25,hiv_prev,deaths_5y,0.1767838728295181,0.17678387282951807,1.5700287119739178e-14,False
-IRQ,Full US exit,custom25,hiv_prev,deaths_y1,0.0006786565542268,0.0006786565542268313,-4.616980796793177e-12,False
-IRQ,Full US exit,custom25,hiv_prev,eff_loss,90183.18535550054,90183.18535550054,0.0,False
-IRQ,Full US exit,custom25,hiv_prev,net_line,67637.3890166254,67637.3890166254,0.0,False
-IRQ,Full US exit,custom25,hiv_prev,units_lost,2.5711105942501247,2.5711105942501247,0.0,False
-IRQ,Full US exit,custom25,imm,cov_after,0.8995520406861287,0.8995520406861287,0.0,False
-IRQ,Full US exit,custom25,imm,cov_before,0.9,0.9,0.0,False
-IRQ,Full US exit,custom25,imm,deaths_5y,11.359291037469442,11.35929103746944,1.563791995064489e-14,False
-IRQ,Full US exit,custom25,imm,deaths_y1,1.1961434482758622,1.1961434482758622,0.0,False
-IRQ,Full US exit,custom25,imm,eff_loss,72000.0,72000.0,0.0,False
-IRQ,Full US exit,custom25,imm,net_line,54000.0,54000.0,0.0,False
-IRQ,Full US exit,custom25,imm,units_lost,527.5862068965517,527.5862068965517,0.0,False
-IRQ,Full US exit,custom25,mal_cm,cov_after,,,,False
-IRQ,Full US exit,custom25,mal_cm,cov_before,0.504325091838837,,,False
-IRQ,Full US exit,custom25,mal_cm,deaths_5y,0.0,0.0,0.0,False
-IRQ,Full US exit,custom25,mal_cm,deaths_y1,0.0,0.0,0.0,False
-IRQ,Full US exit,custom25,mal_cm,eff_loss,44254.96185026228,44254.961850262276,1.6440998500466012e-14,False
-IRQ,Full US exit,custom25,mal_cm,net_line,33191.221387696714,33191.22138769671,2.192133133395468e-14,False
-IRQ,Full US exit,custom25,mal_cm,units_lost,0.0,0.0,0.0,False
-IRQ,Full US exit,custom25,mal_irs,cov_after,0.0030130507886616,0.003013050788661665,-2.144618661036187e-12,False
-IRQ,Full US exit,custom25,mal_irs,cov_before,0.0031767691346638,0.0031767691346638437,-1.3788149503992632e-12,False
-IRQ,Full US exit,custom25,mal_irs,deaths_5y,0.0,0.0,0.0,False
-IRQ,Full US exit,custom25,mal_irs,deaths_y1,0.0,0.0,0.0,False
-IRQ,Full US exit,custom25,mal_irs,eff_loss,35176.971864568426,35176.97186456843,-2.0683865689735627e-14,False
-IRQ,Full US exit,custom25,mal_irs,net_line,26382.72889842632,26382.728898426325,-1.3789243793157087e-14,False
-IRQ,Full US exit,custom25,mal_irs,units_lost,2638.272889842632,2638.272889842632,0.0,False
-IRQ,Full US exit,custom25,mal_itn,cov_after,0.4983495977079468,0.4983495977079468,0.0,False
-IRQ,Full US exit,custom25,mal_itn,cov_before,0.5,0.5,0.0,False
-IRQ,Full US exit,custom25,mal_itn,deaths_5y,0.0,0.0,0.0,False
-IRQ,Full US exit,custom25,mal_itn,deaths_y1,0.0,0.0,0.0,False
-IRQ,Full US exit,custom25,mal_itn,eff_loss,91781.39961850262,91781.39961850262,0.0,False
-IRQ,Full US exit,custom25,mal_itn,net_line,68836.04971387697,68836.04971387697,0.0,False
-IRQ,Full US exit,custom25,mal_itn,units_lost,26595.746480361555,26595.74648036155,1.3678799389135465e-14,False
-IRQ,Full US exit,custom25,tb_dr,cov_after,0.446188077786013,0.44618807778601305,-1.2441200021906541e-14,False
-IRQ,Full US exit,custom25,tb_dr,cov_before,0.45,0.45,0.0,False
-IRQ,Full US exit,custom25,tb_dr,deaths_5y,3.1603884691722963,3.160388469172297,-2.8103457165591368e-14,False
-IRQ,Full US exit,custom25,tb_dr,deaths_y1,0.4706961549831079,0.470696154983108,-2.3586830121121328e-14,False
-IRQ,Full US exit,custom25,tb_dr,eff_loss,28979.849849849845,28979.849849849845,0.0,False
-IRQ,Full US exit,custom25,tb_dr,net_line,21734.88738738738,21734.887387387385,-1.673796943251157e-14,False
-IRQ,Full US exit,custom25,tb_dr,units_lost,1.4942735078828824,1.4942735078828826,-1.485970297630644e-14,False
-IRQ,Full US exit,custom25,tb_ds,cov_after,0.6567254694824901,0.6567254694824901,0.0,False
-IRQ,Full US exit,custom25,tb_ds,cov_before,0.66,0.66,0.0,False
-IRQ,Full US exit,custom25,tb_ds,deaths_5y,68.19661362183153,68.19661362183153,0.0,False
-IRQ,Full US exit,custom25,tb_ds,deaths_y1,8.98531174004717,8.98531174004717,0.0,False
-IRQ,Full US exit,custom25,tb_ds,eff_loss,98936.8168168168,98936.8168168168,0.0,False
-IRQ,Full US exit,custom25,tb_ds,net_line,74202.6126126126,74202.6126126126,0.0,False
-IRQ,Full US exit,custom25,tb_ds,units_lost,32.090399071597034,32.090399071597034,0.0,False
-IRQ,Full US exit,none,TOTAL,after_2030_total,28.318361336563186,28.318361336563186,0.0,False
-IRQ,Full US exit,none,TOTAL,aid_at_risk,615600.0,615600.0,0.0,False
-IRQ,Full US exit,none,TOTAL,baseline_aid,12577666.666666666,12577666.666666668,-1.4809147026986645e-14,False
-IRQ,Full US exit,none,TOTAL,deaths_5y,159.31981147453203,159.319811474532,1.7839406893189394e-14,False
-IRQ,Full US exit,none,TOTAL,deaths_y1,18.10209509147408,18.10209509147408,0.0,False
-IRQ,Full US exit,none,TOTAL,hiv_infections_5y,79.70675135763696,79.70675135763696,0.0,False
-IRQ,Full US exit,none,TOTAL,hiv_infections_5y_SHOWN,,79.70675135763696,,False
-IRQ,Full US exit,none,TOTAL,net_loss,615600.0,615600.0,0.0,False
-IRQ,Full US exit,none,TOTAL,replaced,0.0,0.0,0.0,False
-IRQ,Full US exit,none,after_hiv_art,deaths,15.579383442163014,15.579383442163014,0.0,False
-IRQ,Full US exit,none,after_hiv_infections,deaths,5.224715962312165,5.224715962312166,-1.6999554159630666e-14,False
-IRQ,Full US exit,none,after_imm,deaths,3.0072951584793843,3.007295158479384,1.476706430354555e-14,False
-IRQ,Full US exit,none,after_tb,deaths,4.506966773608623,4.506966773608623,0.0,False
-IRQ,Full US exit,none,card_HIV,aid_per_death,22148.63409218196,22123.893805309734,0.11182609666246805,False
-IRQ,Full US exit,none,card_HIV,cov_drop_pp,3.940121343201417,3.9,1.0287523897799264,False
-IRQ,Full US exit,none,card_HIV,deaths_5y,225.7475553205741,226.0,-0.11170118558668421,False
-IRQ,Full US exit,none,card_HIV,people,1088.5441004949655,1089.0,-0.041864050049081246,False
-IRQ,Full US exit,none,card_Immunization,aid_per_death,23769.08903111872,23809.52380952381,-0.16982606930136898,False
-IRQ,Full US exit,none,card_Immunization,cov_drop_pp,0.8295542849469005,0.8,3.694285618362561,False
-IRQ,Full US exit,none,card_Immunization,deaths_5y,210.35724143461923,210.0,0.17011496886629812,False
-IRQ,Full US exit,none,card_Immunization,people,9770.114942528737,9770.0,0.0011764844292397074,False
-IRQ,Full US exit,none,card_Malaria,aid_per_death,,,,False
-IRQ,Full US exit,none,card_Malaria,cov_drop_pp,1.0671442712977728,1.1,-2.9868844274752093,False
-IRQ,Full US exit,none,card_Malaria,deaths_5y,0.0,0.0,0.0,False
-IRQ,Full US exit,none,card_Malaria,people,171967.1539118964,171967.0,8.95008323685488e-05,False
-IRQ,Full US exit,none,card_TB,aid_per_death,7405.796981239518,7407.407407407408,-0.02174075326651746,False
-IRQ,Full US exit,none,card_TB,cov_drop_pp,3.077061044337785,3.1,-0.7399663116843562,False
-IRQ,Full US exit,none,card_TB,deaths_5y,675.1467819960606,675.0,0.021745480897859833,False
-IRQ,Full US exit,none,card_TB,people,301.55198234510294,302.0,-0.14835021685333033,False
-IRQ,Full US exit,none,hiv_art,cov_after,0.651767777174352,0.651767777174352,0.0,False
-IRQ,Full US exit,none,hiv_art,cov_before,0.66,0.66,0.0,False
-IRQ,Full US exit,none,hiv_art,deaths_5y,39.81330582762932,39.81330582762932,0.0,False
-IRQ,Full US exit,none,hiv_art,deaths_y1,2.730402224601418,2.730402224601418,0.0,False
-IRQ,Full US exit,none,hiv_art,eff_loss,58737.63176512204,58737.63176512204,0.0,False
-IRQ,Full US exit,none,hiv_art,net_line,58737.63176512204,58737.63176512204,0.0,False
-IRQ,Full US exit,none,hiv_art,units_lost,227.43303594650595,227.43303594650598,-1.2496737473569589e-14,False
-IRQ,Full US exit,none,hiv_ovc,deaths_5y,0.0,0.0,0.0,False
-IRQ,Full US exit,none,hiv_ovc,deaths_y1,0.0,0.0,0.0,False
-IRQ,Full US exit,none,hiv_ovc,eff_loss,980.2263883975944,980.2263883975945,-1.159801848504235e-14,False
-IRQ,Full US exit,none,hiv_ovc,net_line,980.2263883975944,980.2263883975945,-1.159801848504235e-14,False
-IRQ,Full US exit,none,hiv_ovc,units_lost,8.331924301379553,8.331924301379553,0.0,False
-IRQ,Full US exit,none,hiv_pmtct,cov_after,0.6472251737311364,0.6472251737311364,0.0,False
-IRQ,Full US exit,none,hiv_pmtct,cov_before,0.66,0.66,0.0,False
-IRQ,Full US exit,none,hiv_pmtct,deaths_5y,8.954019983197737,8.954019983197735,1.983865171993801e-14,False
-IRQ,Full US exit,none,hiv_pmtct,deaths_y1,1.1679156499823131,1.1679156499823133,-1.9012041231607256e-14,False
-IRQ,Full US exit,none,hiv_pmtct,eff_loss,5088.957080532956,5088.957080532956,0.0,False
-IRQ,Full US exit,none,hiv_pmtct,net_line,5088.957080532956,5088.957080532956,0.0,False
-IRQ,Full US exit,none,hiv_pmtct,units_lost,17.30245407381205,17.30245407381205,0.0,False
-IRQ,Full US exit,none,hiv_prev,deaths_5y,0.2367235102926375,0.2367235102926375,0.0,False
-IRQ,Full US exit,none,hiv_prev,deaths_y1,0.0009087591488314,0.0009087591488314559,-6.156178143811778e-12,False
-IRQ,Full US exit,none,hiv_prev,eff_loss,90183.18535550054,90183.18535550054,0.0,False
-IRQ,Full US exit,none,hiv_prev,net_line,90183.18535550054,90183.18535550054,0.0,False
-IRQ,Full US exit,none,hiv_prev,units_lost,3.428147459000166,3.428147459000166,0.0,False
-IRQ,Full US exit,none,imm,cov_after,0.8994027209148383,0.8994027209148383,0.0,False
-IRQ,Full US exit,none,imm,cov_before,0.9,0.9,0.0,False
-IRQ,Full US exit,none,imm,deaths_5y,15.145721383292589,15.145721383292587,1.1728439962983665e-14,False
-IRQ,Full US exit,none,imm,deaths_y1,1.594857931034483,1.594857931034483,0.0,False
-IRQ,Full US exit,none,imm,eff_loss,72000.0,72000.0,0.0,False
-IRQ,Full US exit,none,imm,net_line,72000.0,72000.0,0.0,False
-IRQ,Full US exit,none,imm,units_lost,703.448275862069,703.448275862069,0.0,False
-IRQ,Full US exit,none,mal_cm,cov_after,,,,False
-IRQ,Full US exit,none,mal_cm,cov_before,0.504325091838837,,,False
-IRQ,Full US exit,none,mal_cm,deaths_5y,0.0,0.0,0.0,False
-IRQ,Full US exit,none,mal_cm,deaths_y1,0.0,0.0,0.0,False
-IRQ,Full US exit,none,mal_cm,eff_loss,44254.96185026228,44254.961850262276,1.6440998500466012e-14,False
-IRQ,Full US exit,none,mal_cm,net_line,44254.96185026228,44254.961850262276,1.6440998500466012e-14,False
-IRQ,Full US exit,none,mal_cm,units_lost,0.0,0.0,0.0,False
-IRQ,Full US exit,none,mal_irs,cov_after,0.0029584780066609,0.0029584780066609384,-1.289984795748512e-12,False
-IRQ,Full US exit,none,mal_irs,cov_before,0.0031767691346638,0.0031767691346638437,-1.3788149503992632e-12,False
-IRQ,Full US exit,none,mal_irs,deaths_5y,0.0,0.0,0.0,False
-IRQ,Full US exit,none,mal_irs,deaths_y1,0.0,0.0,0.0,False
-IRQ,Full US exit,none,mal_irs,eff_loss,35176.971864568426,35176.97186456843,-2.0683865689735627e-14,False
-IRQ,Full US exit,none,mal_irs,net_line,35176.971864568426,35176.97186456843,-2.0683865689735627e-14,False
-IRQ,Full US exit,none,mal_irs,units_lost,3517.6971864568427,3517.697186456843,-1.2927416056084768e-14,False
-IRQ,Full US exit,none,mal_itn,cov_after,0.4977994636105957,0.49779946361059574,-1.1151307964180832e-14,False
-IRQ,Full US exit,none,mal_itn,cov_before,0.5,0.5,0.0,False
-IRQ,Full US exit,none,mal_itn,deaths_5y,0.0,0.0,0.0,False
-IRQ,Full US exit,none,mal_itn,deaths_y1,0.0,0.0,0.0,False
-IRQ,Full US exit,none,mal_itn,eff_loss,91781.39961850262,91781.39961850262,0.0,False
-IRQ,Full US exit,none,mal_itn,net_line,91781.39961850262,91781.39961850262,0.0,False
-IRQ,Full US exit,none,mal_itn,units_lost,35460.99530714873,35460.99530714873,0.0,False
-IRQ,Full US exit,none,tb_dr,cov_after,0.4449174370480174,0.4449174370480174,0.0,False
-IRQ,Full US exit,none,tb_dr,cov_before,0.45,0.45,0.0,False
-IRQ,Full US exit,none,tb_dr,deaths_5y,4.213851292229729,4.213851292229729,0.0,False
-IRQ,Full US exit,none,tb_dr,deaths_y1,0.6275948733108107,0.6275948733108107,0.0,False
-IRQ,Full US exit,none,tb_dr,eff_loss,28979.849849849845,28979.849849849845,0.0,False
-IRQ,Full US exit,none,tb_dr,net_line,28979.849849849845,28979.849849849845,0.0,False
-IRQ,Full US exit,none,tb_dr,units_lost,1.9923646771771768,1.9923646771771768,0.0,False
-IRQ,Full US exit,none,tb_ds,cov_after,0.6556339593099868,0.6556339593099868,0.0,False
-IRQ,Full US exit,none,tb_ds,cov_before,0.66,0.66,0.0,False
-IRQ,Full US exit,none,tb_ds,deaths_5y,90.95618947789,90.95618947789,0.0,False
-IRQ,Full US exit,none,tb_ds,deaths_y1,11.980415653396223,11.980415653396225,-1.4827172034692187e-14,False
-IRQ,Full US exit,none,tb_ds,eff_loss,98936.8168168168,98936.8168168168,0.0,False
-IRQ,Full US exit,none,tb_ds,net_line,98936.8168168168,98936.8168168168,0.0,False
-IRQ,Full US exit,none,tb_ds,units_lost,42.78719876212937,42.78719876212937,0.0,False
-KEN,Full US exit,custom25,TOTAL,after_2030_total,34232.65510317573,34232.65510317573,0.0,False
-KEN,Full US exit,custom25,TOTAL,aid_at_risk,277718186.6666667,277718186.6666667,0.0,False
-KEN,Full US exit,custom25,TOTAL,baseline_aid,483647666.6666667,483647666.6666666,1.2323980633710069e-14,False
-KEN,Full US exit,custom25,TOTAL,deaths_5y,116416.74845844238,116416.74845844238,0.0,False
-KEN,Full US exit,custom25,TOTAL,deaths_y1,11234.795974043973,11234.795974043971,1.619067589432254e-14,False
-KEN,Full US exit,custom25,TOTAL,hiv_infections_5y,107785.51309500929,107785.51309500929,0.0,False
-KEN,Full US exit,custom25,TOTAL,hiv_infections_5y_SHOWN,,107785.51309500929,,False
-KEN,Full US exit,custom25,TOTAL,net_loss,256597253.60311013,256597253.60311013,0.0,False
-KEN,Full US exit,custom25,TOTAL,replaced,21120933.063556567,21120933.063556567,0.0,False
-KEN,Full US exit,custom25,after_hiv_art,deaths,28587.741016440537,28587.741016440534,1.2725660292639235e-14,False
-KEN,Full US exit,custom25,after_hiv_infections,deaths,4692.118736821207,4692.118736821208,-1.938345452845654e-14,False
-KEN,Full US exit,custom25,after_imm,deaths,181.77550069330897,181.775500693309,-1.5635610586685727e-14,False
-KEN,Full US exit,custom25,after_tb,deaths,771.0198492206854,771.0198492206855,-1.4744994935801706e-14,False
-KEN,Full US exit,custom25,card_HIV,aid_per_death,14530.55198473613,14534.883720930233,-0.029802345015426106,False
-KEN,Full US exit,custom25,card_HIV,cov_drop_pp,0.1151809815860829,0.1,15.1809815860829,False
-KEN,Full US exit,custom25,card_HIV,deaths_5y,344.10255062934544,344.0,0.029811229460884922,False
-KEN,Full US exit,custom25,card_HIV,people,1727.7147237912436,1728.0,-0.016509039858587156,False
-KEN,Full US exit,custom25,card_Immunization,aid_per_death,13101.825050539705,13089.005235602095,0.09794338612333588,False
-KEN,Full US exit,custom25,card_Immunization,cov_drop_pp,0.6419751632511508,0.6,6.995860541858468,False
-KEN,Full US exit,custom25,card_Immunization,deaths_5y,381.6262223554905,382.0,-0.09784755091872158,False
-KEN,Full US exit,custom25,card_Immunization,people,9770.114942528737,9770.0,0.0011764844292397074,False
-KEN,Full US exit,custom25,card_Malaria,aid_per_death,7676.935363646519,7680.491551459293,-0.04630156532231376,False
-KEN,Full US exit,custom25,card_Malaria,cov_drop_pp,0.3030176255562117,0.3,1.0058751854039039,False
-KEN,Full US exit,custom25,card_Malaria,deaths_5y,651.3015628185537,651.0,0.04632301360272627,False
-KEN,Full US exit,custom25,card_Malaria,people,171001.76693392493,171002.0,-0.00013629435624964664,False
-KEN,Full US exit,custom25,card_TB,aid_per_death,2571.0785015641572,2570.694087403599,0.014953710845714294,False
-KEN,Full US exit,custom25,card_TB,cov_drop_pp,0.8091110586312622,0.8,1.1388823289077699,False
-KEN,Full US exit,custom25,card_TB,deaths_5y,1944.7091938103677,1945.0,-0.014951475045364978,False
-KEN,Full US exit,custom25,card_TB,people,946.6599385985768,947.0,-0.035909334891574794,False
-KEN,Full US exit,custom25,hiv_art,cov_after,0.6317777475230293,0.6317777475230293,0.0,False
-KEN,Full US exit,custom25,hiv_art,cov_before,0.91,0.91,0.0,False
-KEN,Full US exit,custom25,hiv_art,deaths_5y,73091.92489780065,73091.92489780065,0.0,False
-KEN,Full US exit,custom25,hiv_art,deaths_y1,5010.304988133077,5010.304988133077,0.0,False
-KEN,Full US exit,custom25,hiv_art,eff_loss,107029285.48495623,107029285.48495625,-1.3922508336227399e-14,False
-KEN,Full US exit,custom25,hiv_art,net_line,98889529.13086016,98889529.13086015,1.5068492412507095e-14,False
-KEN,Full US exit,custom25,hiv_art,units_lost,417333.37871545606,417333.37871545606,0.0,False
-KEN,Full US exit,custom25,hiv_ovc,deaths_5y,0.0,0.0,0.0,False
-KEN,Full US exit,custom25,hiv_ovc,deaths_y1,0.0,0.0,0.0,False
-KEN,Full US exit,custom25,hiv_ovc,eff_loss,8084954.715508895,8084954.715508895,0.0,False
-KEN,Full US exit,custom25,hiv_ovc,net_line,7470080.373220655,7470080.373220654,1.2467370203326844e-14,False
-KEN,Full US exit,custom25,hiv_ovc,units_lost,63495.68317237557,63495.68317237556,1.1458979966293054e-14,False
-KEN,Full US exit,custom25,hiv_pmtct,cov_after,0.5355958133231344,0.5355958133231346,-2.0728747256942036e-14,False
-KEN,Full US exit,custom25,hiv_pmtct,cov_before,0.91,0.91,0.0,False
-KEN,Full US exit,custom25,hiv_pmtct,deaths_5y,8195.375414070057,8195.375414070057,0.0,False
-KEN,Full US exit,custom25,hiv_pmtct,deaths_y1,1068.962010530877,1068.962010530877,0.0,False
-KEN,Full US exit,custom25,hiv_pmtct,eff_loss,5041176.447223477,5041176.447223477,0.0,False
-KEN,Full US exit,custom25,hiv_pmtct,net_line,4657786.538260901,4657786.538260901,0.0,False
-KEN,Full US exit,custom25,hiv_pmtct,units_lost,15836.474230087066,15836.474230087066,0.0,False
-KEN,Full US exit,custom25,hiv_prev,deaths_5y,185.11905744662857,185.11905744662857,0.0,False
-KEN,Full US exit,custom25,hiv_prev,deaths_y1,0.7106545390008596,0.7106545390008596,0.0,False
-KEN,Full US exit,custom25,hiv_prev,eff_loss,27527091.676565923,27527091.676565923,0.0,False
-KEN,Full US exit,custom25,hiv_prev,net_line,25433610.267539725,25433610.267539725,0.0,False
-KEN,Full US exit,custom25,hiv_prev,units_lost,2573.9824277236703,2573.9824277236703,0.0,False
-KEN,Full US exit,custom25,imm,cov_after,0.8949873259864513,0.8949873259864513,0.0,False
-KEN,Full US exit,custom25,imm,cov_before,0.91,0.91,0.0,False
-KEN,Full US exit,custom25,imm,deaths_5y,892.437963211933,892.4379632119333,-2.547781300393158e-14,False
-KEN,Full US exit,custom25,imm,deaths_y1,92.19440503209697,92.194405032097,-3.0828019791991865e-14,False
-KEN,Full US exit,custom25,imm,eff_loss,2530999.9999999995,2531000.0,-1.8398312418322374e-14,False
-KEN,Full US exit,custom25,imm,net_line,2338513.212492547,2338513.2124925475,-1.991270713460736e-14,False
-KEN,Full US exit,custom25,imm,units_lost,22847.542880674308,22847.542880674315,-3.1845689718949267e-14,False
-KEN,Full US exit,custom25,mal_cm,cov_after,0.4671557852378292,0.4671557852378292,0.0,False
-KEN,Full US exit,custom25,mal_cm,cov_before,0.579057335853577,0.579057335853577,0.0,False
-KEN,Full US exit,custom25,mal_cm,deaths_5y,10856.237211026077,10856.237211026077,0.0,False
-KEN,Full US exit,custom25,mal_cm,deaths_y1,2126.265992542865,2126.265992542865,0.0,False
-KEN,Full US exit,custom25,mal_cm,eff_loss,7670235.215167891,7670235.215167892,-1.2142034090086155e-14,False
-KEN,Full US exit,custom25,mal_cm,net_line,7086900.985221546,7086900.985221547,-1.3141464464616956e-14,False
-KEN,Full US exit,custom25,mal_cm,units_lost,430276.13124559383,430276.13124559383,0.0,False
-KEN,Full US exit,custom25,mal_irs,cov_after,0.0234899828859539,0.0234899828859539,0.0,False
-KEN,Full US exit,custom25,mal_irs,cov_before,0.0271409384902234,0.0271409384902234,0.0,False
-KEN,Full US exit,custom25,mal_irs,deaths_5y,111.17648782723208,111.17648782723207,1.2782248290920676e-14,False
-KEN,Full US exit,custom25,mal_irs,deaths_y1,14.70932833611817,14.70932833611817,0.0,False
-KEN,Full US exit,custom25,mal_irs,eff_loss,2229931.776602776,2229931.776602776,0.0,False
-KEN,Full US exit,custom25,mal_irs,net_line,2060341.73154586,2060341.73154586,0.0,False
-KEN,Full US exit,custom25,mal_irs,units_lost,206034.173154586,206034.173154586,0.0,False
-KEN,Full US exit,custom25,mal_itn,cov_after,0.3563763262750087,0.3563763262750087,0.0,False
-KEN,Full US exit,custom25,mal_itn,cov_before,0.4366705861757196,0.4366705861757196,0.0,False
-KEN,Full US exit,custom25,mal_itn,deaths_5y,4013.082305072096,4013.0823050720956,1.1331622835437822e-14,False
-KEN,Full US exit,custom25,mal_itn,deaths_y1,349.1711130155532,349.1711130155532,0.0,False
-KEN,Full US exit,custom25,mal_itn,eff_loss,12693263.008229332,12693263.008229334,-1.4674281530472988e-14,False
-KEN,Full US exit,custom25,mal_itn,net_line,11727919.10485468,11727919.10485468,0.0,False
-KEN,Full US exit,custom25,mal_itn,units_lost,4531241.472330216,4531241.472330216,0.0,False
-KEN,Full US exit,custom25,tb_dr,cov_after,0.4421810464871957,0.44218104648719575,-1.25539418010458e-14,False
-KEN,Full US exit,custom25,tb_dr,cov_before,0.45,0.45,0.0,False
-KEN,Full US exit,custom25,tb_dr,deaths_5y,77.39356566043926,77.39356566043926,0.0,False
-KEN,Full US exit,custom25,tb_dr,deaths_y1,11.52670126857606,11.52670126857606,0.0,False
-KEN,Full US exit,custom25,tb_dr,eff_loss,688317.0949093375,688317.0949093375,0.0,False
-KEN,Full US exit,custom25,tb_dr,net_line,635969.4274318343,635969.4274318343,0.0,False
-KEN,Full US exit,custom25,tb_dr,units_lost,36.592702439924,36.592702439924004,-1.9417607566061357e-14,False
-KEN,Full US exit,custom25,tb_ds,cov_after,0.7321230977221616,0.7321230977221616,0.0,False
-KEN,Full US exit,custom25,tb_ds,cov_before,0.81,0.81,0.0,False
-KEN,Full US exit,custom25,tb_ds,deaths_5y,18994.00155632726,18994.00155632726,0.0,False
-KEN,Full US exit,custom25,tb_ds,deaths_y1,2560.9507806458073,2560.9507806458073,0.0,False
-KEN,Full US exit,custom25,tb_ds,eff_loss,7404101.238423994,7404101.238423994,0.0,False
-KEN,Full US exit,custom25,tb_ds,net_line,6841006.942981803,6841006.942981804,-1.3613822970475471e-14,False
-KEN,Full US exit,custom25,tb_ds,units_lost,9111.597566507102,9111.597566507102,0.0,False
-KEN,Full US exit,none,TOTAL,after_2030_total,37149.83444607129,37149.83444607129,0.0,False
-KEN,Full US exit,none,TOTAL,aid_at_risk,277718186.6666667,277718186.6666667,0.0,False
-KEN,Full US exit,none,TOTAL,baseline_aid,483647666.6666667,483647666.6666666,1.2323980633710069e-14,False
-KEN,Full US exit,none,TOTAL,deaths_5y,126145.9809953032,126145.98099530321,-1.1535773960891122e-14,False
-KEN,Full US exit,none,TOTAL,deaths_y1,12169.204549843118,12169.204549843118,0.0,False
-KEN,Full US exit,none,TOTAL,hiv_infections_5y,116657.51221165608,116657.51221165611,-2.4948097987834274e-14,False
-KEN,Full US exit,none,TOTAL,hiv_infections_5y_SHOWN,,116657.51221165611,,False
-KEN,Full US exit,none,TOTAL,net_loss,277718186.6666667,277718186.6666667,0.0,False
-KEN,Full US exit,none,TOTAL,replaced,0.0,0.0,0.0,False
-KEN,Full US exit,none,after_hiv_art,deaths,30940.844005533527,30940.844005533527,0.0,False
-KEN,Full US exit,none,after_hiv_infections,deaths,5162.478629967267,5162.478629967267,0.0,False
-KEN,Full US exit,none,after_imm,deaths,196.7377348124481,196.73773481244814,-1.4446496223766468e-14,False
-KEN,Full US exit,none,after_tb,deaths,849.7740757580491,849.7740757580491,0.0,False
-KEN,Full US exit,none,card_HIV,aid_per_death,14530.55198473613,14534.883720930233,-0.029802345015426106,False
-KEN,Full US exit,none,card_HIV,cov_drop_pp,0.1151809815860829,0.1,15.1809815860829,False
-KEN,Full US exit,none,card_HIV,deaths_5y,344.10255062934544,344.0,0.029811229460884922,False
-KEN,Full US exit,none,card_HIV,people,1727.7147237912436,1728.0,-0.016509039858587156,False
-KEN,Full US exit,none,card_Immunization,aid_per_death,13101.825050539705,13089.005235602095,0.09794338612333588,False
-KEN,Full US exit,none,card_Immunization,cov_drop_pp,0.6419751632511508,0.6,6.995860541858468,False
-KEN,Full US exit,none,card_Immunization,deaths_5y,381.6262223554905,382.0,-0.09784755091872158,False
-KEN,Full US exit,none,card_Immunization,people,9770.114942528737,9770.0,0.0011764844292397074,False
-KEN,Full US exit,none,card_Malaria,aid_per_death,7676.935363646519,7680.491551459293,-0.04630156532231376,False
-KEN,Full US exit,none,card_Malaria,cov_drop_pp,0.3030176255562117,0.3,1.0058751854039039,False
-KEN,Full US exit,none,card_Malaria,deaths_5y,651.3015628185537,651.0,0.04632301360272627,False
-KEN,Full US exit,none,card_Malaria,people,171001.76693392493,171002.0,-0.00013629435624964664,False
-KEN,Full US exit,none,card_TB,aid_per_death,2571.0785015641572,2570.694087403599,0.014953710845714294,False
-KEN,Full US exit,none,card_TB,cov_drop_pp,0.8091110586312622,0.8,1.1388823289077699,False
-KEN,Full US exit,none,card_TB,deaths_5y,1944.7091938103677,1945.0,-0.014951475045364978,False
-KEN,Full US exit,none,card_TB,people,946.6599385985768,947.0,-0.035909334891574794,False
-KEN,Full US exit,none,hiv_art,cov_after,0.6088768259860935,0.6088768259860935,0.0,False
-KEN,Full US exit,none,hiv_art,cov_before,0.91,0.91,0.0,False
-KEN,Full US exit,none,hiv_art,deaths_5y,79152.38166646688,79152.38166646688,0.0,False
-KEN,Full US exit,none,hiv_art,deaths_y1,5422.825139520244,5422.825139520244,0.0,False
-KEN,Full US exit,none,hiv_art,eff_loss,107029285.48495623,107029285.48495625,-1.3922508336227399e-14,False
-KEN,Full US exit,none,hiv_art,net_line,107029285.48495623,107029285.48495625,-1.3922508336227399e-14,False
-KEN,Full US exit,none,hiv_art,units_lost,451684.76102085976,451684.7610208598,-1.288678873777175e-14,False
-KEN,Full US exit,none,hiv_ovc,deaths_5y,0.0,0.0,0.0,False
-KEN,Full US exit,none,hiv_ovc,deaths_y1,0.0,0.0,0.0,False
-KEN,Full US exit,none,hiv_ovc,eff_loss,8084954.715508895,8084954.715508895,0.0,False
-KEN,Full US exit,none,hiv_ovc,net_line,8084954.715508895,8084954.715508895,0.0,False
-KEN,Full US exit,none,hiv_ovc,units_lost,68722.1150818256,68722.1150818256,0.0,False
-KEN,Full US exit,none,hiv_pmtct,cov_after,0.5047780019300762,0.5047780019300762,0.0,False
-KEN,Full US exit,none,hiv_pmtct,cov_before,0.91,0.91,0.0,False
-KEN,Full US exit,none,hiv_pmtct,deaths_5y,8869.949958889707,8869.949958889707,0.0,False
-KEN,Full US exit,none,hiv_pmtct,deaths_y1,1156.949994637788,1156.949994637788,0.0,False
-KEN,Full US exit,none,hiv_pmtct,eff_loss,5041176.447223477,5041176.447223477,0.0,False
-KEN,Full US exit,none,hiv_pmtct,net_line,5041176.447223477,5041176.447223477,0.0,False
-KEN,Full US exit,none,hiv_pmtct,units_lost,17139.99992055982,17139.99992055982,0.0,False
-KEN,Full US exit,none,hiv_prev,deaths_5y,209.50474058030312,209.50474058030312,0.0,False
-KEN,Full US exit,none,hiv_prev,deaths_y1,0.804268868312032,0.804268868312032,0.0,False
-KEN,Full US exit,none,hiv_prev,eff_loss,27527091.676565923,27527091.676565923,0.0,False
-KEN,Full US exit,none,hiv_prev,net_line,27527091.676565923,27527091.676565923,0.0,False
-KEN,Full US exit,none,hiv_prev,units_lost,2785.8510654403117,2785.8510654403117,0.0,False
-KEN,Full US exit,none,imm,cov_after,0.8937516086181134,0.8937516086181134,0.0,False
-KEN,Full US exit,none,imm,cov_before,0.91,0.91,0.0,False
-KEN,Full US exit,none,imm,deaths_5y,965.895968781746,965.8959687817464,-4.708036533789683e-14,False
-KEN,Full US exit,none,imm,deaths_y1,99.78307494252871,99.78307494252874,-2.84834972732338e-14,False
-KEN,Full US exit,none,imm,eff_loss,2530999.9999999995,2531000.0,-1.8398312418322374e-14,False
-KEN,Full US exit,none,imm,net_line,2530999.9999999995,2531000.0,-1.8398312418322374e-14,False
-KEN,Full US exit,none,imm,units_lost,24728.160919540223,24728.16091954023,-2.942377169841997e-14,False
-KEN,Full US exit,none,mal_cm,cov_after,0.4579449884460635,0.45794498844606357,-1.2121794676610135e-14,False
-KEN,Full US exit,none,mal_cm,cov_before,0.579057335853577,0.579057335853577,0.0,False
-KEN,Full US exit,none,mal_cm,deaths_5y,11790.755514204562,11790.755514204562,0.0,False
-KEN,Full US exit,none,mal_cm,deaths_y1,2309.297594453623,2309.297594453623,0.0,False
-KEN,Full US exit,none,mal_cm,eff_loss,7670235.215167891,7670235.215167892,-1.2142034090086155e-14,False
-KEN,Full US exit,none,mal_cm,net_line,7670235.215167891,7670235.215167892,-1.2142034090086155e-14,False
-KEN,Full US exit,none,mal_cm,units_lost,465692.8523494792,465692.8523494791,2.4998305479589142e-14,False
-KEN,Full US exit,none,mal_irs,cov_after,0.0231894668521577,0.023189466852157743,-1.795356645707853e-13,False
-KEN,Full US exit,none,mal_irs,cov_before,0.0271409384902234,0.0271409384902234,0.0,False
-KEN,Full US exit,none,mal_irs,deaths_5y,120.78290656158904,120.78290656158904,0.0,False
-KEN,Full US exit,none,mal_irs,deaths_y1,15.980316204681529,15.980316204681527,1.111590544672612e-14,False
-KEN,Full US exit,none,mal_irs,eff_loss,2229931.776602776,2229931.776602776,0.0,False
-KEN,Full US exit,none,mal_irs,net_line,2229931.776602776,2229931.776602776,0.0,False
-KEN,Full US exit,none,mal_irs,units_lost,222993.1776602776,222993.17766027758,1.3051444336594182e-14,False
-KEN,Full US exit,none,mal_itn,cov_after,0.3497671764694779,0.3497671764694779,0.0,False
-KEN,Full US exit,none,mal_itn,cov_before,0.4366705861757196,0.4366705861757196,0.0,False
-KEN,Full US exit,none,mal_itn,deaths_5y,4359.840417253896,4359.840417253896,0.0,False
-KEN,Full US exit,none,mal_itn,deaths_y1,379.3419160974293,379.34191609742925,1.4984745014629095e-14,False
-KEN,Full US exit,none,mal_itn,eff_loss,12693263.008229332,12693263.008229334,-1.4674281530472988e-14,False
-KEN,Full US exit,none,mal_itn,net_line,12693263.008229332,12693263.008229334,-1.4674281530472988e-14,False
-KEN,Full US exit,none,mal_itn,units_lost,4904215.253179514,4904215.253179515,-1.8990246686494455e-14,False
-KEN,Full US exit,none,tb_dr,cov_after,0.4415374558351054,0.44153745583510545,-1.2572240587441525e-14,False
-KEN,Full US exit,none,tb_dr,cov_before,0.45,0.45,0.0,False
-KEN,Full US exit,none,tb_dr,deaths_5y,83.76395465295924,83.76395465295923,1.696535792045482e-14,False
-KEN,Full US exit,none,tb_dr,deaths_y1,12.475482607887546,12.475482607887546,0.0,False
-KEN,Full US exit,none,tb_dr,eff_loss,688317.0949093375,688317.0949093375,0.0,False
-KEN,Full US exit,none,tb_dr,net_line,688317.0949093375,688317.0949093375,0.0,False
-KEN,Full US exit,none,tb_dr,units_lost,39.6047066917065,39.6047066917065,0.0,False
-KEN,Full US exit,none,tb_ds,cov_after,0.7257129245144954,0.7257129245144954,0.0,False
-KEN,Full US exit,none,tb_ds,cov_before,0.81,0.81,0.0,False
-KEN,Full US exit,none,tb_ds,deaths_5y,20593.105867911545,20593.105867911545,0.0,False
-KEN,Full US exit,none,tb_ds,deaths_y1,2771.7467625106246,2771.746762510624,1.6406525914891227e-14,False
-KEN,Full US exit,none,tb_ds,eff_loss,7404101.238423994,7404101.238423994,0.0,False
-KEN,Full US exit,none,tb_ds,net_line,7404101.238423994,7404101.238423994,0.0,False
-KEN,Full US exit,none,tb_ds,units_lost,9861.587831804038,9861.587831804038,0.0,False
-MOZ,Full US exit,custom25,TOTAL,after_2030_total,42697.70702208537,42697.70702208538,-1.7040628459087833e-14,False
-MOZ,Full US exit,custom25,TOTAL,aid_at_risk,293661903.3333333,293661903.3333334,-2.029703005354898e-14,False
-MOZ,Full US exit,custom25,TOTAL,baseline_aid,622944333.3333334,622944333.3333334,0.0,False
-MOZ,Full US exit,custom25,TOTAL,deaths_5y,167748.89755580097,167748.89755580097,0.0,False
-MOZ,Full US exit,custom25,TOTAL,deaths_y1,17122.80090115587,17122.800901155875,-2.124640021274867e-14,False
-MOZ,Full US exit,custom25,TOTAL,hiv_infections_5y,151209.86415986647,151209.86415986653,-3.8494618877461196e-14,False
-MOZ,Full US exit,custom25,TOTAL,hiv_infections_5y_SHOWN,,151209.86415986653,,False
-MOZ,Full US exit,custom25,TOTAL,net_loss,268022874.6808562,268022874.6808563,-3.3357961431294166e-14,False
-MOZ,Full US exit,custom25,TOTAL,replaced,25639028.652477115,25639028.652477115,0.0,False
-MOZ,Full US exit,custom25,after_hiv_art,deaths,30554.468010979726,30554.46801097973,-1.1906536241391627e-14,False
-MOZ,Full US exit,custom25,after_hiv_infections,deaths,8068.0937784685375,8068.093778468539,-2.2545466791675436e-14,False
-MOZ,Full US exit,custom25,after_imm,deaths,726.6805774148135,726.6805774148136,-1.5644678178417833e-14,False
-MOZ,Full US exit,custom25,after_tb,deaths,3348.4646552222925,3348.464655222293,-1.3580772016728217e-14,False
-MOZ,Full US exit,custom25,card_HIV,aid_per_death,13329.252367044774,13333.333333333334,-0.03060724716420282,False
-MOZ,Full US exit,custom25,card_HIV,cov_drop_pp,0.0738949729940065,0.1,-26.1050270059935,False
-MOZ,Full US exit,custom25,card_HIV,deaths_5y,375.1148123177556,375.0,0.030616618068158154,False
-MOZ,Full US exit,custom25,card_HIV,people,1847.3743248501644,1847.0,0.02026664050700513,False
-MOZ,Full US exit,custom25,card_Immunization,aid_per_death,8812.696022088883,8818.342151675484,-0.06402710951205638,False
-MOZ,Full US exit,custom25,card_Immunization,cov_drop_pp,0.7618943968220863,0.8,-4.763200397239223,False
-MOZ,Full US exit,custom25,card_Immunization,deaths_5y,567.363266299845,567.0,0.06406813048412852,False
-MOZ,Full US exit,custom25,card_Immunization,people,9770.114942528731,9770.0,0.001176484429183853,False
-MOZ,Full US exit,custom25,card_Malaria,aid_per_death,10029.140320774166,10020.040080160321,0.09082040132617326,False
-MOZ,Full US exit,custom25,card_Malaria,cov_drop_pp,0.3101578921502907,0.3,3.385964050096909,False
-MOZ,Full US exit,custom25,card_Malaria,deaths_5y,498.547217416342,499.0,-0.09073799271703535,False
-MOZ,Full US exit,custom25,card_Malaria,people,107413.15544002106,107413.0,0.0001447124845771869,False
-MOZ,Full US exit,custom25,card_TB,aid_per_death,2352.539280804927,2352.9411764705883,-0.01708056579061008,False
-MOZ,Full US exit,custom25,card_TB,cov_drop_pp,0.8111374083028811,0.8,1.3921760378601267,False
-MOZ,Full US exit,custom25,card_TB,deaths_5y,2125.363024029609,2125.0,0.017083483746297562,False
-MOZ,Full US exit,custom25,card_TB,people,1013.9217603786012,1014.0,-0.007715938993962475,False
-MOZ,Full US exit,custom25,hiv_art,cov_after,0.6615822738488881,0.6615822738488881,0.0,False
-MOZ,Full US exit,custom25,hiv_art,cov_before,0.84,0.84,0.0,False
-MOZ,Full US exit,custom25,hiv_art,deaths_5y,78063.63673016203,78063.63673016205,-1.8641093136190406e-14,False
-MOZ,Full US exit,custom25,hiv_art,deaths_y1,5354.848404385999,5354.848404386001,-3.39690177233771e-14,False
-MOZ,Full US exit,custom25,hiv_art,eff_loss,115549607.01997855,115549607.01997857,-1.2895899499918887e-14,False
-MOZ,Full US exit,custom25,hiv_art,net_line,105461203.8204498,105461203.82044981,-1.412951934364151e-14,False
-MOZ,Full US exit,custom25,hiv_art,units_lost,446044.31537777965,446044.31537777977,-2.6099496801867366e-14,False
-MOZ,Full US exit,custom25,hiv_ovc,deaths_5y,0.0,0.0,0.0,False
-MOZ,Full US exit,custom25,hiv_ovc,deaths_y1,0.0,0.0,0.0,False
-MOZ,Full US exit,custom25,hiv_ovc,eff_loss,3915614.9385203007,3915614.9385203,1.1892417784158094e-14,False
-MOZ,Full US exit,custom25,hiv_ovc,net_line,3573750.4935199744,3573750.4935199744,0.0,False
-MOZ,Full US exit,custom25,hiv_ovc,units_lost,30376.87919491978,30376.879194919784,-1.1976144039510573e-14,False
-MOZ,Full US exit,custom25,hiv_pmtct,cov_after,0.7558888208203525,0.7558888208203525,0.0,False
-MOZ,Full US exit,custom25,hiv_pmtct,cov_before,0.9,0.9,0.0,False
-MOZ,Full US exit,custom25,hiv_pmtct,deaths_5y,8934.388720011018,8934.388720011018,0.0,False
-MOZ,Full US exit,custom25,hiv_pmtct,deaths_y1,1165.3550504362197,1165.3550504362197,0.0,False
-MOZ,Full US exit,custom25,hiv_pmtct,eff_loss,5563541.362285276,5563541.362285276,0.0,False
-MOZ,Full US exit,custom25,hiv_pmtct,net_line,5077799.784035816,5077799.784035816,0.0,False
-MOZ,Full US exit,custom25,hiv_pmtct,units_lost,17264.519265721774,17264.519265721774,0.0,False
-MOZ,Full US exit,custom25,hiv_prev,deaths_5y,667.5432452810613,667.5432452810614,-1.7030632625718425e-14,False
-MOZ,Full US exit,custom25,hiv_prev,deaths_y1,2.562635331995043,2.562635331995043,0.0,False
-MOZ,Full US exit,custom25,hiv_prev,eff_loss,39022067.23690943,39022067.23690943,0.0,False
-MOZ,Full US exit,custom25,hiv_prev,net_line,35615129.22891606,35615129.22891606,0.0,False
-MOZ,Full US exit,custom25,hiv_prev,units_lost,9868.247661942783,9868.247661942785,-1.8432749824073098e-14,False
-MOZ,Full US exit,custom25,imm,cov_after,0.6501763860299516,0.6501763860299516,0.0,False
-MOZ,Full US exit,custom25,imm,cov_before,0.7,0.7,0.0,False
-MOZ,Full US exit,custom25,imm,deaths_5y,3710.237072068955,3710.237072068955,0.0,False
-MOZ,Full US exit,custom25,imm,deaths_y1,394.69343587466136,394.6934358746614,-1.4401916448101046e-14,False
-MOZ,Full US exit,custom25,imm,eff_loss,7164999.999999999,7165000.0,-1.2998221557787559e-14,False
-MOZ,Full US exit,custom25,imm,net_line,6539438.2972057555,6539438.297205756,-1.4241629514471058e-14,False
-MOZ,Full US exit,custom25,imm,units_lost,63891.06382327462,63891.06382327464,-3.416420315511898e-14,False
-MOZ,Full US exit,custom25,mal_cm,cov_after,0.4874276226805101,0.4874276226805101,0.0,False
-MOZ,Full US exit,custom25,mal_cm,cov_before,0.533577859401702,0.533577859401702,0.0,False
-MOZ,Full US exit,custom25,mal_cm,deaths_5y,6310.459304931282,6310.4593049312825,-1.4412496108836442e-14,False
-MOZ,Full US exit,custom25,mal_cm,deaths_y1,1242.5069319082872,1242.5069319082872,0.0,False
-MOZ,Full US exit,custom25,mal_cm,eff_loss,8349133.865581219,8349133.865581217,2.230944166447726e-14,False
-MOZ,Full US exit,custom25,mal_cm,net_line,7620187.822620986,7620187.822620985,1.2221779781474566e-14,False
-MOZ,Full US exit,custom25,mal_cm,units_lost,462654.2606591313,462654.2606591312,1.2581243892694407e-14,False
-MOZ,Full US exit,custom25,mal_irs,cov_after,0.0933509266886156,0.09335092668861564,-4.459876821824915e-14,False
-MOZ,Full US exit,custom25,mal_irs,cov_before,0.10446742297876,0.10446742297876,0.0,False
-MOZ,Full US exit,custom25,mal_irs,deaths_5y,534.3654782817522,534.3654782817522,0.0,False
-MOZ,Full US exit,custom25,mal_irs,deaths_y1,71.12420189005418,71.12420189005418,0.0,False
-MOZ,Full US exit,custom25,mal_irs,eff_loss,4218114.011737978,4218114.011737978,0.0,False
-MOZ,Full US exit,custom25,mal_irs,net_line,3849838.982601472,3849838.982601472,0.0,False
-MOZ,Full US exit,custom25,mal_irs,units_lost,384983.8982601472,384983.8982601472,0.0,False
-MOZ,Full US exit,custom25,mal_itn,cov_after,0.3637425654890501,0.3637425654890501,0.0,False
-MOZ,Full US exit,custom25,mal_itn,cov_before,0.4316449140473706,0.4316449140473706,0.0,False
-MOZ,Full US exit,custom25,mal_itn,deaths_5y,4886.303674169629,4886.303674169629,0.0,False
-MOZ,Full US exit,custom25,mal_itn,deaths_y1,427.8346254215101,427.8346254215101,0.0,False
-MOZ,Full US exit,custom25,mal_itn,eff_loss,10271258.78934747,10271258.78934747,0.0,False
-MOZ,Full US exit,custom25,mal_itn,net_line,9374495.894985355,9374495.894985355,0.0,False
-MOZ,Full US exit,custom25,mal_itn,units_lost,2351578.246122193,2351578.2461221935,-1.9802074971378284e-14,False
-MOZ,Full US exit,custom25,tb_dr,cov_after,0.2551636870610803,0.2551636870610804,-4.351022817597844e-14,False
-MOZ,Full US exit,custom25,tb_dr,cov_before,0.45,0.45,0.0,False
-MOZ,Full US exit,custom25,tb_dr,deaths_5y,2060.3940093290757,2060.3940093290753,2.2070892694671697e-14,False
-MOZ,Full US exit,custom25,tb_dr,deaths_y1,306.8671928787985,306.8671928787984,3.704756988034178e-14,False
-MOZ,Full US exit,custom25,tb_dr,eff_loss,7031676.886581554,7031676.886581555,-1.3244672496153907e-14,False
-MOZ,Full US exit,custom25,tb_dr,net_line,6417755.355992736,6417755.355992736,0.0,False
-MOZ,Full US exit,custom25,tb_dr,units_lost,974.1815646945984,974.1815646945983,1.1669984512307658e-14,False
-MOZ,Full US exit,custom25,tb_ds,cov_after,0.6194670445601529,0.6194670445601529,0.0,False
-MOZ,Full US exit,custom25,tb_ds,cov_before,0.85,0.85,0.0,False
-MOZ,Full US exit,custom25,tb_ds,deaths_5y,62581.56932156615,62581.56932156615,0.0,False
-MOZ,Full US exit,custom25,tb_ds,deaths_y1,8157.0084230283455,8157.0084230283455,0.0,False
-MOZ,Full US exit,custom25,tb_ds,eff_loss,22422046.446751777,22422046.446751777,0.0,False
-MOZ,Full US exit,custom25,tb_ds,net_line,20464422.78236076,20464422.78236076,0.0,False
-MOZ,Full US exit,custom25,tb_ds,units_lost,28816.619429980885,28816.61942998088,1.2624585669847e-14,False
-MOZ,Full US exit,none,TOTAL,after_2030_total,47050.7063667267,47050.7063667267,0.0,False
-MOZ,Full US exit,none,TOTAL,aid_at_risk,293661903.3333333,293661903.3333334,-2.029703005354898e-14,False
-MOZ,Full US exit,none,TOTAL,baseline_aid,622944333.3333334,622944333.3333334,0.0,False
-MOZ,Full US exit,none,TOTAL,deaths_5y,184306.59325338356,184306.59325338356,0.0,False
-MOZ,Full US exit,none,TOTAL,deaths_y1,18766.73167484444,18766.73167484444,0.0,False
-MOZ,Full US exit,none,TOTAL,hiv_infections_5y,165674.57745849193,165674.5774584919,1.7566865661103238e-14,False
-MOZ,Full US exit,none,TOTAL,hiv_infections_5y_SHOWN,,165674.5774584919,,False
-MOZ,Full US exit,none,TOTAL,net_loss,293661903.3333333,293661903.3333334,-2.029703005354898e-14,False
-MOZ,Full US exit,none,TOTAL,replaced,0.0,0.0,0.0,False
-MOZ,Full US exit,none,after_hiv_art,deaths,33477.3039134284,33477.3039134284,0.0,False
-MOZ,Full US exit,none,after_hiv_infections,deaths,8933.782182076178,8933.78218207618,-2.036079866817538e-14,False
-MOZ,Full US exit,none,after_imm,deaths,796.1947342483377,796.1947342483377,0.0,False
-MOZ,Full US exit,none,after_tb,deaths,3843.425536973784,3843.425536973784,0.0,False
-MOZ,Full US exit,none,card_HIV,aid_per_death,13329.252367044774,13333.333333333334,-0.03060724716420282,False
-MOZ,Full US exit,none,card_HIV,cov_drop_pp,0.0738949729940065,0.1,-26.1050270059935,False
-MOZ,Full US exit,none,card_HIV,deaths_5y,375.1148123177556,375.0,0.030616618068158154,False
-MOZ,Full US exit,none,card_HIV,people,1847.3743248501644,1847.0,0.02026664050700513,False
-MOZ,Full US exit,none,card_Immunization,aid_per_death,8812.696022088883,8818.342151675484,-0.06402710951205638,False
-MOZ,Full US exit,none,card_Immunization,cov_drop_pp,0.7618943968220863,0.8,-4.763200397239223,False
-MOZ,Full US exit,none,card_Immunization,deaths_5y,567.363266299845,567.0,0.06406813048412852,False
-MOZ,Full US exit,none,card_Immunization,people,9770.114942528731,9770.0,0.001176484429183853,False
-MOZ,Full US exit,none,card_Malaria,aid_per_death,10029.140320774166,10020.040080160321,0.09082040132617326,False
-MOZ,Full US exit,none,card_Malaria,cov_drop_pp,0.3101578921502907,0.3,3.385964050096909,False
-MOZ,Full US exit,none,card_Malaria,deaths_5y,498.547217416342,499.0,-0.09073799271703535,False
-MOZ,Full US exit,none,card_Malaria,people,107413.15544002106,107413.0,0.0001447124845771869,False
-MOZ,Full US exit,none,card_TB,aid_per_death,2352.539280804927,2352.9411764705883,-0.01708056579061008,False
-MOZ,Full US exit,none,card_TB,cov_drop_pp,0.8111374083028811,0.8,1.3921760378601267,False
-MOZ,Full US exit,none,card_TB,deaths_5y,2125.363024029609,2125.0,0.017083483746297562,False
-MOZ,Full US exit,none,card_TB,people,1013.9217603786012,1014.0,-0.007715938993962475,False
-MOZ,Full US exit,none,hiv_art,cov_after,0.644514860485961,0.644514860485961,0.0,False
-MOZ,Full US exit,none,hiv_art,cov_before,0.84,0.84,0.0,False
-MOZ,Full US exit,none,hiv_art,deaths_5y,85566.78798912847,85566.78798912848,-1.7006499332680006e-14,False
-MOZ,Full US exit,none,hiv_art,deaths_y1,5867.184242947993,5867.184242947994,-1.5501383016326556e-14,False
-MOZ,Full US exit,none,hiv_art,eff_loss,115549607.01997855,115549607.01997857,-1.2895899499918887e-14,False
-MOZ,Full US exit,none,hiv_art,net_line,115549607.01997855,115549607.01997857,-1.2895899499918887e-14,False
-MOZ,Full US exit,none,hiv_art,units_lost,488712.8487850975,488712.84878509754,-1.1910401181013997e-14,False
-MOZ,Full US exit,none,hiv_ovc,deaths_5y,0.0,0.0,0.0,False
-MOZ,Full US exit,none,hiv_ovc,deaths_y1,0.0,0.0,0.0,False
-MOZ,Full US exit,none,hiv_ovc,eff_loss,3915614.9385203007,3915614.9385203,1.1892417784158094e-14,False
-MOZ,Full US exit,none,hiv_ovc,net_line,3915614.9385203007,3915614.9385203,1.1892417784158094e-14,False
-MOZ,Full US exit,none,hiv_ovc,units_lost,33282.72697742255,33282.72697742255,0.0,False
-MOZ,Full US exit,none,hiv_pmtct,cov_after,0.7421031666797168,0.7421031666797168,0.0,False
-MOZ,Full US exit,none,hiv_pmtct,cov_before,0.9,0.9,0.0,False
-MOZ,Full US exit,none,hiv_pmtct,deaths_5y,9789.051026940942,9789.051026940942,0.0,False
-MOZ,Full US exit,none,hiv_pmtct,deaths_y1,1276.8327426444707,1276.8327426444707,0.0,False
-MOZ,Full US exit,none,hiv_pmtct,eff_loss,5563541.362285276,5563541.362285276,0.0,False
-MOZ,Full US exit,none,hiv_pmtct,net_line,5563541.362285276,5563541.362285276,0.0,False
-MOZ,Full US exit,none,hiv_pmtct,units_lost,18916.040631769934,18916.040631769938,-1.9232242507354532e-14,False
-MOZ,Full US exit,none,hiv_prev,deaths_5y,757.8615605527109,757.8615605527109,0.0,False
-MOZ,Full US exit,none,hiv_prev,deaths_y1,2.9093587951977096,2.9093587951977096,0.0,False
-MOZ,Full US exit,none,hiv_prev,eff_loss,39022067.23690943,39022067.23690943,0.0,False
-MOZ,Full US exit,none,hiv_prev,net_line,39022067.23690943,39022067.23690943,0.0,False
-MOZ,Full US exit,none,hiv_prev,units_lost,10812.242777492387,10812.242777492387,0.0,False
-MOZ,Full US exit,none,imm,cov_after,0.6454102664676975,0.6454102664676975,0.0,False
-MOZ,Full US exit,none,imm,cov_before,0.7,0.7,0.0,False
-MOZ,Full US exit,none,imm,deaths_5y,4065.15780303839,4065.15780303839,0.0,False
-MOZ,Full US exit,none,imm,deaths_y1,432.4497517241379,432.4497517241379,0.0,False
-MOZ,Full US exit,none,imm,eff_loss,7164999.999999999,7165000.0,-1.2998221557787559e-14,False
-MOZ,Full US exit,none,imm,net_line,7164999.999999999,7165000.0,-1.2998221557787559e-14,False
-MOZ,Full US exit,none,imm,units_lost,70002.87356321838,70002.87356321838,0.0,False
-MOZ,Full US exit,none,mal_cm,cov_after,0.4830128978439745,0.4830128978439745,0.0,False
-MOZ,Full US exit,none,mal_cm,cov_before,0.533577859401702,0.533577859401702,0.0,False
-MOZ,Full US exit,none,mal_cm,deaths_5y,6932.922356353491,6932.92235635349,1.3118489650175388e-14,False
-MOZ,Full US exit,none,mal_cm,deaths_y1,1365.067686819502,1365.0676868195021,-1.665658616335681e-14,False
-MOZ,Full US exit,none,mal_cm,eff_loss,8349133.865581219,8349133.865581217,2.230944166447726e-14,False
-MOZ,Full US exit,none,mal_cm,net_line,8349133.865581219,8349133.865581217,2.230944166447726e-14,False
-MOZ,Full US exit,none,mal_cm,units_lost,506911.6989817168,506911.6989817169,-1.1482800856716235e-14,False
-MOZ,Full US exit,none,mal_irs,cov_after,0.0922875242934374,0.09228752429343745,-6.015022253143831e-14,False
-MOZ,Full US exit,none,mal_irs,cov_before,0.10446742297876,0.10446742297876,0.0,False
-MOZ,Full US exit,none,mal_irs,deaths_5y,587.6997205839306,587.6997205839306,0.0,False
-MOZ,Full US exit,none,mal_irs,deaths_y1,78.22300518354295,78.22300518354295,0.0,False
-MOZ,Full US exit,none,mal_irs,eff_loss,4218114.011737978,4218114.011737978,0.0,False
-MOZ,Full US exit,none,mal_irs,net_line,4218114.011737978,4218114.011737978,0.0,False
-MOZ,Full US exit,none,mal_irs,units_lost,421811.4011737978,421811.4011737978,0.0,False
-MOZ,Full US exit,none,mal_itn,cov_after,0.3572470368431079,0.35724703684310793,-1.5538589689027047e-14,False
-MOZ,Full US exit,none,mal_itn,cov_before,0.4316449140473706,0.4316449140473706,0.0,False
-MOZ,Full US exit,none,mal_itn,deaths_5y,5373.998547270668,5373.998547270668,0.0,False
-MOZ,Full US exit,none,mal_itn,deaths_y1,470.53617801967766,470.53617801967766,0.0,False
-MOZ,Full US exit,none,mal_itn,eff_loss,10271258.78934747,10271258.78934747,0.0,False
-MOZ,Full US exit,none,mal_itn,net_line,10271258.78934747,10271258.78934747,0.0,False
-MOZ,Full US exit,none,mal_itn,units_lost,2576529.8742347592,2576529.8742347592,0.0,False
-MOZ,Full US exit,none,tb_dr,cov_after,0.236525674108148,0.236525674108148,0.0,False
-MOZ,Full US exit,none,tb_dr,cov_before,0.45,0.45,0.0,False
-MOZ,Full US exit,none,tb_dr,deaths_5y,2257.490996306335,2257.4909963063346,2.0143927556323078e-14,False
-MOZ,Full US exit,none,tb_dr,deaths_y1,336.2220632796669,336.2220632796669,0.0,False
-MOZ,Full US exit,none,tb_dr,eff_loss,7031676.886581554,7031676.886581555,-1.3244672496153907e-14,False
-MOZ,Full US exit,none,tb_dr,net_line,7031676.886581554,7031676.886581555,-1.3244672496153907e-14,False
-MOZ,Full US exit,none,tb_dr,units_lost,1067.37162945926,1067.37162945926,0.0,False
-MOZ,Full US exit,none,tb_ds,cov_after,0.5974142960516517,0.5974142960516517,0.0,False
-MOZ,Full US exit,none,tb_ds,cov_before,0.85,0.85,0.0,False
-MOZ,Full US exit,none,tb_ds,deaths_5y,68975.62325320861,68975.62325320861,0.0,False
-MOZ,Full US exit,none,tb_ds,deaths_y1,8937.306645430252,8937.306645430252,0.0,False
-MOZ,Full US exit,none,tb_ds,eff_loss,22422046.446751777,22422046.446751777,0.0,False
-MOZ,Full US exit,none,tb_ds,net_line,22422046.446751777,22422046.446751777,0.0,False
-MOZ,Full US exit,none,tb_ds,units_lost,31573.212993543537,31573.212993543537,0.0,False
-NGA,Full US exit,custom25,TOTAL,after_2030_total,33033.92614975078,33033.92614975078,0.0,False
-NGA,Full US exit,custom25,TOTAL,aid_at_risk,315301643.3333333,315301643.3333333,0.0,False
-NGA,Full US exit,custom25,TOTAL,baseline_aid,821308333.3333334,821308333.3333334,0.0,False
-NGA,Full US exit,custom25,TOTAL,deaths_5y,163040.0911368269,163040.09113682693,-1.785072018409822e-14,False
-NGA,Full US exit,custom25,TOTAL,deaths_y1,16914.796064001715,16914.796064001715,0.0,False
-NGA,Full US exit,custom25,TOTAL,hiv_infections_5y,70533.35617299368,70533.35617299369,-2.063125309488476e-14,False
-NGA,Full US exit,custom25,TOTAL,hiv_infections_5y_SHOWN,,70533.35617299369,,False
-NGA,Full US exit,custom25,TOTAL,net_loss,236476232.5,236476232.5,0.0,False
-NGA,Full US exit,custom25,TOTAL,replaced,78825410.83333333,78825410.83333333,0.0,False
-NGA,Full US exit,custom25,after_hiv_art,deaths,22746.41429475662,22746.414294756625,-1.5993636447263334e-14,False
-NGA,Full US exit,custom25,after_hiv_infections,deaths,4703.7306296365605,4703.7306296365605,0.0,False
-NGA,Full US exit,custom25,after_imm,deaths,4415.595464377338,4415.59546437734,-4.119465694311195e-14,False
-NGA,Full US exit,custom25,after_tb,deaths,1168.1857609802605,1168.1857609802605,0.0,False
-NGA,Full US exit,custom25,card_HIV,aid_per_death,13952.97691328932,13966.480446927375,-0.09668530084847494,False
-NGA,Full US exit,custom25,card_HIV,cov_drop_pp,0.0923025727761456,0.1,-7.6974272238544,False
-NGA,Full US exit,custom25,card_HIV,deaths_5y,358.34646836101473,358.0,0.09677887179182375,False
-NGA,Full US exit,custom25,card_HIV,people,1846.0514555229136,1846.0,0.0027874064416877954,False
-NGA,Full US exit,custom25,card_Immunization,aid_per_death,4230.223154959071,4230.118443316413,0.0024753832324351972,False
-NGA,Full US exit,custom25,card_Immunization,cov_drop_pp,0.1292265594425117,0.1,29.226559442511707,False
-NGA,Full US exit,custom25,card_Immunization,deaths_5y,1181.970741694448,1182.0,-0.0024753219587181144,False
-NGA,Full US exit,custom25,card_Immunization,people,9770.114942528737,9770.0,0.0011764844292397074,False
-NGA,Full US exit,custom25,card_Malaria,aid_per_death,5043.211931019917,5045.408678102926,-0.043539527185249095,False
-NGA,Full US exit,custom25,card_Malaria,cov_drop_pp,0.0768615262962874,0.1,-23.13847370371261,False
-NGA,Full US exit,custom25,card_Malaria,deaths_5y,991.4316646591574,991.0,0.043558492346859455,False
-NGA,Full US exit,custom25,card_Malaria,people,178840.99618728677,178841.0,-2.131901090017912e-06,False
-NGA,Full US exit,custom25,card_TB,aid_per_death,2603.307317241052,2602.811035918792,0.019067128401214585,False
-NGA,Full US exit,custom25,card_TB,cov_drop_pp,0.1832695288064519,0.2,-8.36523559677406,False
-NGA,Full US exit,custom25,card_TB,deaths_5y,1920.6337902890884,1921.0,-0.019063493540424886,False
-NGA,Full US exit,custom25,card_TB,people,934.6745969129048,935.0,-0.034802469208042405,False
-NGA,Full US exit,custom25,hiv_art,cov_after,0.61397012856257,0.61397012856257,0.0,False
-NGA,Full US exit,custom25,hiv_art,cov_before,0.78,0.78,0.0,False
-NGA,Full US exit,custom25,hiv_art,deaths_5y,58182.30265390899,58182.30265390899,0.0,False
-NGA,Full US exit,custom25,hiv_art,deaths_y1,3986.6155923573074,3986.6155923573074,0.0,False
-NGA,Full US exit,custom25,hiv_art,eff_loss,109600935.26679076,109600935.26679078,-1.3595833974933904e-14,False
-NGA,Full US exit,custom25,hiv_art,net_line,82200701.45009306,82200701.45009308,-1.8127778633245208e-14,False
-NGA,Full US exit,custom25,hiv_art,units_lost,332059.7428748599,332059.7428748599,0.0,False
-NGA,Full US exit,custom25,hiv_ovc,deaths_5y,0.0,0.0,0.0,False
-NGA,Full US exit,custom25,hiv_ovc,deaths_y1,0.0,0.0,0.0,False
-NGA,Full US exit,custom25,hiv_ovc,eff_loss,8226382.691378504,8226382.691378504,0.0,False
-NGA,Full US exit,custom25,hiv_ovc,net_line,6169787.018533878,6169787.018533878,0.0,False
-NGA,Full US exit,custom25,hiv_ovc,units_lost,52443.189657537965,52443.189657537965,0.0,False
-NGA,Full US exit,custom25,hiv_pmtct,cov_after,0.4865254340802743,0.48652543408027427,1.1409712081382936e-14,False
-NGA,Full US exit,custom25,hiv_pmtct,cov_before,0.61,0.61,0.0,False
-NGA,Full US exit,custom25,hiv_pmtct,deaths_5y,2904.534721767154,2904.534721767155,-3.131292234026317e-14,False
-NGA,Full US exit,custom25,hiv_pmtct,deaths_y1,378.85235501310706,378.85235501310717,-3.0008217242752205e-14,False
-NGA,Full US exit,custom25,hiv_pmtct,eff_loss,3269172.8415602213,3269172.841560222,-2.848801882775345e-14,False
-NGA,Full US exit,custom25,hiv_pmtct,net_line,2451879.6311701657,2451879.6311701667,-3.798402510367127e-14,False
-NGA,Full US exit,custom25,hiv_pmtct,units_lost,5612.62748167566,5612.627481675662,-3.240887462217238e-14,False
-NGA,Full US exit,custom25,hiv_prev,deaths_5y,55.80720403963039,55.80720403963039,0.0,False
-NGA,Full US exit,custom25,hiv_prev,deaths_y1,0.2142385738493978,0.2142385738493978,0.0,False
-NGA,Full US exit,custom25,hiv_prev,eff_loss,12940195.644893542,12940195.644893542,0.0,False
-NGA,Full US exit,custom25,hiv_prev,net_line,9705146.733670156,9705146.733670156,0.0,False
-NGA,Full US exit,custom25,hiv_prev,units_lost,749.3636206848649,749.3636206848649,0.0,False
-NGA,Full US exit,custom25,imm,cov_after,0.6474758106891703,0.6474758106891703,0.0,False
-NGA,Full US exit,custom25,imm,cov_before,0.67,0.67,0.0,False
-NGA,Full US exit,custom25,imm,deaths_5y,20601.75002773422,20601.75002773423,-5.2975773449259e-14,False
-NGA,Full US exit,custom25,imm,deaths_y1,2047.331806896551,2047.3318068965518,-4.442341484214939e-14,False
-NGA,Full US exit,custom25,imm,eff_loss,23239999.999999996,23239999.999999996,0.0,False
-NGA,Full US exit,custom25,imm,net_line,17429999.999999996,17430000.0,-2.137286459243783e-14,False
-NGA,Full US exit,custom25,imm,units_lost,170293.1034482758,170293.10344827586,-3.4180868006288446e-14,False
-NGA,Full US exit,custom25,mal_cm,cov_after,0.545080806926309,0.545080806926309,0.0,False
-NGA,Full US exit,custom25,mal_cm,cov_before,0.557528972625737,0.557528972625737,0.0,False
-NGA,Full US exit,custom25,mal_cm,deaths_5y,18418.124097074862,18418.124097074866,-1.9752167961934248e-14,False
-NGA,Full US exit,custom25,mal_cm,deaths_y1,3516.75978316139,3516.7597831613894,1.2930861899178945e-14,False
-NGA,Full US exit,custom25,mal_cm,eff_loss,18858787.290008537,18858787.290008537,0.0,False
-NGA,Full US exit,custom25,mal_cm,net_line,14144090.467506403,14144090.467506405,-1.3169069821138808e-14,False
-NGA,Full US exit,custom25,mal_cm,units_lost,858748.3498128888,858748.3498128889,-1.3556395404113479e-14,False
-NGA,Full US exit,custom25,mal_irs,cov_after,0.0086611434457913,0.008661143445791357,-6.609505438343904e-13,False
-NGA,Full US exit,custom25,mal_irs,cov_before,0.0103979595882491,0.010397959588249121,-2.0019967893746103e-13,False
-NGA,Full US exit,custom25,mal_irs,deaths_5y,952.9455387663892,952.9455387663891,1.1930045642355006e-14,False
-NGA,Full US exit,custom25,mal_irs,deaths_y1,122.51378468688638,122.51378468688638,0.0,False
-NGA,Full US exit,custom25,mal_irs,eff_loss,5388286.252412701,5388286.252412699,3.456841492778757e-14,False
-NGA,Full US exit,custom25,mal_irs,net_line,4041214.689309526,4041214.689309524,4.6091219903716766e-14,False
-NGA,Full US exit,custom25,mal_irs,units_lost,404121.4689309526,404121.4689309524,4.321051865973447e-14,False
-NGA,Full US exit,custom25,mal_itn,cov_after,0.2368958473386788,0.2368958473386788,0.0,False
-NGA,Full US exit,custom25,mal_itn,cov_before,0.2791506127241522,0.2791506127241522,0.0,False
-NGA,Full US exit,custom25,mal_itn,deaths_5y,30293.29801013712,30293.298010137118,1.2009187001937946e-14,False
-NGA,Full US exit,custom25,mal_itn,deaths_y1,2557.4247851329333,2557.4247851329333,0.0,False
-NGA,Full US exit,custom25,mal_itn,eff_loss,33929406.45757876,33929406.45757876,0.0,False
-NGA,Full US exit,custom25,mal_itn,net_line,25447054.843184073,25447054.843184076,-1.4639377017964508e-14,False
-NGA,Full US exit,custom25,mal_itn,units_lost,9831816.643957485,9831816.643957485,0.0,False
-NGA,Full US exit,custom25,tb_dr,cov_after,0.4484415044430127,0.4484415044430127,0.0,False
-NGA,Full US exit,custom25,tb_dr,cov_before,0.45,0.45,0.0,False
-NGA,Full US exit,custom25,tb_dr,deaths_5y,67.2428493017749,67.2428493017749,0.0,False
-NGA,Full US exit,custom25,tb_dr,deaths_y1,10.014892449200516,10.014892449200516,0.0,False
-NGA,Full US exit,custom25,tb_dr,eff_loss,736743.3542121875,736743.3542121876,-1.580133993219657e-14,False
-NGA,Full US exit,custom25,tb_dr,net_line,552557.5156591407,552557.5156591407,0.0,False
-NGA,Full US exit,custom25,tb_dr,units_lost,31.79330936254133,31.79330936254133,0.0,False
-NGA,Full US exit,custom25,tb_ds,cov_after,0.7600288553946464,0.7600288553946464,0.0,False
-NGA,Full US exit,custom25,tb_ds,cov_before,0.79,0.79,0.0,False
-NGA,Full US exit,custom25,tb_ds,deaths_5y,31564.086034096767,31564.086034096756,3.4577070945394966e-14,False
-NGA,Full US exit,custom25,tb_ds,deaths_y1,4295.068825730491,4295.068825730491,0.0,False
-NGA,Full US exit,custom25,tb_ds,eff_loss,15301631.645787813,15301631.64578781,1.2172853146309403e-14,False
-NGA,Full US exit,custom25,tb_ds,net_line,11476223.73434086,11476223.734340861,-1.6230470861745867e-14,False
-NGA,Full US exit,custom25,tb_ds,units_lost,15285.28374873035,15285.283748730351,-1.190026585994485e-14,False
-NGA,Full US exit,none,TOTAL,after_2030_total,44274.94492386992,44274.944923869916,1.6433578012788772e-14,False
-NGA,Full US exit,none,TOTAL,aid_at_risk,315301643.3333333,315301643.3333333,0.0,False
-NGA,Full US exit,none,TOTAL,baseline_aid,821308333.3333334,821308333.3333334,0.0,False
-NGA,Full US exit,none,TOTAL,deaths_5y,217884.0129572059,217884.01295720594,-1.335748780359113e-14,False
-NGA,Full US exit,none,TOTAL,deaths_y1,22586.133391041745,22586.133391041745,0.0,False
-NGA,Full US exit,none,TOTAL,hiv_infections_5y,94044.4748973249,94044.47489732488,1.5473439821163575e-14,False
-NGA,Full US exit,none,TOTAL,hiv_infections_5y_SHOWN,,94044.47489732488,,False
-NGA,Full US exit,none,TOTAL,net_loss,315301643.3333333,315301643.3333333,0.0,False
-NGA,Full US exit,none,TOTAL,replaced,0.0,0.0,0.0,False
-NGA,Full US exit,none,after_hiv_art,deaths,30328.552393008827,30328.55239300883,-1.1995227335447501e-14,False
-NGA,Full US exit,none,after_hiv_infections,deaths,6452.209608405931,6452.20960840593,1.409586416083011e-14,False
-NGA,Full US exit,none,after_imm,deaths,5887.460619169784,5887.460619169785,-1.5447996353666988e-14,False
-NGA,Full US exit,none,after_tb,deaths,1606.7223032853722,1606.722303285372,1.4151398469935096e-14,False
-NGA,Full US exit,none,card_HIV,aid_per_death,13952.97691328932,13966.480446927375,-0.09668530084847494,False
-NGA,Full US exit,none,card_HIV,cov_drop_pp,0.0923025727761456,0.1,-7.6974272238544,False
-NGA,Full US exit,none,card_HIV,deaths_5y,358.34646836101473,358.0,0.09677887179182375,False
-NGA,Full US exit,none,card_HIV,people,1846.0514555229136,1846.0,0.0027874064416877954,False
-NGA,Full US exit,none,card_Immunization,aid_per_death,4230.223154959071,4230.118443316413,0.0024753832324351972,False
-NGA,Full US exit,none,card_Immunization,cov_drop_pp,0.1292265594425117,0.1,29.226559442511707,False
-NGA,Full US exit,none,card_Immunization,deaths_5y,1181.970741694448,1182.0,-0.0024753219587181144,False
-NGA,Full US exit,none,card_Immunization,people,9770.114942528737,9770.0,0.0011764844292397074,False
-NGA,Full US exit,none,card_Malaria,aid_per_death,5043.211931019917,5045.408678102926,-0.043539527185249095,False
-NGA,Full US exit,none,card_Malaria,cov_drop_pp,0.0768615262962874,0.1,-23.13847370371261,False
-NGA,Full US exit,none,card_Malaria,deaths_5y,991.4316646591574,991.0,0.043558492346859455,False
-NGA,Full US exit,none,card_Malaria,people,178840.99618728677,178841.0,-2.131901090017912e-06,False
-NGA,Full US exit,none,card_TB,aid_per_death,2603.307317241052,2602.811035918792,0.019067128401214585,False
-NGA,Full US exit,none,card_TB,cov_drop_pp,0.1832695288064519,0.2,-8.36523559677406,False
-NGA,Full US exit,none,card_TB,deaths_5y,1920.6337902890884,1921.0,-0.019063493540424886,False
-NGA,Full US exit,none,card_TB,people,934.6745969129048,935.0,-0.034802469208042405,False
-NGA,Full US exit,none,hiv_art,cov_after,0.5586268380834267,0.5586268380834268,-1.9874144042813655e-14,False
-NGA,Full US exit,none,hiv_art,cov_before,0.78,0.78,0.0,False
-NGA,Full US exit,none,hiv_art,deaths_5y,77680.9696498845,77680.9696498845,0.0,False
-NGA,Full US exit,none,hiv_art,deaths_y1,5315.757220370119,5315.757220370119,0.0,False
-NGA,Full US exit,none,hiv_art,eff_loss,109600935.26679076,109600935.26679078,-1.3595833974933904e-14,False
-NGA,Full US exit,none,hiv_art,net_line,109600935.26679076,109600935.26679078,-1.3595833974933904e-14,False
-NGA,Full US exit,none,hiv_art,units_lost,442746.3238331465,442746.3238331465,0.0,False
-NGA,Full US exit,none,hiv_ovc,deaths_5y,0.0,0.0,0.0,False
-NGA,Full US exit,none,hiv_ovc,deaths_y1,0.0,0.0,0.0,False
-NGA,Full US exit,none,hiv_ovc,eff_loss,8226382.691378504,8226382.691378504,0.0,False
-NGA,Full US exit,none,hiv_ovc,net_line,8226382.691378504,8226382.691378504,0.0,False
-NGA,Full US exit,none,hiv_ovc,units_lost,69924.25287671729,69924.25287671729,0.0,False
-NGA,Full US exit,none,hiv_pmtct,cov_after,0.4453672454403657,0.4453672454403657,0.0,False
-NGA,Full US exit,none,hiv_pmtct,cov_before,0.61,0.61,0.0,False
-NGA,Full US exit,none,hiv_pmtct,deaths_5y,3872.7129623562055,3872.7129623562073,-4.6969383510394746e-14,False
-NGA,Full US exit,none,hiv_pmtct,deaths_y1,505.1364733508094,505.1364733508096,-3.3759244398096236e-14,False
-NGA,Full US exit,none,hiv_pmtct,eff_loss,3269172.8415602213,3269172.841560222,-2.848801882775345e-14,False
-NGA,Full US exit,none,hiv_pmtct,net_line,3269172.8415602213,3269172.841560222,-2.848801882775345e-14,False
-NGA,Full US exit,none,hiv_pmtct,units_lost,7483.50330890088,7483.503308900882,-2.430665596662929e-14,False
-NGA,Full US exit,none,hiv_prev,deaths_5y,82.33868539703656,82.33868539703656,0.0,False
-NGA,Full US exit,none,hiv_prev,deaths_y1,0.3160904194298743,0.3160904194298743,0.0,False
-NGA,Full US exit,none,hiv_prev,eff_loss,12940195.644893542,12940195.644893542,0.0,False
-NGA,Full US exit,none,hiv_prev,net_line,12940195.644893542,12940195.644893542,0.0,False
-NGA,Full US exit,none,hiv_prev,units_lost,999.1514942464864,999.1514942464867,-2.2756676715447103e-14,False
-NGA,Full US exit,none,imm,cov_after,0.6399677475855603,0.6399677475855603,0.0,False
-NGA,Full US exit,none,imm,cov_before,0.67,0.67,0.0,False
-NGA,Full US exit,none,imm,deaths_5y,27469.000036978967,27469.000036978967,0.0,False
-NGA,Full US exit,none,imm,deaths_y1,2729.775742528735,2729.775742528735,0.0,False
-NGA,Full US exit,none,imm,eff_loss,23239999.999999996,23239999.999999996,0.0,False
-NGA,Full US exit,none,imm,net_line,23239999.999999996,23239999.999999996,0.0,False
-NGA,Full US exit,none,imm,units_lost,227057.47126436775,227057.47126436775,0.0,False
-NGA,Full US exit,none,mal_cm,cov_after,0.5409314183598329,0.5409314183598329,0.0,False
-NGA,Full US exit,none,mal_cm,cov_before,0.557528972625737,0.557528972625737,0.0,False
-NGA,Full US exit,none,mal_cm,deaths_5y,24648.859825047,24648.859825047,0.0,False
-NGA,Full US exit,none,mal_cm,deaths_y1,4706.457534797194,4706.457534797194,0.0,False
-NGA,Full US exit,none,mal_cm,eff_loss,18858787.290008537,18858787.290008537,0.0,False
-NGA,Full US exit,none,mal_cm,net_line,18858787.290008537,18858787.290008537,0.0,False
-NGA,Full US exit,none,mal_cm,units_lost,1144997.7997505183,1144997.7997505183,0.0,False
-NGA,Full US exit,none,mal_irs,cov_after,0.0080822047316387,0.00808220473163877,-8.585397344296523e-13,False
-NGA,Full US exit,none,mal_irs,cov_before,0.0103979595882491,0.010397959588249121,-2.0019967893746103e-13,False
-NGA,Full US exit,none,mal_irs,deaths_5y,1276.0441997713465,1276.0441997713465,0.0,False
-NGA,Full US exit,none,mal_irs,deaths_y1,164.05240171868985,164.05240171868985,0.0,False
-NGA,Full US exit,none,mal_irs,eff_loss,5388286.252412701,5388286.252412699,3.456841492778757e-14,False
-NGA,Full US exit,none,mal_irs,net_line,5388286.252412701,5388286.252412699,3.456841492778757e-14,False
-NGA,Full US exit,none,mal_irs,units_lost,538828.62524127,538828.6252412699,2.1605259329867234e-14,False
-NGA,Full US exit,none,mal_itn,cov_after,0.222810925543521,0.222810925543521,0.0,False
-NGA,Full US exit,none,mal_itn,cov_before,0.2791506127241522,0.2791506127241522,0.0,False
-NGA,Full US exit,none,mal_itn,deaths_5y,40564.31941306776,40564.31941306776,0.0,False
-NGA,Full US exit,none,mal_itn,deaths_y1,3424.5263036171787,3424.5263036171787,0.0,False
-NGA,Full US exit,none,mal_itn,eff_loss,33929406.45757876,33929406.45757876,0.0,False
-NGA,Full US exit,none,mal_itn,net_line,33929406.45757876,33929406.45757876,0.0,False
-NGA,Full US exit,none,mal_itn,units_lost,13109088.858609974,13109088.858609974,0.0,False
-NGA,Full US exit,none,tb_dr,cov_after,0.4479220059240169,0.44792200592401693,-1.2393039524089477e-14,False
-NGA,Full US exit,none,tb_dr,cov_before,0.45,0.45,0.0,False
-NGA,Full US exit,none,tb_dr,deaths_5y,89.65713240236653,89.65713240236654,-1.5850222212579824e-14,False
-NGA,Full US exit,none,tb_dr,deaths_y1,13.353189932267355,13.353189932267357,-1.3302865071272351e-14,False
-NGA,Full US exit,none,tb_dr,eff_loss,736743.3542121875,736743.3542121876,-1.580133993219657e-14,False
-NGA,Full US exit,none,tb_dr,net_line,736743.3542121875,736743.3542121876,-1.580133993219657e-14,False
-NGA,Full US exit,none,tb_dr,units_lost,42.3910791500551,42.391079150055106,-1.6761609989803162e-14,False
-NGA,Full US exit,none,tb_ds,cov_after,0.7500384738595285,0.7500384738595285,0.0,False
-NGA,Full US exit,none,tb_ds,cov_before,0.79,0.79,0.0,False
-NGA,Full US exit,none,tb_ds,deaths_5y,42200.11105230074,42200.111052300745,-1.724156034842174e-14,False
-NGA,Full US exit,none,tb_ds,deaths_y1,5726.758434307321,5726.758434307321,0.0,False
-NGA,Full US exit,none,tb_ds,eff_loss,15301631.645787813,15301631.64578781,1.2172853146309403e-14,False
-NGA,Full US exit,none,tb_ds,net_line,15301631.645787813,15301631.64578781,1.2172853146309403e-14,False
-NGA,Full US exit,none,tb_ds,units_lost,20380.378331640462,20380.378331640466,-1.7850398789917277e-14,False
+iso3,scenario,line,metric,app,independent,rel_diff,mismatch
+MWI,baseline,hiv_art,units_lost,0.0,0.0,0.0,False
+MWI,baseline,hiv_art,cov_drop_pp,0.0,0.0,0.0,False
+MWI,baseline,hiv_art,cov_drop_pp_2030,0.0,0.0,0.0,False
+MWI,baseline,hiv_art,net_loss_usd,0.0,0.0,0.0,False
+MWI,baseline,hiv_pmtct,units_lost,0.0,0.0,0.0,False
+MWI,baseline,hiv_pmtct,cov_drop_pp,0.0,0.0,0.0,False
+MWI,baseline,hiv_pmtct,cov_drop_pp_2030,0.0,0.0,0.0,False
+MWI,baseline,hiv_pmtct,net_loss_usd,0.0,0.0,0.0,False
+MWI,baseline,tb_ds,units_lost,0.0,0.0,0.0,False
+MWI,baseline,tb_ds,cov_drop_pp,0.0,0.0,0.0,False
+MWI,baseline,tb_ds,cov_drop_pp_2030,0.0,0.0,0.0,False
+MWI,baseline,tb_ds,net_loss_usd,0.0,0.0,0.0,False
+MWI,baseline,tb_dr,units_lost,0.0,0.0,0.0,False
+MWI,baseline,tb_dr,cov_drop_pp,0.0,0.0,0.0,False
+MWI,baseline,tb_dr,cov_drop_pp_2030,0.0,0.0,0.0,False
+MWI,baseline,tb_dr,net_loss_usd,0.0,0.0,0.0,False
+MWI,baseline,mal_itn,units_lost,0.0,0.0,0.0,False
+MWI,baseline,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+MWI,baseline,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+MWI,baseline,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+MWI,baseline,mal_irs,units_lost,0.0,0.0,0.0,False
+MWI,baseline,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+MWI,baseline,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+MWI,baseline,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+MWI,baseline,mal_cm,units_lost,0.0,0.0,0.0,False
+MWI,baseline,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+MWI,baseline,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+MWI,baseline,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+MWI,baseline,imm,units_lost,0.0,0.0,0.0,False
+MWI,baseline,imm,cov_drop_pp,0.0,0.0,0.0,False
+MWI,baseline,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+MWI,baseline,imm,net_loss_usd,0.0,0.0,0.0,False
+MWI,announced,hiv_art,units_lost,210769.23536859296,210769.23536859296,0.0,False
+MWI,announced,hiv_art,cov_drop_pp,21.076923536859297,21.076923536859297,0.0,False
+MWI,announced,hiv_art,cov_drop_pp_2030,28.55345888161323,28.55345888161323,0.0,False
+MWI,announced,hiv_art,net_loss_usd,37159557.016063526,37159557.016063526,0.0,False
+MWI,announced,hiv_pmtct,units_lost,4229.0002688137,4229.0002688137,0.0,False
+MWI,announced,hiv_pmtct,cov_drop_pp,13.777534867316332,13.777534867316332,0.0,False
+MWI,announced,hiv_pmtct,cov_drop_pp_2030,17.87124851552625,17.87124851552625,0.0,False
+MWI,announced,hiv_pmtct,net_loss_usd,1057250.0672034253,1057250.067203425,2.2022286957118794e-16,False
+MWI,announced,tb_ds,units_lost,1582.5134341857677,1582.5134341857677,0.0,False
+MWI,announced,tb_ds,cov_drop_pp,6.593805975774032,6.593805975774032,0.0,False
+MWI,announced,tb_ds,cov_drop_pp_2030,8.731502128944244,8.731502128944244,0.0,False
+MWI,announced,tb_ds,net_loss_usd,562928.0408983376,562928.0408983376,0.0,False
+MWI,announced,tb_dr,units_lost,15.949882022480406,15.949882022480406,0.0,False
+MWI,announced,tb_dr,cov_drop_pp,2.3455708856588857,2.3455708856588857,0.0,False
+MWI,announced,tb_dr,cov_drop_pp_2030,3.1059993662182426,3.1059993662182426,0.0,False
+MWI,announced,tb_dr,net_loss_usd,11582.875964271587,11582.875964271589,1.5704125721079043e-16,False
+MWI,announced,mal_itn,units_lost,2980833.8290779525,2980833.8290779525,0.0,False
+MWI,announced,mal_itn,cov_drop_pp,13.764924781311835,13.764924781311835,0.0,False
+MWI,announced,mal_itn,cov_drop_pp_2030,18.996799514353185,18.996799514353185,0.0,False
+MWI,announced,mal_itn,net_loss_usd,7343199.821996478,7343199.821996478,0.0,False
+MWI,announced,mal_irs,units_lost,44372.23801238815,44372.23801238815,0.0,False
+MWI,announced,mal_irs,cov_drop_pp,0.20490257211282342,0.2049025721128234,1.3545742900848576e-16,False
+MWI,announced,mal_irs,cov_drop_pp_2030,0.2659345532818759,0.2659345532818759,0.0,False
+MWI,announced,mal_irs,net_loss_usd,435266.96748216904,435266.96748216904,0.0,False
+MWI,announced,mal_cm,units_lost,309378.34801529365,309378.34801529365,0.0,False
+MWI,announced,mal_cm,cov_drop_pp,5.001681140752981,5.001681140752981,0.0,False
+MWI,announced,mal_cm,cov_drop_pp_2030,6.845994100741544,6.845994100741544,0.0,False
+MWI,announced,mal_cm,net_loss_usd,4331296.8722141115,4331296.8722141115,0.0,False
+MWI,announced,imm,units_lost,46914.51857573031,46914.51857573031,0.0,False
+MWI,announced,imm,cov_drop_pp,6.956373540186113,6.956373540186113,0.0,False
+MWI,announced,imm,cov_drop_pp_2030,6.830785406961085,6.830785406961085,0.0,False
+MWI,announced,imm,net_loss_usd,5274532.45751281,5274532.45751281,0.0,False
+MWI,announced_gov25,hiv_art,units_lost,158076.92652644467,158076.92652644467,0.0,False
+MWI,announced_gov25,hiv_art,cov_drop_pp,15.807692652644468,15.807692652644468,0.0,False
+MWI,announced_gov25,hiv_art,cov_drop_pp_2030,21.41509416120992,21.41509416120992,0.0,False
+MWI,announced_gov25,hiv_art,net_loss_usd,27869667.76204765,27869667.76204765,0.0,False
+MWI,announced_gov25,hiv_pmtct,units_lost,3171.750201610275,3171.750201610275,0.0,False
+MWI,announced_gov25,hiv_pmtct,cov_drop_pp,10.333151150487248,10.333151150487248,0.0,False
+MWI,announced_gov25,hiv_pmtct,cov_drop_pp_2030,13.403436386644687,13.403436386644689,1.325299563603129e-16,False
+MWI,announced_gov25,hiv_pmtct,net_loss_usd,792937.5504025689,792937.5504025689,0.0,False
+MWI,announced_gov25,tb_ds,units_lost,1186.8850756393256,1186.8850756393256,0.0,False
+MWI,announced_gov25,tb_ds,cov_drop_pp,4.945354481830523,4.945354481830523,0.0,False
+MWI,announced_gov25,tb_ds,cov_drop_pp_2030,6.548626596708182,6.548626596708182,0.0,False
+MWI,announced_gov25,tb_ds,net_loss_usd,422196.0306737531,422196.0306737531,0.0,False
+MWI,announced_gov25,tb_dr,units_lost,11.962411516860303,11.962411516860303,0.0,False
+MWI,announced_gov25,tb_dr,cov_drop_pp,1.7591781642441642,1.7591781642441642,0.0,False
+MWI,announced_gov25,tb_dr,cov_drop_pp_2030,2.3294995246636816,2.3294995246636816,0.0,False
+MWI,announced_gov25,tb_dr,net_loss_usd,8687.156973203691,8687.15697320369,2.0938834294772054e-16,False
+MWI,announced_gov25,mal_itn,units_lost,2235625.3718084646,2235625.3718084646,0.0,False
+MWI,announced_gov25,mal_itn,cov_drop_pp,10.323693585983877,10.323693585983875,1.7206601732270985e-16,False
+MWI,announced_gov25,mal_itn,cov_drop_pp_2030,14.24759963576489,14.24759963576489,0.0,False
+MWI,announced_gov25,mal_itn,net_loss_usd,5507399.866497359,5507399.866497359,0.0,False
+MWI,announced_gov25,mal_irs,units_lost,33279.17850929111,33279.17850929111,0.0,False
+MWI,announced_gov25,mal_irs,cov_drop_pp,0.15367692908461753,0.1536769290846175,1.8060990534464774e-16,False
+MWI,announced_gov25,mal_irs,cov_drop_pp_2030,0.19945091496140688,0.1994509149614068,4.174797937778254e-16,False
+MWI,announced_gov25,mal_irs,net_loss_usd,326450.22561162675,326450.22561162675,0.0,False
+MWI,announced_gov25,mal_cm,units_lost,232033.76101147028,232033.76101147028,0.0,False
+MWI,announced_gov25,mal_cm,cov_drop_pp,3.7512608555647367,3.7512608555647367,0.0,False
+MWI,announced_gov25,mal_cm,cov_drop_pp_2030,5.134495575556158,5.134495575556158,0.0,False
+MWI,announced_gov25,mal_cm,net_loss_usd,3248472.654160584,3248472.654160584,0.0,False
+MWI,announced_gov25,imm,units_lost,35185.88893179774,35185.88893179774,0.0,False
+MWI,announced_gov25,imm,cov_drop_pp,5.217280155139585,5.217280155139585,0.0,False
+MWI,announced_gov25,imm,cov_drop_pp_2030,5.123089055220813,5.123089055220813,0.0,False
+MWI,announced_gov25,imm,net_loss_usd,3955899.343134607,3955899.343134607,0.0,False
+MWI,severe,hiv_art,units_lost,514307.5714552958,514307.5714552958,0.0,False
+MWI,severe,hiv_art,cov_drop_pp,51.43075714552958,51.43075714552958,0.0,False
+MWI,severe,hiv_art,cov_drop_pp_2030,51.43075714552958,51.43075714552958,0.0,False
+MWI,severe,hiv_art,net_loss_usd,90784326.3496687,90784326.3496687,0.0,False
+MWI,severe,hiv_pmtct,units_lost,10851.364689058379,10851.36468905838,1.6762770911017076e-16,False
+MWI,severe,hiv_pmtct,cov_drop_pp,35.352339999591806,35.352339999591806,0.0,False
+MWI,severe,hiv_pmtct,cov_drop_pp_2030,35.352339999591806,35.352339999591806,0.0,False
+MWI,severe,hiv_pmtct,net_loss_usd,2712841.1722645946,2712841.1722645946,0.0,False
+MWI,severe,tb_ds,units_lost,4156.211443775668,4156.211443775668,0.0,False
+MWI,severe,tb_ds,cov_drop_pp,17.31754768239862,17.31754768239862,0.0,False
+MWI,severe,tb_ds,cov_drop_pp_2030,17.31754768239862,17.31754768239862,0.0,False
+MWI,severe,tb_ds,net_loss_usd,1655460.1997681842,1655460.1997681842,0.0,False
+MWI,severe,tb_dr,units_lost,41.88974371823444,41.88974371823444,0.0,False
+MWI,severe,tb_dr,cov_drop_pp,6.160256429152131,6.160256429152131,0.0,False
+MWI,severe,tb_dr,cov_drop_pp_2030,6.160256429152131,6.160256429152131,0.0,False
+MWI,severe,tb_dr,net_loss_usd,32133.68490143128,32133.68490143128,0.0,False
+MWI,severe,mal_itn,units_lost,6950700.51452175,6950700.51452175,0.0,False
+MWI,severe,mal_itn,cov_drop_pp,32.09701554863671,32.09701554863671,0.0,False
+MWI,severe,mal_itn,cov_drop_pp_2030,32.09701554863671,32.09701554863671,0.0,False
+MWI,severe,mal_itn,net_loss_usd,17122854.10984316,17122854.10984316,0.0,False
+MWI,severe,mal_irs,units_lost,109441.65299419705,109441.65299419704,1.329650533434326e-16,False
+MWI,severe,mal_irs,cov_drop_pp,0.5053807785969534,0.5053807785969534,0.0,False
+MWI,severe,mal_irs,cov_drop_pp_2030,0.5053807785969534,0.5053807785969534,0.0,False
+MWI,severe,mal_irs,net_loss_usd,1073561.7257286087,1073561.725728609,2.1687681115480462e-16,False
+MWI,severe,mal_cm,units_lost,728351.0038975312,728351.0038975312,0.0,False
+MWI,severe,mal_cm,cov_drop_pp,11.775159778998812,11.775159778998812,0.0,False
+MWI,severe,mal_cm,cov_drop_pp_2030,11.775159778998812,11.775159778998812,0.0,False
+MWI,severe,mal_cm,net_loss_usd,10196914.054565437,10196914.054565435,1.826675344387158e-16,False
+MWI,severe,imm,units_lost,65684.11188939847,65684.11188939847,0.0,False
+MWI,severe,imm,cov_drop_pp,9.739484318068007,9.739484318068008,1.82387155355328e-16,False
+MWI,severe,imm,cov_drop_pp_2030,9.739484318068007,9.739484318068008,1.82387155355328e-16,False
+MWI,severe,imm,net_loss_usd,7384771.081989987,7384771.081989987,0.0,False
+MOZ,baseline,hiv_art,units_lost,0.0,0.0,0.0,False
+MOZ,baseline,hiv_art,cov_drop_pp,0.0,0.0,0.0,False
+MOZ,baseline,hiv_art,cov_drop_pp_2030,0.0,0.0,0.0,False
+MOZ,baseline,hiv_art,net_loss_usd,0.0,0.0,0.0,False
+MOZ,baseline,hiv_pmtct,units_lost,0.0,0.0,0.0,False
+MOZ,baseline,hiv_pmtct,cov_drop_pp,0.0,0.0,0.0,False
+MOZ,baseline,hiv_pmtct,cov_drop_pp_2030,0.0,0.0,0.0,False
+MOZ,baseline,hiv_pmtct,net_loss_usd,0.0,0.0,0.0,False
+MOZ,baseline,tb_ds,units_lost,0.0,0.0,0.0,False
+MOZ,baseline,tb_ds,cov_drop_pp,0.0,0.0,0.0,False
+MOZ,baseline,tb_ds,cov_drop_pp_2030,0.0,0.0,0.0,False
+MOZ,baseline,tb_ds,net_loss_usd,0.0,0.0,0.0,False
+MOZ,baseline,tb_dr,units_lost,0.0,0.0,0.0,False
+MOZ,baseline,tb_dr,cov_drop_pp,0.0,0.0,0.0,False
+MOZ,baseline,tb_dr,cov_drop_pp_2030,0.0,0.0,0.0,False
+MOZ,baseline,tb_dr,net_loss_usd,0.0,0.0,0.0,False
+MOZ,baseline,mal_itn,units_lost,0.0,0.0,0.0,False
+MOZ,baseline,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+MOZ,baseline,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+MOZ,baseline,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+MOZ,baseline,mal_irs,units_lost,0.0,0.0,0.0,False
+MOZ,baseline,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+MOZ,baseline,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+MOZ,baseline,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+MOZ,baseline,mal_cm,units_lost,0.0,0.0,0.0,False
+MOZ,baseline,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+MOZ,baseline,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+MOZ,baseline,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+MOZ,baseline,imm,units_lost,0.0,0.0,0.0,False
+MOZ,baseline,imm,cov_drop_pp,0.0,0.0,0.0,False
+MOZ,baseline,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+MOZ,baseline,imm,net_loss_usd,0.0,0.0,0.0,False
+MOZ,announced,hiv_art,units_lost,262474.6219935858,262474.6219935858,0.0,False
+MOZ,announced,hiv_art,cov_drop_pp,10.49898487974343,10.49898487974343,0.0,False
+MOZ,announced,hiv_art,cov_drop_pp_2030,16.299752106115417,16.299752106115417,0.0,False
+MOZ,announced,hiv_art,net_loss_usd,48811639.890878394,48811639.890878394,0.0,False
+MOZ,announced,hiv_pmtct,units_lost,10021.180687614136,10021.180687614136,0.0,False
+MOZ,announced,hiv_pmtct,cov_drop_pp,8.364925448759713,8.364925448759713,0.0,False
+MOZ,announced,hiv_pmtct,cov_drop_pp_2030,11.959613987385275,11.959613987385277,1.485296131860034e-16,False
+MOZ,announced,hiv_pmtct,net_loss_usd,2505295.171903534,2505295.171903534,0.0,False
+MOZ,announced,tb_ds,units_lost,18496.940202697526,18496.94020269753,1.9668003287166185e-16,False
+MOZ,announced,tb_ds,cov_drop_pp,14.79755216215802,14.79755216215802,0.0,False
+MOZ,announced,tb_ds,cov_drop_pp_2030,18.003855002870246,18.003855002870246,0.0,False
+MOZ,announced,tb_ds,net_loss_usd,3234259.9879237236,3234259.9879237236,0.0,False
+MOZ,announced,tb_dr,units_lost,270.1858935961087,270.1858935961087,0.0,False
+MOZ,announced,tb_dr,cov_drop_pp,6.432997466574017,6.432997466574017,0.0,False
+MOZ,announced,tb_dr,cov_drop_pp_2030,7.826885984441069,7.826885984441069,0.0,False
+MOZ,announced,tb_dr,net_loss_usd,492125.18603902624,492125.18603902624,0.0,False
+MOZ,announced,mal_itn,units_lost,2353738.9011808904,2353738.9011808904,0.0,False
+MOZ,announced,mal_itn,cov_drop_pp,6.796473795707936,6.796473795707936,0.0,False
+MOZ,announced,mal_itn,cov_drop_pp_2030,8.475313496338268,8.475313496338268,0.0,False
+MOZ,announced,mal_itn,net_loss_usd,12533828.537045281,12533828.53704528,1.486094327623582e-16,False
+MOZ,announced,mal_irs,units_lost,585332.5633198961,585332.5633198961,0.0,False
+MOZ,announced,mal_irs,cov_drop_pp,1.6901608867416582,1.6901608867416582,0.0,False
+MOZ,announced,mal_irs,cov_drop_pp_2030,2.107266913040238,2.107266913040238,0.0,False
+MOZ,announced,mal_irs,net_loss_usd,4372256.668683794,4372256.668683794,0.0,False
+MOZ,announced,mal_cm,units_lost,583215.5843761918,583215.5843761918,0.0,False
+MOZ,announced,mal_cm,cov_drop_pp,5.817635233728027,5.817635233728027,0.0,False
+MOZ,announced,mal_cm,cov_drop_pp_2030,6.724734072316371,6.724734072316371,0.0,False
+MOZ,announced,mal_cm,net_loss_usd,8165018.181266685,8165018.181266685,0.0,False
+MOZ,announced,imm,units_lost,147597.3407046697,147597.3407046697,0.0,False
+MOZ,announced,imm,cov_drop_pp,11.509955361858076,11.509955361858076,0.0,False
+MOZ,announced,imm,cov_drop_pp_2030,11.457493714499314,11.457493714499314,0.0,False
+MOZ,announced,imm,net_loss_usd,12840968.641306264,12840968.641306264,0.0,False
+MOZ,announced_gov25,hiv_art,units_lost,196855.96649518932,196855.96649518932,0.0,False
+MOZ,announced_gov25,hiv_art,cov_drop_pp,7.874238659807572,7.874238659807572,0.0,False
+MOZ,announced_gov25,hiv_art,cov_drop_pp_2030,12.224814079586565,12.224814079586563,1.4530747280373573e-16,False
+MOZ,announced_gov25,hiv_art,net_loss_usd,36608729.91815879,36608729.91815879,0.0,False
+MOZ,announced_gov25,hiv_pmtct,units_lost,7515.885515710601,7515.885515710603,2.420193069390942e-16,False
+MOZ,announced_gov25,hiv_pmtct,cov_drop_pp,6.273694086569784,6.273694086569785,1.4157184068019282e-16,False
+MOZ,announced_gov25,hiv_pmtct,cov_drop_pp_2030,8.969710490538958,8.969710490538958,0.0,False
+MOZ,announced_gov25,hiv_pmtct,net_loss_usd,1878971.3789276504,1878971.3789276504,0.0,False
+MOZ,announced_gov25,tb_ds,units_lost,13872.705152023143,13872.705152023143,0.0,False
+MOZ,announced_gov25,tb_ds,cov_drop_pp,11.098164121618515,11.098164121618517,1.600586205010269e-16,False
+MOZ,announced_gov25,tb_ds,cov_drop_pp_2030,13.502891252152683,13.502891252152684,1.3155381364099016e-16,False
+MOZ,announced_gov25,tb_ds,net_loss_usd,2425694.990942793,2425694.990942793,0.0,False
+MOZ,announced_gov25,tb_dr,units_lost,202.63942019708156,202.63942019708156,0.0,False
+MOZ,announced_gov25,tb_dr,cov_drop_pp,4.824748099930513,4.824748099930513,0.0,False
+MOZ,announced_gov25,tb_dr,cov_drop_pp_2030,5.8701644883308015,5.8701644883308015,0.0,False
+MOZ,announced_gov25,tb_dr,net_loss_usd,369093.8895292697,369093.8895292697,0.0,False
+MOZ,announced_gov25,mal_itn,units_lost,1765304.1758856676,1765304.1758856676,0.0,False
+MOZ,announced_gov25,mal_itn,cov_drop_pp,5.097355346780951,5.097355346780951,0.0,False
+MOZ,announced_gov25,mal_itn,cov_drop_pp_2030,6.356485122253701,6.356485122253701,0.0,False
+MOZ,announced_gov25,mal_itn,net_loss_usd,9400371.402783962,9400371.40278396,1.981459103498109e-16,False
+MOZ,announced_gov25,mal_irs,units_lost,438999.42248992214,438999.42248992214,0.0,False
+MOZ,announced_gov25,mal_irs,cov_drop_pp,1.2676206650562438,1.2676206650562438,0.0,False
+MOZ,announced_gov25,mal_irs,cov_drop_pp_2030,1.5804501847801786,1.5804501847801786,0.0,False
+MOZ,announced_gov25,mal_irs,net_loss_usd,3279192.5015128455,3279192.5015128455,0.0,False
+MOZ,announced_gov25,mal_cm,units_lost,437411.6882821439,437411.6882821439,0.0,False
+MOZ,announced_gov25,mal_cm,cov_drop_pp,4.363226425296021,4.363226425296021,0.0,False
+MOZ,announced_gov25,mal_cm,cov_drop_pp_2030,5.043550554237278,5.043550554237278,0.0,False
+MOZ,announced_gov25,mal_cm,net_loss_usd,6123763.635950015,6123763.635950015,0.0,False
+MOZ,announced_gov25,imm,units_lost,110698.00552850225,110698.00552850224,1.3145598386251016e-16,False
+MOZ,announced_gov25,imm,cov_drop_pp,8.632466521393555,8.632466521393555,0.0,False
+MOZ,announced_gov25,imm,cov_drop_pp_2030,8.593120285874486,8.593120285874486,0.0,False
+MOZ,announced_gov25,imm,net_loss_usd,9630726.480979698,9630726.480979698,0.0,False
+MOZ,severe,hiv_art,units_lost,856370.5356326761,856370.5356326761,0.0,False
+MOZ,severe,hiv_art,cov_drop_pp,34.25482142530704,34.25482142530704,0.0,False
+MOZ,severe,hiv_art,cov_drop_pp_2030,34.25482142530704,34.25482142530704,0.0,False
+MOZ,severe,hiv_art,net_loss_usd,159250556.09149152,159250556.09149152,0.0,False
+MOZ,severe,hiv_pmtct,units_lost,32390.206123974796,32390.206123974796,0.0,False
+MOZ,severe,hiv_pmtct,cov_drop_pp,27.0368999365399,27.0368999365399,0.0,False
+MOZ,severe,hiv_pmtct,cov_drop_pp_2030,27.0368999365399,27.0368999365399,0.0,False
+MOZ,severe,hiv_pmtct,net_loss_usd,8097551.530993698,8097551.530993698,0.0,False
+MOZ,severe,tb_ds,units_lost,60891.30854150881,60891.30854150881,0.0,False
+MOZ,severe,tb_ds,cov_drop_pp,48.71304683320705,48.71304683320705,0.0,False
+MOZ,severe,tb_ds,cov_drop_pp_2030,48.713046833207045,48.713046833207045,0.0,False
+MOZ,severe,tb_ds,net_loss_usd,10568290.903307686,10568290.903307686,0.0,False
+MOZ,severe,tb_dr,units_lost,889.4429257074978,889.4429257074978,0.0,False
+MOZ,severe,tb_dr,cov_drop_pp,21.177212516845188,21.177212516845188,0.0,False
+MOZ,severe,tb_dr,cov_drop_pp_2030,21.177212516845188,21.177212516845188,0.0,False
+MOZ,severe,tb_dr,net_loss_usd,1630480.879310914,1630480.879310914,0.0,False
+MOZ,severe,mal_itn,units_lost,7938361.907747823,7938361.907747823,0.0,False
+MOZ,severe,mal_itn,cov_drop_pp,22.922197810379703,22.922197810379703,0.0,False
+MOZ,severe,mal_itn,cov_drop_pp_2030,22.922197810379707,22.922197810379707,0.0,False
+MOZ,severe,mal_itn,net_loss_usd,42272346.761488244,42272346.76148824,1.762518801939711e-16,False
+MOZ,severe,mal_irs,units_lost,1974045.234290342,1974045.234290342,0.0,False
+MOZ,severe,mal_irs,cov_drop_pp,5.700099828262706,5.700099828262706,0.0,False
+MOZ,severe,mal_irs,cov_drop_pp_2030,5.700099828262706,5.700099828262706,0.0,False
+MOZ,severe,mal_irs,net_loss_usd,14745519.010519113,14745519.010519112,1.2631940238266208e-16,False
+MOZ,severe,mal_cm,units_lost,1976316.9268688331,1976316.9268688331,0.0,False
+MOZ,severe,mal_cm,cov_drop_pp,19.713963917927455,19.713963917927455,0.0,False
+MOZ,severe,mal_cm,cov_drop_pp_2030,19.713963917927455,19.713963917927455,0.0,False
+MOZ,severe,mal_cm,net_loss_usd,27668436.976163663,27668436.976163663,0.0,False
+MOZ,severe,imm,units_lost,198614.4599157448,198614.4599157448,0.0,False
+MOZ,severe,imm,cov_drop_pp,15.488379105853678,15.488379105853678,0.0,False
+MOZ,severe,imm,cov_drop_pp_2030,15.488379105853678,15.488379105853678,0.0,False
+MOZ,severe,imm,net_loss_usd,17279458.012669798,17279458.012669798,0.0,False
+KEN,baseline,hiv_art,units_lost,0.0,0.0,0.0,False
+KEN,baseline,hiv_art,cov_drop_pp,0.0,0.0,0.0,False
+KEN,baseline,hiv_art,cov_drop_pp_2030,0.0,0.0,0.0,False
+KEN,baseline,hiv_art,net_loss_usd,0.0,0.0,0.0,False
+KEN,baseline,hiv_pmtct,units_lost,0.0,0.0,0.0,False
+KEN,baseline,hiv_pmtct,cov_drop_pp,0.0,0.0,0.0,False
+KEN,baseline,hiv_pmtct,cov_drop_pp_2030,0.0,0.0,0.0,False
+KEN,baseline,hiv_pmtct,net_loss_usd,0.0,0.0,0.0,False
+KEN,baseline,tb_ds,units_lost,0.0,0.0,0.0,False
+KEN,baseline,tb_ds,cov_drop_pp,0.0,0.0,0.0,False
+KEN,baseline,tb_ds,cov_drop_pp_2030,0.0,0.0,0.0,False
+KEN,baseline,tb_ds,net_loss_usd,0.0,0.0,0.0,False
+KEN,baseline,tb_dr,units_lost,0.0,0.0,0.0,False
+KEN,baseline,tb_dr,cov_drop_pp,0.0,0.0,0.0,False
+KEN,baseline,tb_dr,cov_drop_pp_2030,0.0,0.0,0.0,False
+KEN,baseline,tb_dr,net_loss_usd,0.0,0.0,0.0,False
+KEN,baseline,mal_itn,units_lost,0.0,0.0,0.0,False
+KEN,baseline,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+KEN,baseline,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+KEN,baseline,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+KEN,baseline,mal_irs,units_lost,0.0,0.0,0.0,False
+KEN,baseline,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+KEN,baseline,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+KEN,baseline,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+KEN,baseline,mal_cm,units_lost,0.0,0.0,0.0,False
+KEN,baseline,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+KEN,baseline,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+KEN,baseline,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+KEN,baseline,imm,units_lost,0.0,0.0,0.0,False
+KEN,baseline,imm,cov_drop_pp,0.0,0.0,0.0,False
+KEN,baseline,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+KEN,baseline,imm,net_loss_usd,0.0,0.0,0.0,False
+KEN,announced,hiv_art,units_lost,158259.5891275558,158259.5891275558,0.0,False
+KEN,announced,hiv_art,cov_drop_pp,10.550639275170386,10.550639275170386,0.0,False
+KEN,announced,hiv_art,cov_drop_pp_2030,22.827991296956608,22.827991296956608,0.0,False
+KEN,announced,hiv_art,net_loss_usd,34040895.32349255,34040895.32349255,0.0,False
+KEN,announced,hiv_pmtct,units_lost,6760.130782492677,6760.130782492677,0.0,False
+KEN,announced,hiv_pmtct,cov_drop_pp,15.982227045460853,15.982227045460853,0.0,False
+KEN,announced,hiv_pmtct,cov_drop_pp_2030,31.701713150375294,31.701713150375294,0.0,False
+KEN,announced,hiv_pmtct,net_loss_usd,2238396.599564659,2238396.599564659,0.0,False
+KEN,announced,tb_ds,units_lost,15098.734217039542,15098.734217039542,0.0,False
+KEN,announced,tb_ds,cov_drop_pp,12.904901040204736,12.904901040204736,0.0,False
+KEN,announced,tb_ds,cov_drop_pp_2030,17.47735871232082,17.47735871232082,0.0,False
+KEN,announced,tb_ds,net_loss_usd,2046325.0681506838,2046325.068150684,1.1377989121947502e-16,False
+KEN,announced,tb_dr,units_lost,72.96845279523092,72.96845279523092,0.0,False
+KEN,announced,tb_dr,cov_drop_pp,7.522520906724919,7.522520906724919,0.0,False
+KEN,announced,tb_dr,cov_drop_pp_2030,10.187896512973065,10.187896512973063,1.7435952918625282e-16,False
+KEN,announced,tb_dr,net_loss_usd,223545.4093027459,223545.4093027459,0.0,False
+KEN,announced,mal_itn,units_lost,1263124.655319098,1263124.655319098,0.0,False
+KEN,announced,mal_itn,cov_drop_pp,2.2382753155070945,2.2382753155070945,0.0,False
+KEN,announced,mal_itn,cov_drop_pp_2030,4.096395913045049,4.096395913045049,0.0,False
+KEN,announced,mal_itn,net_loss_usd,6714221.901128015,6714221.901128015,0.0,False
+KEN,announced,mal_irs,units_lost,83930.79625507996,83930.79625507996,0.0,False
+KEN,announced,mal_irs,cov_drop_pp,0.1487265953344426,0.1487265953344426,0.0,False
+KEN,announced,mal_irs,cov_drop_pp_2030,0.23275188730058224,0.2327518873005822,2.384992528957206e-16,False
+KEN,announced,mal_irs,net_loss_usd,1368526.1996255324,1368526.1996255324,0.0,False
+KEN,announced,mal_cm,units_lost,63595.989877455635,63595.989877455635,0.0,False
+KEN,announced,mal_cm,cov_drop_pp,1.6539355459084766,1.6539355459084766,0.0,False
+KEN,announced,mal_cm,cov_drop_pp_2030,2.5535445136195034,2.5535445136195034,0.0,False
+KEN,announced,mal_cm,net_loss_usd,3646199.4715590826,3646199.4715590826,0.0,False
+KEN,announced,imm,units_lost,55513.46489636152,55513.46489636152,0.0,False
+KEN,announced,imm,cov_drop_pp,3.6476813117466445,3.647681311746645,1.217456164330914e-16,False
+KEN,announced,imm,cov_drop_pp_2030,3.8717214458427622,3.8717214458427622,0.0,False
+KEN,announced,imm,net_loss_usd,4829671.445983453,4829671.445983453,0.0,False
+KEN,announced_gov25,hiv_art,units_lost,118694.69184566685,118694.69184566684,1.2259954511940622e-16,False
+KEN,announced_gov25,hiv_art,cov_drop_pp,7.912979456377791,7.912979456377791,0.0,False
+KEN,announced_gov25,hiv_art,cov_drop_pp_2030,17.120993472717455,17.120993472717455,0.0,False
+KEN,announced_gov25,hiv_art,net_loss_usd,25530671.492619418,25530671.492619418,0.0,False
+KEN,announced_gov25,hiv_pmtct,units_lost,5070.098086869509,5070.098086869509,0.0,False
+KEN,announced_gov25,hiv_pmtct,cov_drop_pp,11.986670284095641,11.98667028409564,1.4819435233462513e-16,False
+KEN,announced_gov25,hiv_pmtct,cov_drop_pp_2030,23.776284862781473,23.776284862781473,0.0,False
+KEN,announced_gov25,hiv_pmtct,net_loss_usd,1678797.4496734943,1678797.4496734943,0.0,False
+KEN,announced_gov25,tb_ds,units_lost,11324.050662779657,11324.050662779657,0.0,False
+KEN,announced_gov25,tb_ds,cov_drop_pp,9.678675780153553,9.678675780153553,0.0,False
+KEN,announced_gov25,tb_ds,cov_drop_pp_2030,13.108019034240618,13.108019034240618,0.0,False
+KEN,announced_gov25,tb_ds,net_loss_usd,1534743.8011130132,1534743.8011130132,0.0,False
+KEN,announced_gov25,tb_dr,units_lost,54.72633959642319,54.72633959642319,0.0,False
+KEN,announced_gov25,tb_dr,cov_drop_pp,5.64189068004369,5.64189068004369,0.0,False
+KEN,announced_gov25,tb_dr,cov_drop_pp_2030,7.640922384729798,7.640922384729798,0.0,False
+KEN,announced_gov25,tb_dr,net_loss_usd,167659.0569770594,167659.0569770594,0.0,False
+KEN,announced_gov25,mal_itn,units_lost,947343.4914893236,947343.4914893236,0.0,False
+KEN,announced_gov25,mal_itn,cov_drop_pp,1.678706486630321,1.678706486630321,0.0,False
+KEN,announced_gov25,mal_itn,cov_drop_pp_2030,3.0722969347837865,3.0722969347837865,0.0,False
+KEN,announced_gov25,mal_itn,net_loss_usd,5035666.425846011,5035666.425846011,0.0,False
+KEN,announced_gov25,mal_irs,units_lost,62948.097191309964,62948.09719130997,1.1558661721053386e-16,False
+KEN,announced_gov25,mal_irs,cov_drop_pp,0.11154494650083194,0.1115449465008319,3.7324293685624615e-16,False
+KEN,announced_gov25,mal_irs,cov_drop_pp_2030,0.1745639154754367,0.1745639154754367,0.0,False
+KEN,announced_gov25,mal_irs,net_loss_usd,1026394.6497191492,1026394.6497191492,0.0,False
+KEN,announced_gov25,mal_cm,units_lost,47696.992408091726,47696.992408091726,0.0,False
+KEN,announced_gov25,mal_cm,cov_drop_pp,1.2404516594313575,1.2404516594313575,0.0,False
+KEN,announced_gov25,mal_cm,cov_drop_pp_2030,1.9151583852146281,1.915158385214628,1.159405961612659e-16,False
+KEN,announced_gov25,mal_cm,net_loss_usd,2734649.603669312,2734649.6036693123,1.7028188426148707e-16,False
+KEN,announced_gov25,imm,units_lost,41635.09867227114,41635.09867227114,0.0,False
+KEN,announced_gov25,imm,cov_drop_pp,2.7357609838099832,2.7357609838099832,0.0,False
+KEN,announced_gov25,imm,cov_drop_pp_2030,2.9037910843820716,2.9037910843820716,0.0,False
+KEN,announced_gov25,imm,net_loss_usd,3622253.5844875886,3622253.5844875895,2.571113680731509e-16,False
+KEN,severe,hiv_art,units_lost,535307.2493925078,535307.2493925078,0.0,False
+KEN,severe,hiv_art,cov_drop_pp,35.687149959500516,35.687149959500516,0.0,False
+KEN,severe,hiv_art,cov_drop_pp_2030,35.687149959500516,35.687149959500516,0.0,False
+KEN,severe,hiv_art,net_loss_usd,114718342.20565338,114718342.20565338,0.0,False
+KEN,severe,hiv_pmtct,units_lost,22177.44837348488,22177.44837348488,0.0,False
+KEN,severe,hiv_pmtct,cov_drop_pp,52.431680184643795,52.431680184643795,0.0,False
+KEN,severe,hiv_pmtct,cov_drop_pp_2030,52.431680184643795,52.431680184643795,0.0,False
+KEN,severe,hiv_pmtct,net_loss_usd,7343337.9654120775,7343337.965412077,1.2682550891734923e-16,False
+KEN,severe,tb_ds,units_lost,43888.54702556822,43888.54702556822,0.0,False
+KEN,severe,tb_ds,cov_drop_pp,37.511578654331814,37.511578654331814,0.0,False
+KEN,severe,tb_ds,cov_drop_pp_2030,37.511578654331814,37.511578654331814,0.0,False
+KEN,severe,tb_ds,net_loss_usd,5699803.044309486,5699803.044309486,0.0,False
+KEN,severe,tb_dr,units_lost,212.10250646523187,212.10250646523187,0.0,False
+KEN,severe,tb_dr,cov_drop_pp,21.866237779921054,21.866237779921057,1.6247484887696706e-16,False
+KEN,severe,tb_dr,cov_drop_pp_2030,21.866237779921054,21.866237779921057,1.6247484887696706e-16,False
+KEN,severe,tb_dr,net_loss_usd,613544.9718313885,613544.9718313885,0.0,False
+KEN,severe,mal_itn,units_lost,4182145.6237982423,4182145.6237982423,0.0,False
+KEN,severe,mal_itn,cov_drop_pp,7.410823053912162,7.410823053912162,0.0,False
+KEN,severe,mal_itn,cov_drop_pp_2030,7.410823053912162,7.410823053912162,0.0,False
+KEN,severe,mal_itn,net_loss_usd,22230469.196184874,22230469.196184874,0.0,False
+KEN,severe,mal_irs,units_lost,255032.68619823796,255032.68619823796,0.0,False
+KEN,severe,mal_irs,cov_drop_pp,0.45192164032359544,0.4519216403235954,1.2283357617375757e-16,False
+KEN,severe,mal_irs,cov_drop_pp_2030,0.45192164032359544,0.4519216403235954,1.2283357617375757e-16,False
+KEN,severe,mal_irs,net_loss_usd,4158412.9830299453,4158412.9830299458,1.1198052940101308e-16,False
+KEN,severe,mal_cm,units_lost,193499.68764427677,193499.68764427677,0.0,False
+KEN,severe,mal_cm,cov_drop_pp,5.03233005939117,5.03233005939117,0.0,False
+KEN,severe,mal_cm,cov_drop_pp_2030,5.03233005939117,5.03233005939117,0.0,False
+KEN,severe,mal_cm,net_loss_usd,11094071.50034028,11094071.50034028,0.0,False
+KEN,severe,imm,units_lost,76559.63668534653,76559.63668534653,0.0,False
+KEN,severe,imm,cov_drop_pp,5.030584138327764,5.030584138327764,0.0,False
+KEN,severe,imm,cov_drop_pp_2030,5.030584138327764,5.030584138327764,0.0,False
+KEN,severe,imm,net_loss_usd,6660688.391625148,6660688.391625148,0.0,False
+NGA,baseline,hiv_art,units_lost,0.0,0.0,0.0,False
+NGA,baseline,hiv_art,cov_drop_pp,0.0,0.0,0.0,False
+NGA,baseline,hiv_art,cov_drop_pp_2030,0.0,0.0,0.0,False
+NGA,baseline,hiv_art,net_loss_usd,0.0,0.0,0.0,False
+NGA,baseline,hiv_pmtct,units_lost,0.0,0.0,0.0,False
+NGA,baseline,hiv_pmtct,cov_drop_pp,0.0,0.0,0.0,False
+NGA,baseline,hiv_pmtct,cov_drop_pp_2030,0.0,0.0,0.0,False
+NGA,baseline,hiv_pmtct,net_loss_usd,0.0,0.0,0.0,False
+NGA,baseline,tb_ds,units_lost,0.0,0.0,0.0,False
+NGA,baseline,tb_ds,cov_drop_pp,0.0,0.0,0.0,False
+NGA,baseline,tb_ds,cov_drop_pp_2030,0.0,0.0,0.0,False
+NGA,baseline,tb_ds,net_loss_usd,0.0,0.0,0.0,False
+NGA,baseline,tb_dr,units_lost,0.0,0.0,0.0,False
+NGA,baseline,tb_dr,cov_drop_pp,0.0,0.0,0.0,False
+NGA,baseline,tb_dr,cov_drop_pp_2030,0.0,0.0,0.0,False
+NGA,baseline,tb_dr,net_loss_usd,0.0,0.0,0.0,False
+NGA,baseline,mal_itn,units_lost,0.0,0.0,0.0,False
+NGA,baseline,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+NGA,baseline,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+NGA,baseline,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+NGA,baseline,mal_irs,units_lost,0.0,0.0,0.0,False
+NGA,baseline,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+NGA,baseline,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+NGA,baseline,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+NGA,baseline,mal_cm,units_lost,0.0,0.0,0.0,False
+NGA,baseline,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+NGA,baseline,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+NGA,baseline,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+NGA,baseline,imm,units_lost,0.0,0.0,0.0,False
+NGA,baseline,imm,cov_drop_pp,0.0,0.0,0.0,False
+NGA,baseline,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+NGA,baseline,imm,net_loss_usd,0.0,0.0,0.0,False
+NGA,announced,hiv_art,units_lost,96158.5587222605,96158.5587222605,0.0,False
+NGA,announced,hiv_art,cov_drop_pp,4.807927936113025,4.807927936113025,0.0,False
+NGA,announced,hiv_art,cov_drop_pp_2030,8.116011801773512,8.116011801773512,0.0,False
+NGA,announced,hiv_art,net_loss_usd,54645626.594366945,54645626.594366945,0.0,False
+NGA,announced,hiv_pmtct,units_lost,1434.668558971713,1434.668558971713,0.0,False
+NGA,announced,hiv_pmtct,cov_drop_pp,3.1561880444775863,3.1561880444775863,0.0,False
+NGA,announced,hiv_pmtct,cov_drop_pp_2030,4.7688601997707085,4.7688601997707085,0.0,False
+NGA,announced,hiv_pmtct,net_loss_usd,2893448.4100699318,2893448.410069932,1.609364402997891e-16,False
+NGA,announced,tb_ds,units_lost,48458.094376038425,48458.094376038425,0.0,False
+NGA,announced,tb_ds,cov_drop_pp,9.501587132556553,9.501587132556551,1.8695369674753416e-16,False
+NGA,announced,tb_ds,cov_drop_pp_2030,12.812959563397976,12.812959563397976,0.0,False
+NGA,announced,tb_ds,net_loss_usd,5034866.663898533,5034866.663898533,0.0,False
+NGA,announced,tb_dr,units_lost,374.2903690698222,374.2903690698222,0.0,False
+NGA,announced,tb_dr,cov_drop_pp,4.564516695973447,4.564516695973447,0.0,False
+NGA,announced,tb_dr,cov_drop_pp_2030,6.155284063182234,6.155284063182234,0.0,False
+NGA,announced,tb_dr,net_loss_usd,148360.19525272437,148360.19525272437,0.0,False
+NGA,announced,mal_itn,units_lost,3785587.1647491404,3785587.164749141,1.230089988797279e-16,False
+NGA,announced,mal_itn,cov_drop_pp,1.6269536270394478,1.6269536270394478,0.0,False
+NGA,announced,mal_itn,cov_drop_pp_2030,2.484801538501384,2.484801538501384,0.0,False
+NGA,announced,mal_itn,net_loss_usd,30230139.55560025,30230139.55560025,0.0,False
+NGA,announced,mal_irs,units_lost,112146.62891896526,112146.62891896526,0.0,False
+NGA,announced,mal_irs,cov_drop_pp,0.04819790345312217,0.0481979034531221,1.4396671653272377e-15,False
+NGA,announced,mal_irs,cov_drop_pp_2030,0.06679340691411842,0.0667934069141184,2.0777182133647157e-16,False
+NGA,announced,mal_irs,net_loss_usd,4379299.790477784,4379299.790477784,0.0,False
+NGA,announced,mal_cm,units_lost,227592.77939068648,227592.77939068648,0.0,False
+NGA,announced,mal_cm,cov_drop_pp,0.3299118572356998,0.3299118572356998,0.0,False
+NGA,announced,mal_cm,cov_drop_pp_2030,0.4278191392795197,0.4278191392795197,0.0,False
+NGA,announced,mal_cm,net_loss_usd,9873117.79236204,9873117.79236204,0.0,False
+NGA,announced,imm,units_lost,221185.5826457603,221185.5826457603,0.0,False
+NGA,announced,imm,cov_drop_pp,2.9255594239918916,2.9255594239918916,0.0,False
+NGA,announced,imm,cov_drop_pp_2030,2.87354720432701,2.87354720432701,0.0,False
+NGA,announced,imm,net_loss_usd,19243145.690181147,19243145.690181147,0.0,False
+NGA,announced_gov25,hiv_art,units_lost,72118.91904169538,72118.91904169538,0.0,False
+NGA,announced_gov25,hiv_art,cov_drop_pp,3.6059459520847685,3.605945952084769,1.2315470496536798e-16,False
+NGA,announced_gov25,hiv_art,cov_drop_pp_2030,6.087008851330134,6.087008851330134,0.0,False
+NGA,announced_gov25,hiv_art,net_loss_usd,40984219.945775196,40984219.9457752,1.8179144575110699e-16,False
+NGA,announced_gov25,hiv_pmtct,units_lost,1076.0014192287847,1076.0014192287847,0.0,False
+NGA,announced_gov25,hiv_pmtct,cov_drop_pp,2.3671410333581893,2.3671410333581893,0.0,False
+NGA,announced_gov25,hiv_pmtct,cov_drop_pp_2030,3.576645149828031,3.576645149828031,0.0,False
+NGA,announced_gov25,hiv_pmtct,net_loss_usd,2170086.3075524485,2170086.3075524485,0.0,False
+NGA,announced_gov25,tb_ds,units_lost,36343.570782028815,36343.570782028815,0.0,False
+NGA,announced_gov25,tb_ds,cov_drop_pp,7.126190349417414,7.126190349417414,0.0,False
+NGA,announced_gov25,tb_ds,cov_drop_pp_2030,9.609719672548483,9.609719672548485,1.8485001643436738e-16,False
+NGA,announced_gov25,tb_ds,net_loss_usd,3776149.9979239004,3776149.997923901,1.2331641687002806e-16,False
+NGA,announced_gov25,tb_dr,units_lost,280.71777680236664,280.71777680236664,0.0,False
+NGA,announced_gov25,tb_dr,cov_drop_pp,3.4233875219800853,3.4233875219800853,0.0,False
+NGA,announced_gov25,tb_dr,cov_drop_pp_2030,4.616463047386675,4.616463047386675,0.0,False
+NGA,announced_gov25,tb_dr,net_loss_usd,111270.14643954326,111270.14643954326,0.0,False
+NGA,announced_gov25,mal_itn,units_lost,2839190.3735618554,2839190.3735618554,0.0,False
+NGA,announced_gov25,mal_itn,cov_drop_pp,1.2202152202795862,1.2202152202795862,0.0,False
+NGA,announced_gov25,mal_itn,cov_drop_pp_2030,1.8636011538760378,1.8636011538760375,1.1914813664029378e-16,False
+NGA,announced_gov25,mal_itn,net_loss_usd,22672604.666700184,22672604.666700184,0.0,False
+NGA,announced_gov25,mal_irs,units_lost,84109.97168922392,84109.97168922392,0.0,False
+NGA,announced_gov25,mal_irs,cov_drop_pp,0.036148427589841624,0.0361484275898416,5.758668661308952e-16,False
+NGA,announced_gov25,mal_irs,cov_drop_pp_2030,0.05009505518558882,0.0500950551855888,4.155436426729431e-16,False
+NGA,announced_gov25,mal_irs,net_loss_usd,3284474.842858339,3284474.842858339,0.0,False
+NGA,announced_gov25,mal_cm,units_lost,170694.58454301482,170694.58454301482,0.0,False
+NGA,announced_gov25,mal_cm,cov_drop_pp,0.2474338929267748,0.2474338929267748,0.0,False
+NGA,announced_gov25,mal_cm,cov_drop_pp_2030,0.32086435445963973,0.3208643544596397,1.73005042348013e-16,False
+NGA,announced_gov25,mal_cm,net_loss_usd,7404838.344271529,7404838.344271529,0.0,False
+NGA,announced_gov25,imm,units_lost,165889.18698432023,165889.18698432023,0.0,False
+NGA,announced_gov25,imm,cov_drop_pp,2.194169567993919,2.194169567993919,0.0,False
+NGA,announced_gov25,imm,cov_drop_pp_2030,2.1551604032452567,2.1551604032452567,0.0,False
+NGA,announced_gov25,imm,net_loss_usd,14432359.267635861,14432359.26763586,1.2906033689224212e-16,False
+NGA,severe,hiv_art,units_lost,266311.6648371327,266311.6648371327,0.0,False
+NGA,severe,hiv_art,cov_drop_pp,13.315583241856634,13.315583241856634,0.0,False
+NGA,severe,hiv_art,cov_drop_pp_2030,13.315583241856634,13.315583241856634,0.0,False
+NGA,severe,hiv_art,net_loss_usd,151360232.5807399,151360232.5807399,0.0,False
+NGA,severe,hiv_pmtct,units_lost,4077.004926853854,4077.004926853854,0.0,False
+NGA,severe,hiv_pmtct,cov_drop_pp,8.969175582014035,8.969175582014035,0.0,False
+NGA,severe,hiv_pmtct,cov_drop_pp_2030,8.969175582014033,8.969175582014033,0.0,False
+NGA,severe,hiv_pmtct,net_loss_usd,8222528.715557607,8222528.715557607,0.0,False
+NGA,severe,tb_ds,units_lost,139964.2048024958,139964.2048024958,0.0,False
+NGA,severe,tb_ds,cov_drop_pp,27.44396172597957,27.44396172597957,0.0,False
+NGA,severe,tb_ds,cov_drop_pp_2030,27.44396172597957,27.44396172597957,0.0,False
+NGA,severe,tb_ds,net_loss_usd,14394229.123835225,14394229.123835225,0.0,False
+NGA,severe,tb_dr,units_lost,1081.0836568512445,1081.0836568512443,2.1032014867885318e-16,False
+NGA,severe,tb_dr,cov_drop_pp,13.183947034771293,13.183947034771291,1.3473634524739015e-16,False
+NGA,severe,tb_dr,cov_drop_pp_2030,13.183947034771293,13.183947034771291,1.3473634524739015e-16,False
+NGA,severe,tb_dr,net_loss_usd,442174.6278059037,442174.6278059037,0.0,False
+NGA,severe,mal_itn,units_lost,10730692.795696056,10730692.795696056,0.0,False
+NGA,severe,mal_itn,cov_drop_pp,4.611791726042764,4.611791726042764,0.0,False
+NGA,severe,mal_itn,cov_drop_pp_2030,4.611791726042764,4.611791726042764,0.0,False
+NGA,severe,mal_itn,net_loss_usd,85690891.96065634,85690891.96065634,0.0,False
+NGA,severe,mal_irs,units_lost,324321.5148328982,324321.5148328982,0.0,False
+NGA,severe,mal_irs,cov_drop_pp,0.13938552777169458,0.1393855277716945,5.973843065204934e-16,False
+NGA,severe,mal_irs,cov_drop_pp_2030,0.13938552777169458,0.1393855277716945,5.973843065204934e-16,False
+NGA,severe,mal_irs,net_loss_usd,12664679.764751807,12664679.764751809,1.4707400296176852e-16,False
+NGA,severe,mal_cm,units_lost,676768.4366686142,676768.4366686142,0.0,False
+NGA,severe,mal_cm,cov_drop_pp,0.9810237937143467,0.9810237937143468,1.131698366276761e-16,False
+NGA,severe,mal_cm,cov_drop_pp_2030,0.9810237937143467,0.9810237937143468,1.131698366276761e-16,False
+NGA,severe,mal_cm,net_loss_usd,29358640.073162924,29358640.073162924,0.0,False
+NGA,severe,imm,units_lost,472624.59284238826,472624.59284238826,0.0,False
+NGA,severe,imm,cov_drop_pp,6.2512724159550155,6.2512724159550155,0.0,False
+NGA,severe,imm,cov_drop_pp_2030,6.2512724159550155,6.2512724159550155,0.0,False
+NGA,severe,imm,net_loss_usd,41118339.57728778,41118339.57728778,0.0,False
+HTI,baseline,hiv_art,units_lost,0.0,0.0,0.0,False
+HTI,baseline,hiv_art,cov_drop_pp,0.0,0.0,0.0,False
+HTI,baseline,hiv_art,cov_drop_pp_2030,0.0,0.0,0.0,False
+HTI,baseline,hiv_art,net_loss_usd,0.0,0.0,0.0,False
+HTI,baseline,hiv_pmtct,units_lost,0.0,0.0,0.0,False
+HTI,baseline,hiv_pmtct,cov_drop_pp,0.0,0.0,0.0,False
+HTI,baseline,hiv_pmtct,cov_drop_pp_2030,0.0,0.0,0.0,False
+HTI,baseline,hiv_pmtct,net_loss_usd,0.0,0.0,0.0,False
+HTI,baseline,tb_ds,units_lost,0.0,0.0,0.0,False
+HTI,baseline,tb_ds,cov_drop_pp,0.0,0.0,0.0,False
+HTI,baseline,tb_ds,cov_drop_pp_2030,0.0,0.0,0.0,False
+HTI,baseline,tb_ds,net_loss_usd,0.0,0.0,0.0,False
+HTI,baseline,tb_dr,units_lost,0.0,0.0,0.0,False
+HTI,baseline,tb_dr,cov_drop_pp,0.0,0.0,0.0,False
+HTI,baseline,tb_dr,cov_drop_pp_2030,0.0,0.0,0.0,False
+HTI,baseline,tb_dr,net_loss_usd,0.0,0.0,0.0,False
+HTI,baseline,mal_itn,units_lost,0.0,0.0,0.0,False
+HTI,baseline,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+HTI,baseline,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+HTI,baseline,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+HTI,baseline,mal_irs,units_lost,0.0,0.0,0.0,False
+HTI,baseline,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+HTI,baseline,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+HTI,baseline,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+HTI,baseline,mal_cm,units_lost,0.0,0.0,0.0,False
+HTI,baseline,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+HTI,baseline,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+HTI,baseline,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+HTI,baseline,imm,units_lost,0.0,0.0,0.0,False
+HTI,baseline,imm,cov_drop_pp,0.0,0.0,0.0,False
+HTI,baseline,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+HTI,baseline,imm,net_loss_usd,0.0,0.0,0.0,False
+HTI,announced,hiv_art,units_lost,79179.9581988276,79179.9581988276,0.0,False
+HTI,announced,hiv_art,cov_drop_pp,52.7866387992184,52.7866387992184,0.0,False
+HTI,announced,hiv_art,cov_drop_pp_2030,52.88766706855756,52.88766706855756,0.0,False
+HTI,announced,hiv_art,net_loss_usd,33577684.02631397,33577684.02631397,0.0,False
+HTI,announced,hiv_pmtct,units_lost,1068.6051594700207,1068.605159470021,2.1277613478489943e-16,False
+HTI,announced,hiv_pmtct,cov_drop_pp,19.737684410172125,19.737684410172125,0.0,False
+HTI,announced,hiv_pmtct,cov_drop_pp_2030,20.042894862286637,20.042894862286637,0.0,False
+HTI,announced,hiv_pmtct,net_loss_usd,315015.08480113477,315015.08480113477,0.0,False
+HTI,announced,tb_ds,units_lost,1382.998612691764,1382.998612691764,0.0,False
+HTI,announced,tb_ds,cov_drop_pp,6.5857076794845915,6.5857076794845915,0.0,False
+HTI,announced,tb_ds,cov_drop_pp_2030,6.9273437500043515,6.9273437500043515,0.0,False
+HTI,announced,tb_ds,net_loss_usd,622642.6095174344,622642.6095174344,0.0,False
+HTI,announced,tb_dr,units_lost,12.19575496200848,12.19575496200848,0.0,False
+HTI,announced,tb_dr,cov_drop_pp,1.340192852967966,1.340192852967966,0.0,False
+HTI,announced,tb_dr,cov_drop_pp_2030,1.4097158628417472,1.4097158628417472,0.0,False
+HTI,announced,tb_dr,net_loss_usd,82816.71737621371,82816.71737621371,0.0,False
+HTI,announced,mal_itn,units_lost,111645.73476558863,111645.73476558864,1.3034009099335547e-16,False
+HTI,announced,mal_itn,cov_drop_pp,1.061489494147055,1.061489494147055,0.0,False
+HTI,announced,mal_itn,cov_drop_pp_2030,1.0403176668732523,1.0403176668732523,0.0,False
+HTI,announced,mal_itn,net_loss_usd,245620.61648429502,245620.61648429505,1.1849099181214132e-16,False
+HTI,announced,mal_irs,units_lost,1433.3210051038873,1433.3210051038873,0.0,False
+HTI,announced,mal_irs,cov_drop_pp,0.013627526316634676,0.0136275263166346,5.6010042592842856e-15,False
+HTI,announced,mal_irs,cov_drop_pp_2030,0.012200588643650456,0.0122005886436504,4.5498748341251105e-15,False
+HTI,announced,mal_irs,net_loss_usd,13259.25919395223,13259.25919395223,0.0,False
+HTI,announced,mal_cm,units_lost,4471.11839408659,4471.11839408659,0.0,False
+HTI,announced,mal_cm,cov_drop_pp,2.4302023646461617,2.4302023646461617,0.0,False
+HTI,announced,mal_cm,cov_drop_pp_2030,2.3666729453666457,2.3666729453666457,0.0,False
+HTI,announced,mal_cm,net_loss_usd,136787.32336089067,136787.32336089067,0.0,False
+HTI,announced,imm,units_lost,6315.733749255579,6315.733749255579,0.0,False
+HTI,announced,imm,cov_drop_pp,2.4447655480935477,2.4447655480935477,0.0,False
+HTI,announced,imm,cov_drop_pp_2030,2.383038198703205,2.383038198703205,0.0,False
+HTI,announced,imm,net_loss_usd,549468.8361852354,549468.8361852354,0.0,False
+HTI,announced_gov25,hiv_art,units_lost,59384.968649120696,59384.96864912069,1.2252187345881776e-16,False
+HTI,announced_gov25,hiv_art,cov_drop_pp,39.589979099413796,39.58997909941379,1.7947540057444008e-16,False
+HTI,announced_gov25,hiv_art,cov_drop_pp_2030,39.66575030141817,39.66575030141817,0.0,False
+HTI,announced_gov25,hiv_art,net_loss_usd,25183263.019735474,25183263.01973547,1.479272283159851e-16,False
+HTI,announced_gov25,hiv_pmtct,units_lost,801.4538696025154,801.4538696025154,0.0,False
+HTI,announced_gov25,hiv_pmtct,cov_drop_pp,14.803263307629091,14.803263307629091,0.0,False
+HTI,announced_gov25,hiv_pmtct,cov_drop_pp_2030,15.03217114671498,15.032171146714976,2.3634068852235524e-16,False
+HTI,announced_gov25,hiv_pmtct,net_loss_usd,236261.31360085105,236261.31360085105,0.0,False
+HTI,announced_gov25,tb_ds,units_lost,1037.248959518823,1037.248959518823,0.0,False
+HTI,announced_gov25,tb_ds,cov_drop_pp,4.939280759613443,4.939280759613443,0.0,False
+HTI,announced_gov25,tb_ds,cov_drop_pp_2030,5.195507812503266,5.195507812503263,5.128536719140389e-16,False
+HTI,announced_gov25,tb_ds,net_loss_usd,466981.9571380758,466981.9571380758,0.0,False
+HTI,announced_gov25,tb_dr,units_lost,9.146816221506361,9.14681622150636,1.9420493386798448e-16,False
+HTI,announced_gov25,tb_dr,cov_drop_pp,1.0051446397259745,1.0051446397259745,0.0,False
+HTI,announced_gov25,tb_dr,cov_drop_pp_2030,1.0572868971313107,1.0572868971313103,4.200271572975982e-16,False
+HTI,announced_gov25,tb_dr,net_loss_usd,62112.53803216028,62112.53803216028,0.0,False
+HTI,announced_gov25,mal_itn,units_lost,83734.30107419146,83734.30107419146,0.0,False
+HTI,announced_gov25,mal_itn,cov_drop_pp,0.7961171206102912,0.7961171206102912,0.0,False
+HTI,announced_gov25,mal_itn,cov_drop_pp_2030,0.7802382501549392,0.7802382501549392,0.0,False
+HTI,announced_gov25,mal_itn,net_loss_usd,184215.46236322125,184215.46236322125,0.0,False
+HTI,announced_gov25,mal_irs,units_lost,1074.9907538279153,1074.9907538279151,2.1151221499680924e-16,False
+HTI,announced_gov25,mal_irs,cov_drop_pp,0.010220644737476005,0.010220644737476,5.091822053894806e-16,False
+HTI,announced_gov25,mal_irs,cov_drop_pp_2030,0.009150441482737843,0.0091504414827378,4.739452952213656e-15,False
+HTI,announced_gov25,mal_irs,net_loss_usd,9944.444395464172,9944.444395464172,0.0,False
+HTI,announced_gov25,mal_cm,units_lost,3353.3387955649423,3353.3387955649423,0.0,False
+HTI,announced_gov25,mal_cm,cov_drop_pp,1.8226517734846208,1.8226517734846208,0.0,False
+HTI,announced_gov25,mal_cm,cov_drop_pp_2030,1.775004709024984,1.775004709024984,0.0,False
+HTI,announced_gov25,mal_cm,net_loss_usd,102590.492520668,102590.492520668,0.0,False
+HTI,announced_gov25,imm,units_lost,4736.800311941684,4736.800311941684,0.0,False
+HTI,announced_gov25,imm,cov_drop_pp,1.833574161070161,1.833574161070161,0.0,False
+HTI,announced_gov25,imm,cov_drop_pp_2030,1.7872786490274042,1.7872786490274042,0.0,False
+HTI,announced_gov25,imm,net_loss_usd,412101.62713892653,412101.62713892653,0.0,False
+HTI,severe,hiv_art,units_lost,112749.24338489289,112749.24338489288,1.2906441579116301e-16,False
+HTI,severe,hiv_art,cov_drop_pp,75.16616225659526,75.16616225659526,0.0,False
+HTI,severe,hiv_art,cov_drop_pp_2030,75.16616225659526,75.16616225659526,0.0,False
+HTI,severe,hiv_art,net_loss_usd,47721855.532411896,47721855.532411896,0.0,False
+HTI,severe,hiv_pmtct,units_lost,2192.920574355098,2192.920574355098,0.0,False
+HTI,severe,hiv_pmtct,cov_drop_pp,40.50436576093343,40.50436576093343,0.0,False
+HTI,severe,hiv_pmtct,cov_drop_pp_2030,40.50436576093343,40.50436576093343,0.0,False
+HTI,severe,hiv_pmtct,net_loss_usd,646453.0463573945,646453.0463573945,0.0,False
+HTI,severe,tb_ds,units_lost,5271.175342951434,5271.175342951434,0.0,False
+HTI,severe,tb_ds,cov_drop_pp,25.100834966435396,25.100834966435396,0.0,False
+HTI,severe,tb_ds,cov_drop_pp_2030,25.100834966435396,25.100834966435396,0.0,False
+HTI,severe,tb_ds,net_loss_usd,2424506.256765993,2424506.256765993,0.0,False
+HTI,severe,tb_dr,units_lost,46.483027715621034,46.483027715621034,0.0,False
+HTI,severe,tb_dr,cov_drop_pp,5.108025023694623,5.108025023694623,0.0,False
+HTI,severe,tb_dr,cov_drop_pp_2030,5.108025023694623,5.108025023694623,0.0,False
+HTI,severe,tb_dr,net_loss_usd,225470.4698449176,225470.4698449176,0.0,False
+HTI,severe,mal_itn,units_lost,567108.4250550559,567108.4250550559,0.0,False
+HTI,severe,mal_itn,cov_drop_pp,5.391873110980376,5.391873110980376,0.0,False
+HTI,severe,mal_itn,cov_drop_pp_2030,5.391873110980376,5.391873110980376,0.0,False
+HTI,severe,mal_itn,net_loss_usd,1247638.535121123,1247638.535121123,0.0,False
+HTI,severe,mal_irs,units_lost,8501.98068150755,8501.98068150755,0.0,False
+HTI,severe,mal_irs,cov_drop_pp,0.08083392699067166,0.0808339269906716,6.867308480220674e-16,False
+HTI,severe,mal_irs,cov_drop_pp_2030,0.08083392699067166,0.0808339269906716,6.867308480220674e-16,False
+HTI,severe,mal_irs,net_loss_usd,78649.48962351425,78649.48962351425,0.0,False
+HTI,severe,mal_cm,units_lost,22885.963639047754,22885.963639047754,0.0,False
+HTI,severe,mal_cm,cov_drop_pp,12.439286561138378,12.439286561138378,0.0,False
+HTI,severe,mal_cm,cov_drop_pp_2030,12.439286561138378,12.439286561138378,0.0,False
+HTI,severe,mal_cm,net_loss_usd,700162.561756441,700162.561756441,0.0,False
+HTI,severe,imm,units_lost,15797.484312959623,15797.484312959625,1.1514424496396748e-16,False
+HTI,severe,imm,cov_drop_pp,6.1150686409831865,6.1150686409831865,0.0,False
+HTI,severe,imm,cov_drop_pp_2030,6.1150686409831865,6.1150686409831865,0.0,False
+HTI,severe,imm,net_loss_usd,1374381.1352274872,1374381.1352274872,0.0,False
+ZAF,baseline,hiv_art,units_lost,0.0,0.0,0.0,False
+ZAF,baseline,hiv_art,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,baseline,hiv_art,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,baseline,hiv_art,net_loss_usd,0.0,0.0,0.0,False
+ZAF,baseline,hiv_pmtct,units_lost,0.0,0.0,0.0,False
+ZAF,baseline,hiv_pmtct,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,baseline,hiv_pmtct,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,baseline,hiv_pmtct,net_loss_usd,0.0,0.0,0.0,False
+ZAF,baseline,tb_ds,units_lost,0.0,0.0,0.0,False
+ZAF,baseline,tb_ds,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,baseline,tb_ds,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,baseline,tb_ds,net_loss_usd,0.0,0.0,0.0,False
+ZAF,baseline,tb_dr,units_lost,0.0,0.0,0.0,False
+ZAF,baseline,tb_dr,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,baseline,tb_dr,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,baseline,tb_dr,net_loss_usd,0.0,0.0,0.0,False
+ZAF,baseline,mal_itn,units_lost,0.0,0.0,0.0,False
+ZAF,baseline,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,baseline,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,baseline,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+ZAF,baseline,mal_irs,units_lost,0.0,0.0,0.0,False
+ZAF,baseline,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,baseline,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,baseline,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+ZAF,baseline,mal_cm,units_lost,0.0,0.0,0.0,False
+ZAF,baseline,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,baseline,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,baseline,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+ZAF,baseline,imm,units_lost,0.0,0.0,0.0,False
+ZAF,baseline,imm,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,baseline,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,baseline,imm,net_loss_usd,0.0,0.0,0.0,False
+ZAF,announced,hiv_art,units_lost,530031.2535771021,530031.2535771021,0.0,False
+ZAF,announced,hiv_art,cov_drop_pp,6.974095441803975,6.974095441803975,0.0,False
+ZAF,announced,hiv_art,cov_drop_pp_2030,7.11262633064559,7.11262633064559,0.0,False
+ZAF,announced,hiv_art,net_loss_usd,195047802.1315411,195047802.1315411,0.0,False
+ZAF,announced,hiv_pmtct,units_lost,2339.6629259412907,2339.6629259412907,0.0,False
+ZAF,announced,hiv_pmtct,cov_drop_pp,0.9129501223066201,0.91295012230662,1.2160828916043248e-16,False
+ZAF,announced,hiv_pmtct,cov_drop_pp_2030,0.953390080662864,0.953390080662864,0.0,False
+ZAF,announced,hiv_pmtct,net_loss_usd,584915.7314853227,584915.7314853227,0.0,False
+ZAF,announced,tb_ds,units_lost,20345.51650674728,20345.51650674728,0.0,False
+ZAF,announced,tb_ds,cov_drop_pp,8.170890163352322,8.170890163352322,0.0,False
+ZAF,announced,tb_ds,cov_drop_pp_2030,8.479146187563844,8.479146187563844,0.0,False
+ZAF,announced,tb_ds,net_loss_usd,7688800.180707375,7688800.180707375,0.0,False
+ZAF,announced,tb_dr,units_lost,726.3258850612364,726.3258850612364,0.0,False
+ZAF,announced,tb_dr,cov_drop_pp,5.188042036151695,5.188042036151695,0.0,False
+ZAF,announced,tb_dr,cov_drop_pp_2030,5.383766758860517,5.383766758860517,0.0,False
+ZAF,announced,tb_dr,net_loss_usd,4845226.467005184,4845226.467005184,0.0,False
+ZAF,announced,mal_itn,units_lost,0.0,0.0,0.0,False
+ZAF,announced,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,announced,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,announced,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+ZAF,announced,mal_irs,units_lost,58.78858794877668,58.78858794877668,0.0,False
+ZAF,announced,mal_irs,cov_drop_pp,0.0009184686427025547,0.0009184686427025,5.949445299785348e-14,False
+ZAF,announced,mal_irs,cov_drop_pp_2030,0.0008170239233807148,0.0008170239233807,1.8180091595836882e-14,False
+ZAF,announced,mal_irs,net_loss_usd,499.7029975646016,499.7029975646016,0.0,False
+ZAF,announced,mal_cm,units_lost,0.0,0.0,0.0,False
+ZAF,announced,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,announced,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,announced,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+ZAF,announced,imm,units_lost,0.0,0.0,0.0,False
+ZAF,announced,imm,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,announced,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,announced,imm,net_loss_usd,0.0,0.0,0.0,False
+ZAF,announced_gov25,hiv_art,units_lost,397523.44018282654,397523.44018282654,0.0,False
+ZAF,announced_gov25,hiv_art,cov_drop_pp,5.230571581352981,5.230571581352981,0.0,False
+ZAF,announced_gov25,hiv_art,cov_drop_pp_2030,5.334469747984191,5.334469747984191,0.0,False
+ZAF,announced_gov25,hiv_art,net_loss_usd,146285851.59865585,146285851.59865585,0.0,False
+ZAF,announced_gov25,hiv_pmtct,units_lost,1754.7471944559682,1754.7471944559682,0.0,False
+ZAF,announced_gov25,hiv_pmtct,cov_drop_pp,0.6847125917299651,0.6847125917299651,0.0,False
+ZAF,announced_gov25,hiv_pmtct,cov_drop_pp_2030,0.715042560497148,0.715042560497148,0.0,False
+ZAF,announced_gov25,hiv_pmtct,net_loss_usd,438686.79861399205,438686.79861399205,0.0,False
+ZAF,announced_gov25,tb_ds,units_lost,15259.13738006046,15259.137380060463,2.384131367639144e-16,False
+ZAF,announced_gov25,tb_ds,cov_drop_pp,6.128167622514241,6.128167622514242,1.4493376722220382e-16,False
+ZAF,announced_gov25,tb_ds,cov_drop_pp_2030,6.359359640672882,6.359359640672883,1.3966475712736185e-16,False
+ZAF,announced_gov25,tb_ds,net_loss_usd,5766600.135530532,5766600.135530532,0.0,False
+ZAF,announced_gov25,tb_dr,units_lost,544.7444137959274,544.7444137959274,0.0,False
+ZAF,announced_gov25,tb_dr,cov_drop_pp,3.8910315271137716,3.891031527113771,1.1413148589404315e-16,False
+ZAF,announced_gov25,tb_dr,cov_drop_pp_2030,4.037825069145388,4.037825069145389,2.1996456124041788e-16,False
+ZAF,announced_gov25,tb_dr,net_loss_usd,3633919.8502538875,3633919.850253887,1.281429713633352e-16,False
+ZAF,announced_gov25,mal_itn,units_lost,0.0,0.0,0.0,False
+ZAF,announced_gov25,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,announced_gov25,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,announced_gov25,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+ZAF,announced_gov25,mal_irs,units_lost,44.09144096158251,44.09144096158251,0.0,False
+ZAF,announced_gov25,mal_irs,cov_drop_pp,0.000688851482026916,0.0006888514820269,2.3136731721387466e-14,False
+ZAF,announced_gov25,mal_irs,cov_drop_pp_2030,0.0006127679425355361,0.0006127679425355,5.891942093833267e-14,False
+ZAF,announced_gov25,mal_irs,net_loss_usd,374.7772481734513,374.7772481734513,0.0,False
+ZAF,announced_gov25,mal_cm,units_lost,0.0,0.0,0.0,False
+ZAF,announced_gov25,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,announced_gov25,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,announced_gov25,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+ZAF,announced_gov25,imm,units_lost,0.0,0.0,0.0,False
+ZAF,announced_gov25,imm,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,announced_gov25,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,announced_gov25,imm,net_loss_usd,0.0,0.0,0.0,False
+ZAF,severe,hiv_art,units_lost,557336.1289083275,557336.1289083275,0.0,False
+ZAF,severe,hiv_art,cov_drop_pp,7.3333701172148364,7.3333701172148364,0.0,False
+ZAF,severe,hiv_art,cov_drop_pp_2030,7.3333701172148364,7.3333701172148364,0.0,False
+ZAF,severe,hiv_art,net_loss_usd,204392211.02491763,204392211.02491763,0.0,False
+ZAF,severe,hiv_pmtct,units_lost,4070.221197760927,4070.221197760927,0.0,False
+ZAF,severe,hiv_pmtct,cov_drop_pp,1.588224055315941,1.588224055315941,0.0,False
+ZAF,severe,hiv_pmtct,cov_drop_pp_2030,1.588224055315941,1.588224055315941,0.0,False
+ZAF,severe,hiv_pmtct,net_loss_usd,1017555.2994402318,1017555.2994402318,0.0,False
+ZAF,severe,tb_ds,units_lost,27333.319241727942,27333.319241727942,0.0,False
+ZAF,severe,tb_ds,cov_drop_pp,10.977236643264234,10.977236643264234,0.0,False
+ZAF,severe,tb_ds,cov_drop_pp_2030,10.977236643264233,10.977236643264233,0.0,False
+ZAF,severe,tb_ds,net_loss_usd,11448626.75650493,11448626.75650493,0.0,False
+ZAF,severe,tb_dr,units_lost,975.7873329647571,975.7873329647572,1.1650780234684815e-16,False
+ZAF,severe,tb_dr,cov_drop_pp,6.969909521176845,6.969909521176845,0.0,False
+ZAF,severe,tb_dr,cov_drop_pp_2030,6.969909521176845,6.969909521176845,0.0,False
+ZAF,severe,tb_dr,net_loss_usd,6323907.421883509,6323907.421883509,0.0,False
+ZAF,severe,mal_itn,units_lost,0.0,0.0,0.0,False
+ZAF,severe,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,severe,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,severe,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+ZAF,severe,mal_irs,units_lost,0.0,0.0,0.0,False
+ZAF,severe,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,severe,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,severe,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+ZAF,severe,mal_cm,units_lost,0.0,0.0,0.0,False
+ZAF,severe,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,severe,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,severe,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+ZAF,severe,imm,units_lost,0.0,0.0,0.0,False
+ZAF,severe,imm,cov_drop_pp,0.0,0.0,0.0,False
+ZAF,severe,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+ZAF,severe,imm,net_loss_usd,0.0,0.0,0.0,False
+PAN,baseline,hiv_art,units_lost,0.0,0.0,0.0,False
+PAN,baseline,hiv_art,cov_drop_pp,0.0,0.0,0.0,False
+PAN,baseline,hiv_art,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,baseline,hiv_art,net_loss_usd,0.0,0.0,0.0,False
+PAN,baseline,hiv_pmtct,units_lost,0.0,0.0,0.0,False
+PAN,baseline,hiv_pmtct,cov_drop_pp,0.0,0.0,0.0,False
+PAN,baseline,hiv_pmtct,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,baseline,hiv_pmtct,net_loss_usd,0.0,0.0,0.0,False
+PAN,baseline,tb_ds,units_lost,0.0,0.0,0.0,False
+PAN,baseline,tb_ds,cov_drop_pp,0.0,0.0,0.0,False
+PAN,baseline,tb_ds,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,baseline,tb_ds,net_loss_usd,0.0,0.0,0.0,False
+PAN,baseline,tb_dr,units_lost,0.0,0.0,0.0,False
+PAN,baseline,tb_dr,cov_drop_pp,0.0,0.0,0.0,False
+PAN,baseline,tb_dr,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,baseline,tb_dr,net_loss_usd,0.0,0.0,0.0,False
+PAN,baseline,mal_itn,units_lost,0.0,0.0,0.0,False
+PAN,baseline,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+PAN,baseline,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,baseline,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+PAN,baseline,mal_irs,units_lost,0.0,0.0,0.0,False
+PAN,baseline,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+PAN,baseline,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,baseline,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+PAN,baseline,mal_cm,units_lost,0.0,0.0,0.0,False
+PAN,baseline,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+PAN,baseline,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,baseline,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+PAN,baseline,imm,units_lost,0.0,0.0,0.0,False
+PAN,baseline,imm,cov_drop_pp,0.0,0.0,0.0,False
+PAN,baseline,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,baseline,imm,net_loss_usd,0.0,0.0,0.0,False
+PAN,announced,hiv_art,units_lost,1984.1562216654008,1984.1562216654008,0.0,False
+PAN,announced,hiv_art,cov_drop_pp,6.012594611107276,6.012594611107276,0.0,False
+PAN,announced,hiv_art,cov_drop_pp_2030,6.339973009567823,6.339973009567823,0.0,False
+PAN,announced,hiv_art,net_loss_usd,641983.391430455,641983.391430455,0.0,False
+PAN,announced,hiv_pmtct,units_lost,50.3657247901792,50.3657247901792,0.0,False
+PAN,announced,hiv_pmtct,cov_drop_pp,20.510928647584294,20.510928647584297,1.7321076679865137e-16,False
+PAN,announced,hiv_pmtct,cov_drop_pp_2030,21.627723543282094,21.627723543282094,0.0,False
+PAN,announced,hiv_pmtct,net_loss_usd,39133.2043778332,39133.2043778332,0.0,False
+PAN,announced,tb_ds,units_lost,163.18199003881097,163.18199003881097,0.0,False
+PAN,announced,tb_ds,cov_drop_pp,5.82792821567182,5.82792821567182,0.0,False
+PAN,announced,tb_ds,cov_drop_pp_2030,5.82792821567182,5.82792821567182,0.0,False
+PAN,announced,tb_ds,net_loss_usd,1373.1969057926453,1373.196905792645,1.6557980467629002e-16,False
+PAN,announced,tb_dr,units_lost,3.8146439229851916,3.814643922985192,1.1641694973787637e-16,False
+PAN,announced,tb_dr,cov_drop_pp,3.405932074093921,3.405932074093921,0.0,False
+PAN,announced,tb_dr,cov_drop_pp_2030,3.405932074093921,3.405932074093921,0.0,False
+PAN,announced,tb_dr,net_loss_usd,385.97359745697884,385.9735974569789,1.4727281667794352e-16,False
+PAN,announced,mal_itn,units_lost,0.0,0.0,0.0,False
+PAN,announced,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+PAN,announced,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,announced,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+PAN,announced,mal_irs,units_lost,0.0,0.0,0.0,False
+PAN,announced,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+PAN,announced,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,announced,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+PAN,announced,mal_cm,units_lost,0.0,0.0,0.0,False
+PAN,announced,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+PAN,announced,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,announced,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+PAN,announced,imm,units_lost,38.29613894177169,38.29613894177169,0.0,False
+PAN,announced,imm,cov_drop_pp,0.05344990234756162,0.0534499023475616,3.8946154805596835e-16,False
+PAN,announced,imm,cov_drop_pp_2030,0.0724768385142209,0.0724768385142209,0.0,False
+PAN,announced,imm,net_loss_usd,3331.764087934137,3331.764087934137,0.0,False
+PAN,announced_gov25,hiv_art,units_lost,1488.117166249051,1488.117166249051,0.0,False
+PAN,announced_gov25,hiv_art,cov_drop_pp,4.509445958330457,4.509445958330457,0.0,False
+PAN,announced_gov25,hiv_art,cov_drop_pp_2030,4.7549797571758665,4.7549797571758665,0.0,False
+PAN,announced_gov25,hiv_art,net_loss_usd,481487.5435728412,481487.5435728412,0.0,False
+PAN,announced_gov25,hiv_pmtct,units_lost,37.7742935926344,37.7742935926344,0.0,False
+PAN,announced_gov25,hiv_pmtct,cov_drop_pp,15.383196485688218,15.383196485688218,0.0,False
+PAN,announced_gov25,hiv_pmtct,cov_drop_pp_2030,16.22079265746157,16.22079265746157,0.0,False
+PAN,announced_gov25,hiv_pmtct,net_loss_usd,29349.9032833749,29349.903283374908,2.4790397242313415e-16,False
+PAN,announced_gov25,tb_ds,units_lost,122.38649252910822,122.38649252910822,0.0,False
+PAN,announced_gov25,tb_ds,cov_drop_pp,4.370946161753865,4.370946161753865,0.0,False
+PAN,announced_gov25,tb_ds,cov_drop_pp_2030,4.3709461617538645,4.3709461617538645,0.0,False
+PAN,announced_gov25,tb_ds,net_loss_usd,1029.897679344484,1029.897679344484,0.0,False
+PAN,announced_gov25,tb_dr,units_lost,2.860982942238893,2.860982942238893,0.0,False
+PAN,announced_gov25,tb_dr,cov_drop_pp,2.55444905557044,2.55444905557044,0.0,False
+PAN,announced_gov25,tb_dr,cov_drop_pp_2030,2.55444905557044,2.55444905557044,0.0,False
+PAN,announced_gov25,tb_dr,net_loss_usd,289.4801980927341,289.4801980927341,0.0,False
+PAN,announced_gov25,mal_itn,units_lost,0.0,0.0,0.0,False
+PAN,announced_gov25,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+PAN,announced_gov25,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,announced_gov25,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+PAN,announced_gov25,mal_irs,units_lost,0.0,0.0,0.0,False
+PAN,announced_gov25,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+PAN,announced_gov25,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,announced_gov25,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+PAN,announced_gov25,mal_cm,units_lost,0.0,0.0,0.0,False
+PAN,announced_gov25,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+PAN,announced_gov25,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,announced_gov25,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+PAN,announced_gov25,imm,units_lost,28.722104206328765,28.722104206328765,0.0,False
+PAN,announced_gov25,imm,cov_drop_pp,0.040087426760671216,0.0400874267606712,3.461880427164163e-16,False
+PAN,announced_gov25,imm,cov_drop_pp_2030,0.054357628885665685,0.0543576288856656,1.5318314752475248e-15,False
+PAN,announced_gov25,imm,net_loss_usd,2498.823065950603,2498.823065950603,0.0,False
+PAN,severe,hiv_art,units_lost,4831.070193053645,4831.070193053645,0.0,False
+PAN,severe,hiv_art,cov_drop_pp,14.639606645617107,14.639606645617109,1.2133910988189473e-16,False
+PAN,severe,hiv_art,cov_drop_pp_2030,14.639606645617107,14.639606645617109,1.2133910988189473e-16,False
+PAN,severe,hiv_art,net_loss_usd,1563116.2470523347,1563116.2470523347,0.0,False
+PAN,severe,hiv_pmtct,units_lost,122.63165023424767,122.63165023424769,1.1588243889776262e-16,False
+PAN,severe,hiv_pmtct,cov_drop_pp,49.94049104562123,49.94049104562123,0.0,False
+PAN,severe,hiv_pmtct,cov_drop_pp_2030,49.94049104562123,49.94049104562123,0.0,False
+PAN,severe,hiv_pmtct,net_loss_usd,95282.44558774862,95282.44558774862,0.0,False
+PAN,severe,tb_ds,units_lost,0.0,0.0,0.0,False
+PAN,severe,tb_ds,cov_drop_pp,0.0,0.0,0.0,False
+PAN,severe,tb_ds,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,severe,tb_ds,net_loss_usd,0.0,0.0,0.0,False
+PAN,severe,tb_dr,units_lost,0.0,0.0,0.0,False
+PAN,severe,tb_dr,cov_drop_pp,0.0,0.0,0.0,False
+PAN,severe,tb_dr,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,severe,tb_dr,net_loss_usd,0.0,0.0,0.0,False
+PAN,severe,mal_itn,units_lost,0.0,0.0,0.0,False
+PAN,severe,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+PAN,severe,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,severe,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+PAN,severe,mal_irs,units_lost,0.0,0.0,0.0,False
+PAN,severe,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+PAN,severe,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,severe,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+PAN,severe,mal_cm,units_lost,0.0,0.0,0.0,False
+PAN,severe,mal_cm,cov_drop_pp,0.0,0.0,0.0,False
+PAN,severe,mal_cm,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,severe,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+PAN,severe,imm,units_lost,0.0,0.0,0.0,False
+PAN,severe,imm,cov_drop_pp,0.0,0.0,0.0,False
+PAN,severe,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+PAN,severe,imm,net_loss_usd,0.0,0.0,0.0,False
+IRQ,baseline,hiv_art,units_lost,0.0,0.0,0.0,False
+IRQ,baseline,hiv_art,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,baseline,hiv_art,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,baseline,hiv_art,net_loss_usd,0.0,0.0,0.0,False
+IRQ,baseline,hiv_pmtct,units_lost,0.0,0.0,0.0,False
+IRQ,baseline,hiv_pmtct,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,baseline,hiv_pmtct,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,baseline,hiv_pmtct,net_loss_usd,0.0,0.0,0.0,False
+IRQ,baseline,tb_ds,units_lost,0.0,0.0,0.0,False
+IRQ,baseline,tb_ds,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,baseline,tb_ds,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,baseline,tb_ds,net_loss_usd,0.0,0.0,0.0,False
+IRQ,baseline,tb_dr,units_lost,0.0,0.0,0.0,False
+IRQ,baseline,tb_dr,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,baseline,tb_dr,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,baseline,tb_dr,net_loss_usd,0.0,0.0,0.0,False
+IRQ,baseline,mal_itn,units_lost,0.0,0.0,0.0,False
+IRQ,baseline,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,baseline,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,baseline,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+IRQ,baseline,mal_irs,units_lost,0.0,0.0,0.0,False
+IRQ,baseline,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,baseline,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,baseline,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+IRQ,baseline,mal_cm,units_lost,0.0,0.0,0.0,False
+IRQ,baseline,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+IRQ,baseline,imm,units_lost,0.0,0.0,0.0,False
+IRQ,baseline,imm,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,baseline,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,baseline,imm,net_loss_usd,0.0,0.0,0.0,False
+IRQ,announced,hiv_art,units_lost,1.4032398109607749,1.4032398109607749,0.0,False
+IRQ,announced,hiv_art,cov_drop_pp,0.005079201776283055,0.005079201776283,1.092910927273315e-14,False
+IRQ,announced,hiv_art,cov_drop_pp_2030,0.005079201776283055,0.005079201776283,1.092910927273315e-14,False
+IRQ,announced,hiv_art,net_loss_usd,345.7024066013422,345.7024066013422,0.0,False
+IRQ,announced,hiv_pmtct,units_lost,0.07793848076201199,0.0779384807620119,1.0683647670929685e-15,False
+IRQ,announced,hiv_pmtct,cov_drop_pp,0.005754389216387662,0.0057543892163876,1.0701862714082348e-14,False
+IRQ,announced,hiv_pmtct,cov_drop_pp_2030,0.005754389216387662,0.0057543892163876,1.0701862714082348e-14,False
+IRQ,announced,hiv_pmtct,net_loss_usd,19.484620190502998,19.484620190503,1.823342535838666e-16,False
+IRQ,announced,tb_ds,units_lost,5.3336166812027015,5.3336166812027015,0.0,False
+IRQ,announced,tb_ds,cov_drop_pp,0.05442466001227246,0.0544246600122724,1.1474586174921977e-15,False
+IRQ,announced,tb_ds,cov_drop_pp_2030,0.05442466001227246,0.0544246600122724,1.1474586174921977e-15,False
+IRQ,announced,tb_ds,net_loss_usd,7240.15276466893,7240.15276466893,0.0,False
+IRQ,announced,tb_dr,units_lost,0.09977854335583257,0.0997785433558325,6.954294651467884e-16,False
+IRQ,announced,tb_dr,cov_drop_pp,0.03218662688897834,0.0321866268889783,1.2934988051730229e-15,False
+IRQ,announced,tb_dr,cov_drop_pp_2030,0.03218662688897834,0.0321866268889783,1.2934988051730229e-15,False
+IRQ,announced,tb_dr,net_loss_usd,3144.911888298709,3144.911888298709,0.0,False
+IRQ,announced,mal_itn,units_lost,0.0,0.0,0.0,False
+IRQ,announced,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,announced,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,announced,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+IRQ,announced,mal_irs,units_lost,0.0,0.0,0.0,False
+IRQ,announced,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,announced,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,announced,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+IRQ,announced,mal_cm,units_lost,0.0,0.0,0.0,False
+IRQ,announced,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+IRQ,announced,imm,units_lost,492.12574334945765,492.1257433494577,1.155058836668977e-16,False
+IRQ,announced,imm,cov_drop_pp,0.041785078428417936,0.0417850784284179,8.303076319210762e-16,False
+IRQ,announced,imm,cov_drop_pp_2030,0.0373227961005873,0.0373227961005873,0.0,False
+IRQ,announced,imm,net_loss_usd,42814.93967140281,42814.93967140281,0.0,False
+IRQ,announced_gov25,hiv_art,units_lost,1.052429858220581,1.052429858220581,0.0,False
+IRQ,announced_gov25,hiv_art,cov_drop_pp,0.0038094013322122916,0.0038094013322122,2.40212714223614e-14,False
+IRQ,announced_gov25,hiv_art,cov_drop_pp_2030,0.0038094013322122916,0.0038094013322122,2.40212714223614e-14,False
+IRQ,announced_gov25,hiv_art,net_loss_usd,259.2768049510066,259.2768049510066,0.0,False
+IRQ,announced_gov25,hiv_pmtct,units_lost,0.058453860571508996,0.0584538605715089,1.6619007488112841e-15,False
+IRQ,announced_gov25,hiv_pmtct,cov_drop_pp,0.004315791912290747,0.0043157919122907,1.0852593174844069e-14,False
+IRQ,announced_gov25,hiv_pmtct,cov_drop_pp_2030,0.004315791912290747,0.0043157919122907,1.0852593174844069e-14,False
+IRQ,announced_gov25,hiv_pmtct,net_loss_usd,14.61346514287725,14.61346514287725,0.0,False
+IRQ,announced_gov25,tb_ds,units_lost,4.000212510902026,4.000212510902026,0.0,False
+IRQ,announced_gov25,tb_ds,cov_drop_pp,0.04081849500920435,0.0408184950092043,1.1899570848067234e-15,False
+IRQ,announced_gov25,tb_ds,cov_drop_pp_2030,0.04081849500920435,0.0408184950092043,1.1899570848067234e-15,False
+IRQ,announced_gov25,tb_ds,net_loss_usd,5430.114573501698,5430.114573501698,0.0,False
+IRQ,announced_gov25,tb_dr,units_lost,0.07483390751687441,0.0748339075168744,1.8544785737247696e-16,False
+IRQ,announced_gov25,tb_dr,cov_drop_pp,0.024139970166733752,0.0241399701667337,2.1558313419550382e-15,False
+IRQ,announced_gov25,tb_dr,cov_drop_pp_2030,0.024139970166733752,0.0241399701667337,2.1558313419550382e-15,False
+IRQ,announced_gov25,tb_dr,net_loss_usd,2358.683916224032,2358.6839162240317,1.927970711796177e-16,False
+IRQ,announced_gov25,mal_itn,units_lost,0.0,0.0,0.0,False
+IRQ,announced_gov25,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,announced_gov25,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,announced_gov25,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+IRQ,announced_gov25,mal_irs,units_lost,0.0,0.0,0.0,False
+IRQ,announced_gov25,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,announced_gov25,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,announced_gov25,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+IRQ,announced_gov25,mal_cm,units_lost,0.0,0.0,0.0,False
+IRQ,announced_gov25,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+IRQ,announced_gov25,imm,units_lost,369.0943075120931,369.0943075120931,0.0,False
+IRQ,announced_gov25,imm,cov_drop_pp,0.03133880882131344,0.0313388088213134,1.1070768425614355e-15,False
+IRQ,announced_gov25,imm,cov_drop_pp_2030,0.027992097075440474,0.0279920970754404,2.602819852855895e-15,False
+IRQ,announced_gov25,imm,net_loss_usd,32111.20475355211,32111.20475355211,0.0,False
+IRQ,severe,hiv_art,units_lost,0.0,0.0,0.0,False
+IRQ,severe,hiv_art,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,severe,hiv_art,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,severe,hiv_art,net_loss_usd,0.0,0.0,0.0,False
+IRQ,severe,hiv_pmtct,units_lost,0.0,0.0,0.0,False
+IRQ,severe,hiv_pmtct,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,severe,hiv_pmtct,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,severe,hiv_pmtct,net_loss_usd,0.0,0.0,0.0,False
+IRQ,severe,tb_ds,units_lost,0.0,0.0,0.0,False
+IRQ,severe,tb_ds,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,severe,tb_ds,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,severe,tb_ds,net_loss_usd,0.0,0.0,0.0,False
+IRQ,severe,tb_dr,units_lost,0.0,0.0,0.0,False
+IRQ,severe,tb_dr,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,severe,tb_dr,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,severe,tb_dr,net_loss_usd,0.0,0.0,0.0,False
+IRQ,severe,mal_itn,units_lost,0.0,0.0,0.0,False
+IRQ,severe,mal_itn,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,severe,mal_itn,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,severe,mal_itn,net_loss_usd,0.0,0.0,0.0,False
+IRQ,severe,mal_irs,units_lost,0.0,0.0,0.0,False
+IRQ,severe,mal_irs,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,severe,mal_irs,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,severe,mal_irs,net_loss_usd,0.0,0.0,0.0,False
+IRQ,severe,mal_cm,units_lost,0.0,0.0,0.0,False
+IRQ,severe,mal_cm,net_loss_usd,0.0,0.0,0.0,False
+IRQ,severe,imm,units_lost,0.0,0.0,0.0,False
+IRQ,severe,imm,cov_drop_pp,0.0,0.0,0.0,False
+IRQ,severe,imm,cov_drop_pp_2030,0.0,0.0,0.0,False
+IRQ,severe,imm,net_loss_usd,0.0,0.0,0.0,False
