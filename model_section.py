@@ -380,7 +380,9 @@ def _preset_options(preset, ci, iso3, country_name, key):
                                                for c in ("Bilateral & NGO Cut %", "Via Multilaterals Cut %")})
             opts["custom_direct"] = dict(zip(ed["Donor"], ed["Bilateral & NGO Cut %"]))
             opts["custom_multi"] = dict(zip(ed["Donor"], ed["Via Multilaterals Cut %"]))
-            opts["custom_chan"] = {ch: st.slider(f"{ch} Channel Cut (%)", 0, 100, 0, 5, key=f"{key}_ch_{ch}",
+            for ch in ["Global Fund", "Gavi", "WHO", "UNICEF"]:
+                th.init_state(f"{key}_ch_{ch}", 0)
+            opts["custom_chan"] = {ch: st.slider(f"{ch} Channel Cut (%)", 0, 100, step=5, key=f"{key}_ch_{ch}",
                                                  help="Hits every donor's money through this channel "
                                                       "(e.g. a replenishment shortfall).")
                                    for ch in ["Global Fund", "Gavi", "WHO", "UNICEF"]}
@@ -680,7 +682,8 @@ def _controls(iso3, country_name, I) -> dict:
                           + backfill_regression_text(I["reg"])))]
             theta = 0.0
             if mode == "custom":
-                theta = st.slider("Share of Lost Aid Replaced (%)", 0, 100, 25, 5, key="m_theta") / 100
+                th.init_state("m_theta", 25)
+                theta = st.slider("Share of Lost Aid Replaced (%)", 0, 100, step=5, key="m_theta") / 100
             if mode != "gradual":
                 st.session_state["gov_panel_on"] = False
             if mode == "gradual":
@@ -695,7 +698,8 @@ def _controls(iso3, country_name, I) -> dict:
                                         help="How hard can the health budget be pushed? Capacity = government health "
                                              "spending x (that growth rate minus the country's typical growth) x a "
                                              "debt-stress factor, every year.")]
-            cap = st.checkbox("Cap Replacement at Fiscal Space", value=False, key="m_cap",   # off unless ticked
+            th.init_state("m_cap", False)                                                     # off unless ticked
+            cap = st.checkbox("Cap Replacement at Fiscal Space", key="m_cap",
                               disabled=(mode in ("none", "max")))
             abuja = taxup = False
             if SHOW_GOV_OPTIONS:
@@ -729,23 +733,26 @@ def _controls(iso3, country_name, I) -> dict:
             trend = scn.DEFAULT_MORTALITY_TREND          # no setting: the dashboard shows coverage, not deaths
             st.divider()
             cmp = None
-            if st.toggle("Compare with a Second Scenario", value=False, key="m_compare"):
+            th.init_state("m_compare", False)
+            if st.toggle("Compare with a Second Scenario", key="m_compare"):
                 options_b = ["Same as Scenario A"] + [p for p in scn.UI_PRESETS if p in scn.PRECOMPUTED_PRESETS
                                                       and (p != MOU or group == scn.MOU_GROUP_A)]
-                pb = st.selectbox("Donor Scenario (B)", options_b, index=0, key="mb_preset",
+                th.init_state("mb_preset", options_b[0], valid=options_b)
+                pb = st.selectbox("Donor Scenario (B)", options_b, key="mb_preset",
                                   format_func=lambda p: title_case(scn.display_name(p)))
                 if pb == "Same as Scenario A":
                     preset_b, opts_b = preset, opts
                 else:
                     preset_b = pb
                     opts_b = _preset_options(preset_b, ci, iso3, country_name, "mb")
-                mode_b = GOV_MODES[st.radio("Government Response (B)", list(GOV_MODES),
-                                            index=list(GOV_MODES).index("As much as fiscal space allows"), key="mb_mode",
+                th.init_state("mb_mode", "As much as fiscal space allows", valid=GOV_MODES)
+                th.init_state("mb_alloc", LIVES_FIRST, valid=ALLOCS)
+                mode_b = GOV_MODES[st.radio("Government Response (B)", list(GOV_MODES), key="mb_mode",
                                             format_func=title_case)]
-                theta_b = st.slider("Share of Lost Aid Replaced (B, %)", 0, 100, 25, 5, key="mb_theta") / 100 \
+                th.init_state("mb_theta", 25)
+                theta_b = st.slider("Share of Lost Aid Replaced (B, %)", 0, 100, step=5, key="mb_theta") / 100 \
                     if mode_b == "custom" else 0.0
-                alloc_b = ALLOCS[st.radio("Where Replacement Money Goes (B)", list(ALLOCS),
-                                          index=list(ALLOCS).index(LIVES_FIRST), key="mb_alloc",
+                alloc_b = ALLOCS[st.radio("Where Replacement Money Goes (B)", list(ALLOCS), key="mb_alloc",
                                           format_func=title_case, disabled=(mode_b == "none"))]
                 st.caption("Scenario B uses Scenario A's fiscal-space ceiling and model parameters.")
                 cmp = {"preset": preset_b, "opts": opts_b, "fiscal_t": (mode_b, theta_b, True, alloc_b, ceiling)}

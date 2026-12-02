@@ -362,7 +362,8 @@ def _budget_section():
     default_y = both[0] if both else years_all[0]
     ycol, _ = st.columns([1, 3])
     with ycol:
-        yr4 = st.selectbox("Year", years_all, index=years_all.index(default_y), key=f"c4_year_{iso}")
+        th.init_state(f"c4_year_{iso}", default_y, valid=years_all)
+        yr4 = st.selectbox("Year", years_all, key=f"c4_year_{iso}")
     where = f"{iso} {int(yr4)}"
     extra = ms.budget_sliders(iso, country_name)
 
@@ -666,9 +667,11 @@ else:
             if pa != "All program areas":
                 value_col, metric_label = pa, f"{HFA_LABELS[hfa]}: {pas[pa]}"
     with c3, st.popover("Channel Settings", icon=":material/tune:", width="stretch"):
+        th.init_state("c1_ngo", list(DEFAULT_NONGOV_CHANNELS))
+        st.session_state["c1_ngo"] = [c for c in st.session_state["c1_ngo"] if c in CHANNEL_LABELS]
         nongov = st.multiselect(
             "Channels Drawn as NGO / Foundation (Lighter Shade)",
-            options=list(CHANNEL_LABELS), default=DEFAULT_NONGOV_CHANNELS, key="c1_ngo",
+            options=list(CHANNEL_LABELS), key="c1_ngo",
             format_func=lambda c: title_case(f"{CHANNEL_LABELS[c]} ({c})"),
             help="Neither the OECD nor IHME records whether a government knew about a flow. "
                  "The channel that delivered the money is used as a proxy.",
