@@ -856,7 +856,7 @@ else:
 
 
 # =========================================================================== #
-# SECTION 4 - the model: funding cut -> fiscal response -> coverage -> lives
+# SECTION 4 - the model: funding cut -> fiscal response -> coverage
 # =========================================================================== #
 _imf = {}
 _mac4 = load_macro(crow["iso3"]) if any(MACRO_DIR.glob("*.csv")) else None
