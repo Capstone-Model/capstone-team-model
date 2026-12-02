@@ -88,6 +88,88 @@ The model code (health_model.py), data and the Reallocation tab are identical on
 
 ## Needs Nick's decision
 
+### D1: The deck's "reallocation prevents 38-48% of coverage loss" is not what the current model gives
+- Where: slides 6, 23, 31 of the WHO deck; Reallocation tab (`views/5_Allocation.py`), which still reports deaths and lives saved (kept on purpose, per Nick on 2 Dec).
+- Issue: on OECD data (team plan, reallocation alone, no new money) the equal-weight average coverage loss across the 8 services rises from 3.2 to 3.7 points (TB treatment 6.1 -> 15.6 points lost); pooled over everyone in need it falls 72% (0.68 -> 0.19 points, mostly bednets); by disease, HIV, malaria and vaccines improve and TB gets much worse. No measure gives 38% or 48%.
+- Why it matters: WHO asked for coverage, not lives; the deck's coverage percentages will be checked against the dashboard.
+- Options: A) re-state the slides by disease ("HIV 6.3 -> 2.7 pts, malaria 0.9 -> 0.2, vaccines 1.5 -> 0.9, TB 4.3 -> 11.2") / B) quote the pooled figure (-72%) with its definition / C) keep the slides and say they come from the earlier v7 analysis.
+- Recommendation: A; it is accurate and the TB trade-off is the kind of nuance WHO economists respect.
+- Suggested branches: COVERAGE-ONLY (deck + Reallocation tab text, if it is switched to coverage later)
+- DECISION: ____
+- BRANCHES: ____
+
+### D2: US aid decline is a single projection, not a range of scenarios
+- Where: Donor Scenario "Announced donor cuts" (`scenarios.py` PRESETS, the workbook rules); Dashboard headline.
+- Issue: the dashboard offers one announced projection (e.g. US bilateral aid in countries without an MOU keeps 25%) plus Custom. The wording is conditional ("If donors cut aid as announced, Kenya would lose ..."), but there is no low/high US path, although slide 7 says the total cut ranges 24-44% depending on disbursement.
+- Why it matters: WHO asked for the US decline to be shown as uncertain scenarios, not a fixed sunset.
+- Options: A) add US low / central / high presets (e.g. US keeps 50% / 25% / 0% outside MOUs) / B) keep one preset but add a one-line note under the headline that it is the central projection and give the 24-44% range / C) no change.
+- Recommendation: B for Thursday (text only, no model change); A afterwards.
+- Suggested branches: BOTH
+- DECISION: ____
+- BRANCHES: ____
+
+### D3: How the "Average Coverage Drop" headline weights services
+- Where: `model_section.py` `coverage_summary` (headline card 3 and the table's Total row), coverage branch only.
+- Issue: each service counts equally, so a tiny service can dominate. Cambodia ranks #1 of 71 (18.6 points) with aid only 8% of government health spending, because malaria treatment (765 cases) loses 46 points and PMTCT 38 points. Across all countries the average still tracks aid dependence (rank correlation 0.66 with aid / GGHE-D).
+- Why it matters: a WHO economist comparing countries will ask why Cambodia looks worst.
+- Options: A) keep equal weights (as slide 23 does) / B) weight by people in need (bednets dominate; drops look small) / C) show the largest service drop as the headline and the average underneath / D) average by disease first (HIV, TB, malaria, vaccines), then across diseases.
+- Recommendation: D; it matches the "differs across diseases" message and stops 3 malaria lines outweighing 1 vaccine line.
+- Suggested branches: COVERAGE-ONLY
+- DECISION: ____
+- BRANCHES: ____
+
+### D4: HIV prevention row reports infections averted (an outcome beyond coverage)
+- Where: "What Each Service Loses" table, HIV Prevention row ("$8K per infection averted", "1.7K" a year).
+- Issue: every other row stops at coverage; this row's unit is infections averted, an epidemiological endpoint. It has no coverage measure ("No Single Target Group").
+- Options: A) keep / B) keep the money columns and show "Not Modelled" for people and coverage / C) drop the row into Other Aid.
+- Recommendation: B; keeps the money reconciling and the endpoint at coverage.
+- Suggested branches: COVERAGE-ONLY
+- DECISION: ____
+- BRANCHES: ____
+
+### D5: Financial protection (out-of-pocket spending) is shown but not modelled
+- Where: Dashboard "Money Spent on Health" chart (GHED out-of-pocket share, 2015-2023); the model (`health_model.py`) has no OOP or catastrophic-spending step.
+- Issue: WHO asked for financial protection in the model. Today OOP is context only; a cut never moves OOP. Debt servicing IS wired in: interest as % of revenue (World Bank WDI / IMF WEO) scales fiscal capacity through the debt-stress factor (see D6).
+- Options: A) say clearly on the slide that OOP is context, not modelled / B) add a simple OOP pass-through (share of lost services people pay for themselves) as a labelled assumption / C) add a GHED-based catastrophic-spending indicator per country (context).
+- Recommendation: A now; C after Thursday.
+- Suggested branches: BOTH
+- DECISION: ____
+- BRANCHES: ____
+
+### D6: Debt-stress thresholds (10% / 40% of revenue, floor 0.25) have no source
+- Where: `health_model.py:520` `fiscal_space`; also stated in the fiscal panel tooltip.
+- Issue: labelled assumptions (SPEC and DATA_SOURCES already say "unsourced"); they change fiscal capacity in about 38 countries. Only matters for the optional "cap at fiscal space" / fiscal-space ceiling settings, not default results.
+- Options: A) keep, label as assumption / B) anchor to the IMF-World Bank LIC-DSF interest-to-revenue benchmarks / C) drop the factor.
+- Recommendation: A for Thursday, B later.
+- Suggested branches: BOTH
+- DECISION: ____
+- BRANCHES: ____
+
+### D7: Where IHME is still used
+- Where: (1) the Aid Data Source toggle (OECD default; IHME optional, every page); (2) the split of OECD disease money into service lines (ART vs PMTCT vs prevention, etc.) uses the IHME programme-area mix, because OECD has no programme detail (`announcement_model/workbook_inputs.py`); (3) the hidden Validation page regressions; (4) the Gavi shortfall slider note ("US$2.06B in IHME's data", preset not offered in the UI); (5) the GBD-2019 HIV death share (Validation only); (6) the legacy test inputs (`model_data/dah_lines.csv`). Spending, growth, GDP, health share and the replacement regression no longer use IHME.
+- Options: A) keep the toggle / B) hide the IHME toggle for the WHO presentation (one line in `app.py`) / C) also replace the programme-mix split with Global Fund GC7 module shares.
+- Recommendation: B for the presentation; C later.
+- Suggested branches: BOTH
+- DECISION: ____
+- BRANCHES: ____
+
+### D8: Panama's ART cost uses the old fallback rule
+- Where: `model_data/country_inputs.csv` (PAN has no `art_cost_full` or `art_site_cost`); `health_model.unit_costs`.
+- Issue: Panama was added after the ART cost build, so its cost per patient-year is the legacy ARVs + income-scaled non-ARV x markup (about US$360), not the GHCC / observed / PEPFAR rule used for the other 70 countries.
+- Options: A) rerun `batch34_inputs.py --art` (and the PEPFAR floor) for Panama / B) keep and note it.
+- Recommendation: A (changes Panama's HIV numbers only).
+- Suggested branches: BOTH
+- DECISION: ____
+- BRANCHES: ____
+
+### D9: Defaults with no stated source
+- Where: "Share of Lost Aid Replaced" default 25% (`model_section.py:687`), gradual increase default 0.5 points a year (`paths_ui.py:27`), dose-response chart's 100 draws vs 400 elsewhere (`model_section.py:142`).
+- Options: A) keep and say "illustrative default" in the tooltip / B) tie 25% to the historical replacement estimate (θ = 0.30 from the GHED regression).
+- Recommendation: A.
+- Suggested branches: BOTH
+- DECISION: ____
+- BRANCHES: ____
+
 ## Checked and OK
 
 ## Remaining risks / open questions
