@@ -771,6 +771,13 @@ else:
 # =========================================================================== #
 st.subheader("Where the Aid Is Spent")
 
+# IHME for this chart only: the OECD workbook splits aid by health area for 2023 alone, so the years and the program
+# areas come from IHME (WHO GHED disease accounts cover about half the countries, mostly 2016-2019). Every other
+# aid chart follows the OECD data source.
+_aid3 = load_country(crow["dah_file"]) if pd.notna(crow["dah_file"]) else None
+AID3_NOTE = ("IHME Development Assistance for Health database (1990-2026 release); constant 2023 US$. IHME is used "
+             "for this chart only: the OECD data split aid by health area for 2023 alone.")
+
 # Fixed focus-area colors; the four smallest focus areas are grouped as "All other" (breakdown in the hover)
 FOCUS_COLORS = {"hiv": th.DISEASE_COLORS["HIV"], "tb": th.DISEASE_COLORS["TB"], "mal": th.DISEASE_COLORS["Malaria"],
                 "nch": th.DISEASE_COLORS["Immunization"], "rmh": th.PINK, "swap_hss_total": th.AMBER}
@@ -781,22 +788,18 @@ OTHER_PA = "Other"                                 # inside one focus area: IHME
 MAX_PROGRAM_AREAS = 6                              # inside one focus area: the largest 6, then "Other"
 PA_SHADES = (1.0, 0.8, 0.64, 0.5, 0.38, 0.28)      # opacity of the focus area's color, darkest = largest
 
-if _aid is None:
-    st.info(f"{country_name} is not a recipient in the {AID_DB}, so there is no category breakdown to show.")
+if _aid3 is None:
+    st.info(f"{country_name} is not a recipient in the IHME DAH database, so there is no category breakdown to show.")
 else:
-    df3 = _aid
+    df3 = _aid3
     e1, e2, e3 = st.columns([2, 2, 2], vertical_alignment="bottom")
     with e1:
         view3 = st.radio("Show As", ["US$ total", "Share of total (%)"], horizontal=True, key="c3b_view",
                          label_visibility="collapsed",
                          format_func=title_case)
-    if AID_OECD:                         # the OECD workbook has health areas only (no program areas), for 2023
-        brk = "all"
-        df3 = df3[df3["year"] == 2023]
-    else:
-        with e2:
-            brk = st.selectbox("Break Down", ["all"] + HFAS_WITH_PROGRAM_AREAS, key="c3b_brk",
-                               format_func=lambda k: "All Focus Areas" if k == "all" else title_case(HFA_LABELS[k]))
+    with e2:
+        brk = st.selectbox("Break Down", ["all"] + HFAS_WITH_PROGRAM_AREAS, key="c3b_brk",
+                           format_func=lambda k: "All Focus Areas" if k == "all" else title_case(HFA_LABELS[k]))
     data_end = int(df3.loc[df3["dah_23"] != 0, "year"].max()) if (df3["dah_23"] != 0).any() else YEAR_MIN
 
     groups = []                     # (label, color, {column: member label}), bottom of the stack first
@@ -818,7 +821,7 @@ else:
 
     members = [c for _, _, m in groups for c in m if c in df3.columns]
     byyr = df3.groupby("year")[members].sum() / 1e3                  # thousands of US$ -> millions
-    byyr = byyr.reindex([data_end] if AID_OECD else range(YEAR_MIN, data_end + 1))   # aid data stop at the last year
+    byyr = byyr.reindex(range(YEAR_MIN, data_end + 1))          # aid data stop at the last year
     gy = pd.DataFrame({lab: byyr[[c for c in m if c in byyr.columns]].sum(axis=1, min_count=1)
                        for lab, _, m in groups}, index=byyr.index)
     gy = gy.loc[:, gy.fillna(0).abs().sum() > 0]                     # drop categories with nothing
@@ -847,15 +850,12 @@ else:
             title=dict(text=th.title_sub("Health Aid by What It Pays For",
                                          "All focus areas" if brk == "all" else f"Inside {HFA_LABELS[brk]}")),
             barmode="stack", height=560, margin=dict(l=10, r=10, t=50, b=10),
-            xaxis=(dict(type="category", tickangle=0, title="") if AID_OECD else th.year_axis(YEAR_MIN, data_end)),
+            xaxis=th.year_axis(YEAR_MIN, data_end),
             yaxis=dict(title=("% of health aid" if share else f"US$ {name3} (constant 2023)"),
                        rangemode="tozero", automargin=True, **({"range": [0, 100]} if share else {})),
-            bargap=0.5 if AID_OECD else 0.15, hovermode="closest",
+            bargap=0.15, hovermode="closest",
         )
-        chart(fig4, labels=True, source=AID_NOTE,
-              note=("OECD: 2023, by the sector each flow is reported under; the OECD records Global Fund TB/HIV "
-                    "grants under HIV (the model re-splits them with the Global Fund's own budgets)."
-                    if AID_OECD else None))
+        chart(fig4, labels=True, source=AID3_NOTE)
 
 
 # =========================================================================== #
