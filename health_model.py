@@ -1944,14 +1944,23 @@ def gov_add_from_points(points, gov_spend_usd: float) -> np.ndarray:
     return np.clip(_path(points, 0.0), 0, None) / 100 * (gov_spend_usd if gov_spend_usd == gov_spend_usd else 0.0)
 
 
-def break_even_share(iso3, scenario, fiscal, inputs, cut_path=None, tol: float = 1e-4):
+def break_even_share(iso3, scenario, fiscal, inputs, cut_path=None, tol: float = 1e-4, lost_t=None):
     """Smallest constant yearly increase s in health's share of government spending (percentage points per year,
     cumulative: s in 2026, 2s in 2027, ...) that keeps the net gap <= 0 in every year of the cut path, on top of the
     government response in `fiscal`; capped so the share never passes the Abuja 15% target. Found by bisection.
     Returns 0.0 if there is no gap, None if it can't be reached by 15% (or the budget data are missing).
+    lost_t: the aid lost each year to keep pace with, when it is not the model's HIV, TB, malaria and vaccine aid
+    (the Dashboard passes all health aid lost under Announced donor cuts, as in its fiscal panel); the government
+    response is applied to it by the same rule.
     Feeds: the break-even line in the funding-path panel."""
     hb = health_budget(iso3, inputs)
     G_t, R_t = _money_by_year(iso3, scenario, fiscal, inputs, cut_path)
+    if lost_t is not None:
+        G_t = np.clip(np.asarray(lost_t, dtype=float), 0.0, None)
+        cap = fiscal_space(inputs["ci"].loc[iso3] if iso3 in inputs["ci"].index else pd.Series(dtype=float),
+                           fiscal.effort)["capacity"]
+        want = {"none": 0.0 * G_t, "gradual": 0.0 * G_t, "custom": fiscal.theta * G_t, "max": G_t}[fiscal.mode]
+        R_t = np.maximum(np.minimum(want, cap) if (fiscal.cap_to_space or fiscal.mode == "max") else want, 0.0)
     gap = G_t - R_t
     if (gap <= 1e-6).all():
         return 0.0

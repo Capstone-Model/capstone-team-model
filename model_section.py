@@ -118,12 +118,14 @@ def _run(iso3, sc_key, fiscal_t, ptab_json, trend=True, n_draws=400, cut_path=No
 
 
 @st.cache_data(show_spinner=False, max_entries=64)
-def _break_even_c(src, iso3, sc_key, fiscal_t, cut_path):
-    return hm.break_even_share(iso3, scn.scenario_from_key(sc_key), hm.Fiscal(*fiscal_t), _inputs_for(src), cut_path)
+def _break_even_c(src, iso3, sc_key, fiscal_t, cut_path, lost_t=None):
+    return hm.break_even_share(iso3, scn.scenario_from_key(sc_key), hm.Fiscal(*fiscal_t), _inputs_for(src), cut_path,
+                               lost_t=lost_t)
 
 
-def _break_even(iso3, sc_key, fiscal_t, cut_path):
-    return _break_even_c(source(), iso3=iso3, sc_key=sc_key, fiscal_t=fiscal_t, cut_path=cut_path)
+def _break_even(iso3, sc_key, fiscal_t, cut_path, lost_t=None):
+    return _break_even_c(source(), iso3=iso3, sc_key=sc_key, fiscal_t=fiscal_t, cut_path=cut_path,
+                         lost_t=None if lost_t is None else tuple(float(x) for x in lost_t))
 
 
 def run_ctl(iso3, sk, ctl, **kw):
@@ -737,14 +739,18 @@ def gov_response_controls(iso3: str, country_name: str, ctl: dict, sk: str):
                           "treatment, vaccines, ART) before anything else.")
         if mode == "gradual":
             st.divider()
+            res = run_ctl(iso3, sk, ctl)
+            # the same aid lost as the fiscal-space chart below (all health aid under Announced donor cuts)
+            fa = fiscal_aid(iso3, ctl, res).get("all_aid")
             paths_ui.year_panel(iso3, country_name, scn.build_scenario(ctl["preset"], ctl["opts"], I["ci"]),
                                 hm.Fiscal(*ctl["fiscal_t"]), I, ctl["budget"], gov=True, room=ctl["room"],
-                                schedule=ctl["schedule"], cut=ctl["cut_path"])
-            res = run_ctl(iso3, sk, ctl)
+                                schedule=ctl["schedule"], cut=ctl["cut_path"],
+                                money=None if fa is None else (fa["gap"], fa["resp"]))
             base = _run(iso3, sk, scn.DEFAULT_FISCAL, ctl["ptab_json"], ctl["trend"])      # sudden cut, no response
-            be = _break_even(iso3, sk, ctl["fiscal_t"], ctl["cut_path"])
+            be = _break_even(iso3, sk, ctl["fiscal_t"], ctl["cut_path"], None if fa is None else fa["gap"])
             paths_ui.outcome_panel(country_name, ctl["shape"], response_phrase(ctl), res, people_lost(base),
-                                   people_lost(res), be, ctl["budget"], num, round_words)
+                                   people_lost(res), be, ctl["budget"], num, round_words,
+                                   gap_t=None if fa is None else fa["gap"] - fa["filled"])
 
 
 def _controls(iso3, country_name, I) -> dict:
@@ -1371,27 +1377,14 @@ def _country_results(iso3, country_name, ctl, sk, imf):
                  + RANGE_TIP)
     st.subheader("What Each Service Loses", help=_esc(" ".join(notes)))
     st.html(_service_table_html(rows, country_name, T, {b: float(B.loc[b, "gains_usd"]) for b in hm.BUCKETS}))
-    ovc = show[show["line"] == "hiv_ovc"]
     all_aid = ap is not None and ap["all"]
-    # two short lines on the page; the full explanation is the tooltip
-    full = ("Aid Lost here covers only HIV, TB, malaria and vaccine aid, the aid the model turns into services and "
-            "deaths"
-            + (f"; the fiscal panel below counts all health aid lost under "
-               f"{title_case(scn.display_name(scn.ANNOUNCED))}, so its figures are larger" if all_aid else "")
-            + ". Other Aid is money the model does not link to services or deaths: support for orphans and vulnerable "
-            "children" + (f" ({money(ovc['net_loss_usd'].sum())} a year lost)" if len(ovc) else "")
-            + f" and the {1 - float(ptab.loc['hss_service_share', 'central']):.0%} of lost systems money (labs, staff, "
-            "monitoring, supply chain) that does not cut services. The deaths range is for the total, so it is "
-            "narrower than adding the rows' ranges.")
-    short = ("Aid Lost covers only HIV, TB, malaria and vaccine aid"
-             + ("; the fiscal panel below counts all health aid." if all_aid else ".")
-             + "<br>Other Aid is orphan support and systems money the model does not link to services or deaths.")
-    st.markdown(f"<div class='ed-cap' title='{html.escape(full, quote=True)}'>{short}{th.help_icon()}</div>"
-                .replace("$", "&#36;"), unsafe_allow_html=True)
+    st.markdown("<div class='ed-cap'>Aid Lost covers only HIV, TB, malaria and vaccine aid"
+                + ("; the fiscal panel below counts all health aid." if all_aid else ".") + "</div>",
+                unsafe_allow_html=True)
 
     # ------------------------------ fiscal space ------------------------------ #
-    _fiscal_panel(with_all_aid(res, ap["lost"], fiscal_t) if ap is not None and ap["all"] else res,
-                  country_name, imf, fiscal_t, controls=lambda: gov_response_controls(iso3, country_name, ctl, sk))
+    _fiscal_panel(fiscal_aid(iso3, ctl, res), country_name, imf, fiscal_t,
+                  controls=lambda: gov_response_controls(iso3, country_name, ctl, sk))
     return res
 
 
@@ -2072,7 +2065,15 @@ def with_all_aid(res: dict, lost_t, fiscal_t) -> dict:
     resp = np.minimum(want, capacity) if (cap_on or mode == "max") else want
     extra = res["years"]["gov_add_usd"].to_numpy(dtype=float)
     filled = np.minimum(np.maximum(resp, 0.0) + extra, g)
-    return {**res, "all_aid": {"gap": g, "filled": filled}}
+    return {**res, "all_aid": {"gap": g, "filled": filled, "resp": np.maximum(resp, 0.0)}}
+
+
+def fiscal_aid(iso3: str, ctl: dict, res: dict) -> dict:
+    """The run as the government-response section shows it: under Announced donor cuts, where the workbook covers the
+    country, the gap is all health aid lost (as in the headline), else the model's HIV, TB, malaria and vaccine aid.
+    The budget-increase chart, its sentence and break-even and the fiscal-space chart all use this (2 Dec 2026)."""
+    ap = announced_path(iso3) if ctl["preset"] == scn.ANNOUNCED else None
+    return with_all_aid(res, ap["lost"], ctl["fiscal_t"]) if ap is not None and ap["all"] else res
 
 
 def fiscal_gap_values(res) -> tuple:
@@ -2219,7 +2220,7 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
 # --------------------------------------------------------------------------- #
 WHO_MALARIA_DEATHS_2024 = 610_000      # WHO World Malaria Report 2025: estimated malaria deaths worldwide in 2024
 DATA_YEARS = [   # (input, column holding each country's year or None, fixed years, source, column holding the source)
-    ("Aid baseline (what a scenario cuts)", None, "2023", "OECD CRS or IHME DAH (data source toggle)", None),
+    ("Aid baseline (what a scenario cuts)", None, "2023", "OECD CRS (the Dashboard's aid source; IHME DAH on the Reallocation page)", None),
     ("Government health spending", "ghes_2023_year", None, "WHO Global Health Expenditure Database", None),
     ("Health share of government spending", "health_share_year", None, "WHO Global Health Expenditure Database",
      None),
