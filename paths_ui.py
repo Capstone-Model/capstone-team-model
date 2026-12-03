@@ -156,11 +156,13 @@ def gradual_controls(room: float):
 # Chart + sliders
 # --------------------------------------------------------------------------- #
 def year_panel(iso3, country_name, scenario, fiscal, I, budget: dict, *, gov: bool, room: float = 0.0,
-               schedule=None, cut=None, pts=None):
+               schedule=None, cut=None, pts=None, money=None):
     """One chart (2026-2030) with a row of per-year sliders under it. Two uses, kept apart on the page:
     gov=False: how funding changes (red aid-cut sliders, in the scenario bar); returns (cut_path 0-1, pts).
     gov=True: a gradual government budget increase (blue sliders, in the government response section); the cut path
     is given. pts: the extra points per year (the blue sliders' values), used for the shading in both.
+    money: (aid lost, government response) by year, when the panel compares against another aid measure than the
+    model's HIV, TB, malaria and vaccine aid (all health aid under Announced donor cuts, as the fiscal panel does).
     schedule: an America First MOU schedule (yearly US bilateral cuts). It is applied by the scenario itself, so there
     are no cut sliders, the funding path stays at 100% and the chart shows the schedule as written."""
     chart_slot = st.container()
@@ -200,7 +202,8 @@ def year_panel(iso3, country_name, scenario, fiscal, I, budget: dict, *, gov: bo
         shown = list(schedule)
 
     gov_usd = hm.gov_add_from_points(pts, budget["gov_spend_usd"])
-    G_t, R_t = hm._money_by_year(iso3, scenario, fiscal, I, cut)
+    G_t, R_t = (np.asarray(money[0], float), np.asarray(money[1], float)) if money is not None \
+        else hm._money_by_year(iso3, scenario, fiscal, I, cut)
     with chart_slot:
         _chart(shown, pts, G_t, R_t, gov_usd, gov, None if schedule is None
                else "Aid Cut (Announced)" if scenario.announcement else "US Bilateral Aid Cut (MOU)", show_cut=not gov)
@@ -257,7 +260,7 @@ PATH_PHRASE = {"Sudden (default)": "With a sudden cut", "Linear phase-out": "Pha
 
 
 def outcome_panel(country_name, shape, response_phrase, res, base_people, people, break_even, budget, num,
-                  round_words):
+                  round_words, gap_t=None):
     """Benchmark line, one sentence and the caption."""
     share, p90 = budget["share_pct"], budget["p90_rise_pp"]
     if share == share:
@@ -268,7 +271,7 @@ def outcome_panel(country_name, shape, response_phrase, res, base_people, people
     kept = base_people - people
     # (the four outcome pills were removed, 2 Dec 2026: the sentence below carries the result)
     yrs = res["years"]
-    keeps = [g <= 1e-6 for g in yrs["gap_usd"]]
+    keeps = [g <= 1e-6 for g in (yrs["gap_usd"] if gap_t is None else gap_t)]     # gap_t: the aid measure shown
     if all(keeps):
         pace = "keeps pace every year"
     elif not any(keeps):
