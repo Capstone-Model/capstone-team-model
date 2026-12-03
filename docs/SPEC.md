@@ -34,7 +34,7 @@ readers who want to check it; nothing here requires reading the code.
 |---|---|
 | `model_data/sources/<ihme\|oecd>/dah_lines.csv` | **What the dashboard runs on.** Baseline aid in 2023, US$, from the selected projection workbook (IHME or OECD toggle): `iso3, src_grp, chan_grp, usd, line, bucket`, plus each cell's own yearly cuts `cut_2026` .. `cut_2030`, `known_cut_*`, `mou_pred_cut_*` (`announcement_model/workbook_inputs.py`) |
 | `model_data/sources/<ihme\|oecd>/announcement_cuts.csv` | All health areas, every workbook recipient, by country x donor group x channel group: `base_kusd` (2023) and the same cut columns. Feeds the money headline, known vs predicted chart and phase-out by funder |
-| `model_data/sources/<ihme\|oecd>/all_countries_*.csv`, `allocation/*.csv` | Precomputed All Countries and Reallocation results for that source |
+| `model_data/sources/<ihme\|oecd>/all_countries_*.csv` | Precomputed All Countries results for that source (Reallocation: `model_data/allocation/`) |
 | `model_data/dah_lines.csv` | Legacy baseline (average of 2021-2023, IHME), kept for the tests: `iso3, src_grp, chan_grp, usd, line, bucket`. One row = country x donor group x channel group x line |
 | `model_data/country_inputs.csv` | One row per country (`iso3`) |
 | `model_data/ihme_trend.csv` | IHME 2025 / 2021-23 ratio: `src_grp, chan_grp, bucket, ratio` |
@@ -608,32 +608,29 @@ Validation page, which also uses them, is out of the navigation on chipmunk).
 
 ## 11. Allocation model (Reallocation page)
 
-`allocation_model.py` rebuilds the team workbook `ALLOCATION MODEL/Allocation_model_CostPerLife_Need.xlsx` in Python
-from its raw data sheets (Data_Aid, Data_Tax, Data_KS, Data_HealthHist, Data_Need, Assumptions; no formula value is
-read, since the workbook was saved without them) and writes `model_data/allocation/`. Per country i, US$ millions a
-year, 82 countries:
+`allocation_model.py` reads the team workbook `ALLOCATION MODEL/Allocation_model_v7_modelled_aid.xlsx` (values, not
+formulas: Yearly_Results, Allocation, Need, Efficiency, Capacity, Targeting, Assumptions), checks it against this
+dashboard and writes `model_data/allocation/`. Per country i and year t, US$ millions a year, 65 countries (the 82 in
+the workbook less the 17 with no HIV, TB, malaria or immunization aid):
 
-- capacity = new tax revenue (tax workbook, 2027-30 average; else the Tax Calc gain ramped at 1.22 pp of GDP a year)
-  x health share of government spending + room x best 4-year rise in health share (own 2000-2023 history, else the
-  median) x government spending x 0.625 (phased 2027-30). Room = clip((K&S score - 48.8) / (63.9 - 48.8), 0, 1); 0
-  with no score or no health-share data.
-- need = DAH-adjusted need index (team disease-burden model); outside that model, the median of the country's
-  capstone need tier (all-country median if none). Need discount = 1 / (1 + k_need x need), k_need = 4.
-- lives per US$1M = this engine, every HIV/TB/malaria/immunization line cut 10%, no replacement, central values:
-  sum over diseases of (disease share of aid) x (deaths 2026-2030 / US$1M of yearly aid lost). Efficiency = lives per
-  US$1M / the highest; countries not in the dashboard take their income-group mean. Efficiency discount =
-  1 / (1 + k_eff x efficiency), k_eff = 4.
-- cut = min(aid 2023, lambda x capacity x need discount x efficiency discount), lambda solved (breakpoint method) so
-  the cuts add up to sum(aid 2023) - sum(OECD 2026 projection) = US$4,716m; model 2026 aid = aid 2023 - cut.
-- rules: k_need, k_eff = (4, 4) team plan, (0, 4), (4, 0), (0, 0) capacity only.
-- scenarios, 65 countries in both the workbook and the dashboard: `run_country` with the country's cut rate on every
-  cell (projected cut / 2023 aid for Red and Yellow, model cut / 2023 aid for Blue and Green) and
-  `Fiscal(custom, theta, cap_to_space=False, pro_rata, p75)`, theta = 0 (Red, Blue), min(capacity, cut) / cut
-  (Yellow, Green); 400 draws, seed 7.
-- coverage = sum(need x (cov0 - drop)) / sum(need) over countries with the service; ranges = 2.5th-97.5th percentile
-  of the all-country total (or difference) draw by draw; need thirds = `pd.qcut(need, 3)`.
+- pool = HIV, TB, malaria and immunization aid only: this dashboard's IHME aid cells (2023), and each year's total the
+  dashboard's announced-donor-cuts projection (checked cell sums equal the workbook's to 1e-6).
+- capacity_t = (new tax revenue at the post-shift health share + Kharas & Sarkar room x own best 4-year rise in health
+  share x government spending x phase-in) x the share of the whole health budget spent on the four diseases; 2026
+  uses 2027 capacity to share the cut but has no new money.
+- need discount = 1 / (1 + 8 x need); efficiency discount = 1 / (1 + 8 x efficiency), efficiency = lives saved per
+  US$1M (the workbook's dashboard values) / the highest.
+- cut_t = min(0.7 x aid 2023, lambda_t x capacity_t x need discount x efficiency discount), lambda_t solved so each
+  year's cuts add up to that year's projected cut. Re-solved here by bisection; it must equal the workbook's plan to
+  US$1e-4m.
+- targeting: within a country, each year's cut is taken from the disease with the fewest lives per US$1M first (the
+  workbook's Targeting order), each disease's cells cut evenly up to 100% before the next.
+- scenarios: `run_country` on IHME inputs, 400 draws, seed 7. Red and Yellow: the Announced donor cuts preset. Blue
+  and Green: a scenario whose `cuts_by_year` gives each disease's yearly cut share. Yellow and Green add
+  `gov_add_usd` = min(capacity_t, cut_t) each year (none in 2026) with `Fiscal(mode="gradual")`.
+- page money is the 2026-2030 yearly average; deaths are the 2026-2030 total; need thirds = `pd.qcut(need, 3)`.
 
-On the engine committed when the workbook was made this reproduces the team's results PDF exactly (deaths 898,897 /
-199,893 / 0 / 506,894, every coverage, unit, range and rule value). The page shows results on the current engine.
-`prepare_model.py --precompute-only` refreshes these files; `tests/test_allocation.py` fails if they are stale.
+On the engine of 1 Dec 2026 the workbook gives 1,260,382 / 611,649 / 546,248 / 170,999 extra deaths (Red / Blue /
+Yellow / Green); the current engine is within 1% of each. `prepare_model.py --precompute-only` refreshes these files
+(with the IHME source); `tests/test_allocation.py` fails if they are stale.
 

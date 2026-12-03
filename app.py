@@ -37,15 +37,20 @@ st.session_state["data_source"] = st.session_state["data_source"]     # keep the
 
 pg = st.navigation([st.Page(path, title=title, icon=icon, default=(i == 0))
                     for i, (path, title, icon) in enumerate(th.PAGES)], position="top")
+# the Reallocation page always runs on IHME aid (the allocation workbook's own base), whatever the source above
+_bar_src = "ihme" if pg.url_path == "Allocation" else st.session_state["data_source"]
 with st.container(key="src_bar"):
     _c1, _c2 = st.columns([1, 2.6], vertical_alignment="center")
     with _c1:
-        if SHOW_SOURCE_TOGGLE:
+        if _bar_src != st.session_state["data_source"]:
+            st.markdown(f"**Aid data:** {hm.SOURCES[_bar_src]}")
+        elif SHOW_SOURCE_TOGGLE:
             # a radio styled as a two-button switch (theme.py, .st-key-src_bar): Streamlit's test harness can drive it
             st.radio("Aid Data Source", list(hm.SOURCES), format_func=hm.SOURCES.get, key="data_source",
                      horizontal=True)
         else:
             st.markdown(f"**Aid data:** {hm.SOURCES[st.session_state['data_source']]}")
     with _c2:
-        st.caption(SRC_NOTES[st.session_state["data_source"]])
+        st.caption(SRC_NOTES[_bar_src] + (" This page uses IHME aid, the base of the team's allocation model."
+                                          if _bar_src != st.session_state["data_source"] else ""))
 pg.run()
