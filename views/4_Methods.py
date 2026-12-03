@@ -39,7 +39,7 @@ TH_C, TH_LO, TH_HI = hm.theta_historical(REG)
 N_COUNTRIES = len(names)
 N_MOD = {s: len(set(ms._inputs_for(s)["lines"].iso3)) for s in hm.SOURCES}   # model countries per aid source
 IMM_DPC_MED = float(I["ci"].loc[I["ci"].index.isin(set(I["lines"].iso3)), "imm_dpc"].median())  # VIMC, model countries
-FACT_YEAR = 2026                             # the header GDP / population year (views/1_Dashboard.py)
+FACT_YEAR = 2023                             # the header GDP / population year (views/1_Dashboard.py)
 _ln = I["lines"].groupby(["iso3", "line"])["usd"].sum().unstack(fill_value=0.0)
 _care = (_ln.get("hiv_care_ct", 0.0) / (_ln.get("hiv_art", 0.0) + _ln.get("hiv_care_ct", 0.0))).dropna()
 CARE_SH = {"med": _care.median(), "min": _care.min(), "max": _care.max()}   # testing and care / (ART + testing and care), 2023 aid
@@ -129,9 +129,9 @@ with tabs[0]:
       at 2023 exchange rates. OECD-source aid (constant 2024 US$) is divided by 1.02. In the projection workbooks, nominal
       announcements (US MOUs, Global Fund allocations, Gavi pledges, UK, Australian and Dutch budgets) are deflated
       at 2% a year before cut ratios are computed (workbook *Settings* sheet).
-    - **GDP.** The header shows IMF World Economic Outlook (WEO) GDP for {FACT_YEAR} in current US$ (an IMF
-      projection; latest earlier year if missing). In *Revenue and Spending*, GDP is in constant 2023 US$: the 2023
-      WEO value, moved to other years with the WEO's own real GDP growth (formula below).
+    - **GDP.** One GDP everywhere: IMF World Economic Outlook (WEO), constant 2023 US$. The header and the fiscal
+      panel show 2023; in *Revenue and Spending*, other years are the 2023 WEO value moved with the WEO's own real GDP
+      growth (formula below).
     - **Study costs** are brought to 2023 US$ with the US CPI-U from each study's cost year (x{hm.CPI_U[2023] / hm.CPI_U[2018]:.3f}
       from 2018; x{hm.CPI_U[2023] / hm.CPI_U[2014]:.3f} from 2014).
     - Displayed amounts are rounded ($1.2M, $3.4B); calculations use unrounded values.
@@ -169,8 +169,8 @@ with tabs[1]:
     |---|---|---|
     | Region | World Bank region (most common value recorded with the country) | World Bank regional classification |
     | Income | World Bank income group; if missing, GDP per person < $1,150 low, < $4,500 lower-middle, else upper-middle | World Bank (Gapminder mirror) |
-    | GDP | {FACT_YEAR} (IMF projection), current US$; latest earlier year if missing | IMF WEO |
-    | Population | Same rule | IMF WEO |
+    | GDP | 2023, constant 2023 US$ (the GDP used everywhere on the Dashboard); latest earlier year if missing | IMF WEO |
+    | Population | 2023 (as in the per-person health spending chart); IMF WEO if missing | WHO GHED |
 
     A locator map shows the country within its World Bank region.
     """)
@@ -209,6 +209,7 @@ with tabs[1]:
     | Size of each side | IMF WEO | general-government revenue, expenditure and net lending/borrowing (% of GDP); gross debt (% of GDP) |
     | Revenue mix | IMF World Revenue Longitudinal Data (WoRLD) | revenue by type (% of GDP) |
     | Spending mix | IMF Government Finance Statistics, COFOG | spending by function (% of outlays) |
+    | Health | WHO GHED | government health spending (GGHE-D), constant 2023 US$, as everywhere else on the Dashboard |
 
     **Treemap.**
 
@@ -223,6 +224,9 @@ with tabs[1]:
     4. Interest on public debt is its own box. If COFOG shares overshoot 100% by the interest share, interest is
        removed from General Public Services; any other deviation over 0.5 points is rescaled to 100%.
     5. US$ = share of GDP x GDP (constant 2023 US$). Without WEO totals, each side uses its own file's total.
+    6. Health is WHO GHED government health spending, not COFOG health (one box, "Health (WHO GHED)"): COFOG can miss
+       much of it (Kenya 2023: 0.6% of GDP in COFOG, 2.0% in GHED, where counties run most health services). The
+       other functions and the grey box are scaled down in proportion, so the side still adds up to the WEO total.
 
     **Budget sliders.** *Health Share of Government Spending* (s₀ → s₁) adds (s₁ - s₀) x government spending, where
     government spending = government health spending 2023 (WHO GHED) ÷ s₀. *Tax Revenue* (t₀ → t₁, % of GDP; WoRLD,
@@ -289,7 +293,7 @@ with tabs[1]:
     | Service Coverage, Year by Year | One panel per service with a coverage figure, largest drop first: coverage now and each year 2026-2030 on a common 0-100% axis, with the start and 2030 values and the drop in points labelled; cost per person in the subtitle. Baseline coverage: UNAIDS/WHO 2025 (HIV), WHO 2024 (TB), Malaria Atlas Project 2025 (malaria), WUENIC (DTP3) |
     | What Each Service Loses | Per service line: donor aid now (2023); aid lost a year after replacement (2026-2030 average); cost per person; people-equivalents losing the service a year (5-year total underneath, except HIV treatment, where mostly the same people stay off ART); coverage now → 2030 (the Total row: services averaged within each disease, then the diseases equally). HIV testing & care has no row (its effect is counted under HIV treatment). An **Other Aid** row (HIV testing & care money, orphan support, and systems money not converted to services) and a **Total** row reconcile the table with the headline |
     | Government replacement sentence | People-equivalents kept by the replacement, compared with no replacement (shown when the government replaces money) |
-    | Can [Country] Replace the Lost Aid? | Pills: government health spending 2023 (WHO GHED, GGHE-D); average yearly gross aid lost ÷ government health spending 2023; the same ÷ government revenue (GDP x World Bank WDI revenue excluding grants, % of GDP; IMF revenue file if missing); health share of government spending (*Funding Paths*). Chart: averages a year 2026-2030 (and 2030 when different) of the aid lost before replacement, the part the government replaces (chosen response plus any budget increase) and the part not replaced. Under Announced donor cuts, where the workbook covers the country, these use **all health aid lost**, so they exceed the HIV, TB, malaria and vaccine figures above. The dashed line is fiscal space (*Step 2*), drawn when within 4x the aid lost |
+    | Can [Country] Replace the Lost Aid? | Pills: government health spending 2023 (WHO GHED, GGHE-D); average yearly gross aid lost ÷ government health spending 2023; the same ÷ government revenue, 2023 (IMF WEO general-government revenue x IMF WEO GDP, the figures of the Revenue and Spending pills; IMF revenue file if WEO has none); health share of government spending (*Funding Paths*). Chart: averages a year 2026-2030 (and 2030 when different) of the aid lost before replacement, the part the government replaces (chosen response plus any budget increase) and the part not replaced. Under Announced donor cuts, where the workbook covers the country, these use **all health aid lost**, so they exceed the HIV, TB, malaria and vaccine figures above. The dashed line is fiscal space (*Step 2*), drawn when within 4x the aid lost |
     | Scenario A vs B (Advanced → Compare) | Aid at risk (gross loss), replaced by government, net aid lost and people losing a service for both scenarios, and net aid lost by disease |
     | All Countries page | Totals add country results; people losing a service per 100,000 = people-equivalents a year ÷ population x 100,000; budget exposure = gross loss ÷ government health spending |
     | Reallocation page | The team allocation model (v7): HIV, TB, malaria and immunization aid only (IHME 2023, 65 countries), each year 2026-2030 re-divided so each country's cut = λ x its capacity to replace aid (new tax revenue for health plus a budget shift, times the share of its health budget spent on those four diseases) x 1/(1 + 8 x need) x 1/(1 + 8 x efficiency), never more than 70% of its 2023 aid; λ makes each year's cuts sum to that year's announced-cuts total. Within a country the disease with the fewest lives saved per dollar is cut first. Efficiency = lives saved per US$1M in this model |

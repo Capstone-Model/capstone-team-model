@@ -297,7 +297,8 @@ crow = countries[countries["iso3"] == sel_iso3].iloc[0]
 country_name = crow["name"]
 
 _mac0 = load_macro(crow["iso3"]) if any(MACRO_DIR.glob("*.csv")) else None
-FACT_YEAR = 2026                      # GDP and population: IMF WEO, current US$ (a projection for 2026)
+FACT_YEAR = 2023                      # GDP (IMF WEO, constant 2023 US$) and population (WHO GHED): the same 2023
+                                      # figures as the budget, spending and fiscal sections (2 Dec 2026)
 GDP_COL = "gdp_usd_bn_2023"        # constant 2023 US$, like every other dollar figure (add_constant_dollars.py)
 MAP_FRAME = {   # (lat range, lon range) of the header map for each World Bank region
     "Sub-Saharan Africa": ([-36, 25], [-20, 55]), "Latin America & Caribbean": ([-56, 33], [-120, -30]),
@@ -313,8 +314,21 @@ def _fact(col):
     return (float(f[col].iloc[-1]), int(f["year"].iloc[-1])) if len(f) else (None, None)
 
 
-_gdp_bn, _gdp_yr = _fact("gdp_usd_bn")
-_pop_m, _pop_yr = _fact("population_m")
+_gdp_bn, _gdp_yr = _fact(GDP_COL)
+
+
+def ghed_row(iso3: str, year: int):
+    """WHO GHED spending row for a year (thousands of constant 2023 US$), else the latest earlier year; None if none."""
+    if not (SPEND_DIR / f"{iso3}.csv").exists():
+        return None
+    g = load_spending(iso3)
+    g = g[(g["year"] <= year) & g["gov_total"].notna()]
+    return g.iloc[-1] if len(g) else None
+
+
+_gr = ghed_row(crow["iso3"], FACT_YEAR)
+_pop_m, _pop_yr = ((float(_gr["che_total"] / _gr["che_per_cap"]) / 1e3, int(_gr["year"]))
+                   if _gr is not None and _gr["che_per_cap"] > 0 else _fact("population_m"))
 _prof = load_profile().get(crow["iso3"], {})
 _facts = [("Region", _prof.get("region")), ("Income", INCOME_LABELS.get(_prof.get("income_group"))),
           (f"GDP, {_gdp_yr}", fmt_usd(_gdp_bn * 1e3) if _gdp_bn else None),
@@ -390,6 +404,10 @@ def _budget_section():
     # size plus a grey box for the other levels of government (audit I-10)
     bx = bs.budget_boxes(rg, g, R_w, E_w, where)
     rside, sside, gap, weo = bx["rev"], bx["spd"], bx["gap"], bx["weo"]
+    # health = WHO GHED government health spending, the figure used everywhere else on the page (2 Dec 2026)
+    _gh = ghed_row(iso, int(yr4))
+    ghed_h = (100 * float(_gh["gov_total"]) / 1e3 / gdp_m) if (_gh is not None and gdp_m) else None
+    sside = bs.with_ghed_health(sside, ghed_h)
     if rside is None and sside is None:
         st.info(f"No IMF revenue or spending data for {country_name} in {int(yr4)}.")
         return
@@ -464,6 +482,8 @@ def _budget_section():
                     node(f"spd:{lab}", lab, "spd:Health" if is_h else "spd", r["v"],
                          th.OTHER if r["group"] == "Unclassified" else (HEALTH_REDS.get(lab, th.ROSE) if is_h else OTHER_FUNCS.get(lab, th.OTHER)),
                          "not reported by the IMF for this country-year" if r["group"] == "Unclassified" else
+                         (f"government health spending, WHO Global Health Expenditure Database, {int(_gh['year'])}; "
+                          "the other functions are scaled down to keep the IMF total" if lab == bs.GHED_HEALTH else "") or
                          ("debt interest, split out of general public services" if lab == "Interest on public debt" else ""), spd_side)
                 if sside["other"] > 0:
                     node("spd:other", bs.OTHER_LEVELS, "spd", sside["other"], th.RULE, other_hover, spd_side)
@@ -495,7 +515,8 @@ def _budget_section():
                        margin=dict(l=0, r=0, t=50, b=0),
                        uniformtext=dict(minsize=11, mode="hide"))     # boxes too small for text: hover only
     chart(fig4, source="IMF World Economic Outlook; IMF World Revenue Longitudinal Data; IMF Government Finance "
-                       "Statistics, COFOG.")
+                       "Statistics, COFOG" + ("; health: WHO Global Health Expenditure Database." if sside and
+                                              sside.get("health_ghed") else "."))
 
     # ---------------- headline numbers (IMF WEO, general government) ----------------
     mix = []
@@ -751,9 +772,17 @@ else:
         yaxis=dict(title=f"US$ {unit_name}", rangemode="tozero"),
         bargap=0.15, hovermode="closest",
     )
+    # option A (2 Dec 2026): this chart is IHME, the aid-loss numbers are OECD; one line says why the totals differ
+    _ap = ms.announced_path(crow["iso3"]) if crow["iso3"] in set(ms._inputs()["lines"].iso3) else None
+    _ihme_m = float(df.loc[df["year"] == last_data_year, "dah_23"].sum()) / 1e3
+    oecd_line = (f" The aid-loss figures on this page use {ms.hm.SOURCES[ms.source()]} data: {fmt_usd(_ap['base'] / 1e6)} of "
+                 + ("health aid" if _ap["all"] else "HIV, TB, malaria and vaccine aid")
+                 + f" to {country_name} in {last_data_year}, as reported by donor governments and multilaterals. "
+                 f"IHME's {fmt_usd(_ihme_m)} also counts money that private NGOs and foundations raise themselves."
+                 if _ap is not None and _ap["base"] > 0 and ms.source() != "ihme" else "")
     chart(fig, labels=True, source=AID_NOTE,
           note="Lighter shades are aid delivered through NGOs and foundations, a proxy for money that may bypass the "
-               "government." + (" OECD years: 2019, 2022 and 2023, the years in the team's OECD workbook"
+               "government." + oecd_line + (" OECD years: 2019, 2022 and 2023, the years in the team's OECD workbook"
                                 + ("; the split by health category is for 2023 only." if hfa != "total" else ".")
                                 if AID_OECD else ""))
 
@@ -863,6 +892,18 @@ if _rev4 is not None and not _rev4.empty:
     _ry = _rev4[_rev4["year"] <= 2024]["year"].max()
     if pd.notna(_ry):
         _imf["revenue_pct_gdp"] = float(_rev4.loc[_rev4["year"] == _ry, "pct_gdp"].sum())
+# 2023 revenue and GDP for the fiscal panel, the same IMF figures as the Revenue and Spending pills (2 Dec 2026):
+# WEO general-government revenue (else the IMF revenue file's total) x WEO GDP (constant 2023 US$)
+if _mac4 is not None:
+    _m23 = _mac4[_mac4["year"] == FACT_YEAR]
+    if len(_m23) and pd.notna(_m23[GDP_COL].iloc[0]):
+        _imf["gdp_usd"] = float(_m23[GDP_COL].iloc[0]) * 1e9
+        _rp = _m23["gov_revenue_pct_gdp"].iloc[0] if "gov_revenue_pct_gdp" in _m23 else np.nan
+        if pd.isna(_rp) and _rev4 is not None:
+            _r23 = _rev4[_rev4["year"] == FACT_YEAR]
+            _rp = float(_r23["pct_gdp"].sum()) if len(_r23) else np.nan
+        if pd.notna(_rp):
+            _imf["revenue_usd"] = float(_rp) / 100 * _imf["gdp_usd"]
 render_model_section(crow["iso3"], country_name, _imf, ctl, sk)
 
 

@@ -2264,20 +2264,24 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
     if controls is not None:                     # the government response settings sit at the top of this section
         controls()
     avg, y30, show30 = fiscal_gap_values(res)
-    rev = F["revenue"]
+    # revenue and GDP: the IMF 2023 figures of the Revenue and Spending pills (passed in by the Dashboard), so every
+    # number on the page agrees; the model's World Bank figures only where the IMF has none
+    rev = imf.get("revenue_usd") or F["revenue"]
     if (pd.isna(rev) or not rev) and imf.get("revenue_pct_gdp") and F["gdp"]:
         rev = imf["revenue_pct_gdp"] / 100 * F["gdp"]
+    gdp = imf.get("gdp_usd")
+    ghes_pct_gdp = 100 * F["ghes"] / gdp if (gdp and F["ghes"] == F["ghes"]) else F["ghes_pct_gdp"]
     G = avg["gap"]
     what = "All health aid" if "all_aid" in res else "HIV, TB, malaria & vaccine aid"
     aid_note = AID_LABEL["fiscal"](what)
     st.markdown(th.pills_html([
         ("Government Health Spending, 2023", money(F["ghes"]),
          "Domestic general government health expenditure (GGHE-D), WHO Global Health Expenditure Database",
-         f"{F['ghes_pct_gdp']:.1f}% of GDP" if not pd.isna(F["ghes_pct_gdp"]) else ""),
+         f"{ghes_pct_gdp:.1f}% of GDP" if not pd.isna(ghes_pct_gdp) else ""),
         ("Aid Lost as % of Government Health Spending", pct_smart(G / F["ghes"]) if F["ghes"] else "n/a",
          f"{what} lost per year (gross, average 2026-2030) ÷ government health spending, 2023", aid_note),
         ("Aid Lost as % of Government Revenue", pct_smart(G / rev) if rev and not pd.isna(rev) else "n/a",
-         f"{what} lost per year (gross, average 2026-2030) ÷ total government revenue", aid_note),
+         f"{what} lost per year (gross, average 2026-2030) ÷ government revenue, 2023 (IMF World Economic Outlook, as in Revenue and Spending)", aid_note),
         health_share_pill(F),
     ], large=True), unsafe_allow_html=True)
     # the gap, what the government fills and what is left are shown in the chart below (no second pill row)
