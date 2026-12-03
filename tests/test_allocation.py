@@ -1,8 +1,8 @@
-"""Tests for the allocation model (allocation_model.py) and the Reallocation page. Run:  python -m pytest tests
+"""Tests for the allocation model (allocation_model.py, workbook v7) and the Reallocation page. Run:  python -m pytest tests
 
-The workbook's own results PDF was reproduced exactly by running allocation_model.py on the engine as committed when
-the PDF was made (deaths 898,897 / 199,893 / 0 / 506,894; lambda 36.6%; 19 countries at zero aid). These tests guard
-the parts that do not depend on the engine version, and check the saved results are in step with the current engine.
+The workbook's own lives results (Yearly_Results, 1 Dec 2026) were run on the engine of that day; the engine here
+reproduces them within 1% (the audit fixes of 2 Dec 2026 moved them slightly). These tests check the plan re-solves
+from the workbook's inputs, the aid matches the dashboard's IHME aid, and the saved results are in step with the engine.
 """
 import logging
 import sys
@@ -20,88 +20,75 @@ import health_model as hm  # noqa: E402
 W = am.read_workbook()
 R = am.load()
 C = R["countries"]
+Y = R["years"]
 
 
-def test_capacity_matches_workbook_formulas():
-    """Values the workbook's formulas give (checked with an independent formula evaluator)."""
-    cap = am.capacity(W)
-    assert cap.at["NGA", "capacity"] == pytest.approx(299.754, abs=1e-3)
-    assert cap.at["AFG", "capacity"] == pytest.approx(30.0439, abs=1e-3)
-    assert cap.at["MOZ", "capacity"] == pytest.approx(21.3448, abs=1e-3)
-    assert cap.at["KSV", "capacity"] == 0            # no health share and no fiscal space score
-    assert cap["capacity"].sum() == pytest.approx(64704.58, abs=0.01)
+def test_workbook_levers_are_the_v7_plan():
+    lev = W["lev"]
+    assert (lev["need_k"], lev["eff_k"], lev["max_cut"]) == (8, 8, 0.7)
+    assert lev["share_scaling"] == "Yes" and lev["share_floor"] == 0
+    assert lev["targeting"] == "Lowest lives per US$1M first"
 
 
-def test_solver_keeps_the_pool_and_caps_cuts_at_aid():
-    total_cut = C["aid_2023"].sum() - C["aid_2026_proj"].sum()
-    assert total_cut == pytest.approx(4716.02, abs=0.01)
-    for rule in am.RULES:
-        cut, aid = C[f"cut_{rule}"], C[f"aid_2026_{rule}"]
-        assert cut.sum() == pytest.approx(total_cut, abs=1e-6)
-        assert aid.sum() == pytest.approx(C["aid_2026_proj"].sum(), abs=1e-6)
-        assert (cut <= C["aid_2023"] + 1e-9).all() and (cut >= 0).all()
-        lam = R["rules"].at[rule, "lambda"]
-        inside = cut < C["aid_2023"] - 1e-9            # countries not cut to zero lose lambda x effective capacity
-        assert np.allclose(cut[inside], lam * C.loc[inside, f"eff_capacity_{rule}"])
+def test_pool_is_the_dashboards_modelled_ihme_aid():
+    assert len(C) == 65
+    assert C["aid_2023"].sum() == pytest.approx(9514.827, abs=1e-3)
+    assert Y["projected"].round(1).tolist() == [7442.4, 6803.7, 6623.2, 6369.0, 5974.4]
+    L = hm.load_inputs(source=am.AID_SOURCE)["lines"]
+    assert np.allclose(L.groupby("iso3")["usd"].sum().reindex(C.index) / 1e6, C["aid_2023"])
 
 
-def test_rules_and_zero_aid_counts():
-    r = R["rules"]
-    # TB redesign (Nov 2026): cost per life saved changed for TB, so the rules that use it moved (cpl_need 0.366 -> 0.251,
-    # zero-aid 19 -> 18; cpl 16 -> 15); the capacity-only and need rules don't use it and are unchanged. Malaria trend
-    # from the 2024 base year (Dec 2026: exponents 2-6) moved malaria cost per life a little: cpl_need 0.2510 -> 0.2501
-    assert r.at["cpl_need", "lambda"] == pytest.approx(0.2501, abs=5e-4)
-    assert r.at["cap", "lambda"] == pytest.approx(0.0900, abs=5e-4)
-    assert r["zero_aid"].to_dict() == {"cpl_need": 18, "cpl": 15, "need": 13, "cap": 12}
+def test_plan_resolves_from_the_workbook_inputs():
+    plan, lams = am.resolve_plan(C, W["lev"])
+    assert np.allclose(plan, C[plan.columns], atol=1e-4)
+    for t in am.YEARS:
+        assert C[f"plan_{t}"].sum() == pytest.approx(C[f"proj_{t}"].sum(), abs=1e-6)     # same pool each year
+        cut = C["aid_2023"] - C[f"plan_{t}"]
+        assert (cut >= -1e-9).all() and (cut <= 0.7 * C["aid_2023"] + 1e-6).all()     # the 70% cap
+    assert Y["at_cap"].tolist() == [18, 28, 29, 29, 32]                                 # as the workbook
 
 
-def test_need_tiers_reproduce_the_funding_gap_chart():
-    assert C["need_tier"].value_counts().to_dict() == {"Low": 30, "High": 27, "Medium": 25}
-    pc = C["aid_2023"] - C["aid_2026_proj"]
-    assert pc[C["need_tier"] == "High"].sum() == pytest.approx(2726.7, abs=0.1)
+def test_targeting_takes_each_disease_in_turn():
+    base = pd.Series({"HIV": 10.0, "TB": 5.0, "Malaria": 4.0, "Immunization": 1.0})
+    r = am.disease_rates(base, ["Malaria", "HIV", "TB", "Immunization"], np.array([2, 4, 9, 18, 20.0]))
+    assert r["Malaria"].tolist() == [0.5, 1, 1, 1, 1]
+    assert r["HIV"].tolist() == [0, 0, 0.5, 1, 1]
+    assert r["TB"].tolist() == [0, 0, 0, 0.8, 1]
+    assert r["Immunization"].tolist() == [0, 0, 0, 0, 1]
+    with pytest.raises(ValueError):
+        am.disease_rates(base, ["Malaria"], np.array([5, 0, 0, 0, 0.0]))
 
 
-def test_new_money_closes_every_gap_and_scenarios_are_ordered():
+def test_scenarios_are_ordered_and_close_to_the_workbook():
     d = am.deaths_by_disease(R).loc["Total"]
-    assert d["green"] == pytest.approx(0, abs=1e-6)
-    assert d["red"] > d["blue"] > d["yellow"] > 0
-    assert (C["cut_cpl_need"] <= C["capacity"] + 1e-9).all()       # so the reallocated + new money gap is zero
+    assert d["red"] > d["blue"] > d["yellow"] > d["green"] > 0
+    for s, ref in am.WORKBOOK_DEATHS.items():
+        assert d[s] == pytest.approx(ref, rel=0.01), s
 
 
-def test_coverage_with_no_losses_is_baseline():
+def test_coverage_never_rises_above_baseline():
     s = R["services"]
-    g = s[(s.rule == am.PLAN) & (s.scenario == "green") & (s.need > 0) & s.cov0.notna()]
-    base = (g.need * g.cov0).groupby(g.line).sum() / g.need.groupby(g.line).sum()
-    assert np.allclose(am.coverage(R)["green"].reindex(base.index), base)
+    assert (s["cov_drop_pp"].fillna(0) >= -1e-9).all()
 
 
 def test_saved_results_match_the_current_engine():
     """Fails when the engine has changed since model_data/allocation was written: run python allocation_model.py."""
-    I, P = hm.load_inputs(), hm.load_params()
-    isos = ["AGO", "ZMB", "NGA", "IDN"]
-    now = am.cost_per_life(isos, I, P)
-    saved = R["cost_per_life"].reindex(isos)
-    for b in am.BUCKETS:
-        assert np.allclose(now[f"l_{b}"], saved[f"l_{b}"], equal_nan=True), b
-    iso = "KEN"
-    rate = C.at[iso, f"cut_{am.PLAN}"] / C.at[iso, "aid_2023"]
-    r = am.run_scenario(iso, rate, 0.0, I, P)
-    blue = R["disease"].query("rule == @am.PLAN and scenario == 'blue' and iso3 == @iso")["deaths_5y"].sum()
-    assert r["totals"]["deaths_5y"] == pytest.approx(blue, rel=1e-9)
+    I, P = hm.load_inputs(source=am.AID_SOURCE), hm.load_params()
+    for iso, scen in [("KEN", "blue"), ("NGA", "green"), ("MOZ", "red")]:
+        r = am.run_scenario(iso, scen, C, I, P)
+        saved = R["disease"].query("scenario == @scen and iso3 == @iso")["deaths_5y"].sum()
+        assert r["totals"]["deaths_5y"] == pytest.approx(saved, rel=1e-9), (iso, scen)
 
 
-@pytest.mark.parametrize("rule", list(am.RULES))
-def test_page_renders_for_every_rule(rule):
+def test_page_renders():
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "views" / "5_Allocation.py"),
                            default_timeout=120)
-    at.session_state["al_rule"] = rule
     at.run()
     assert not at.exception
-    for iso in ["KSV", "VNM", "NER"]:                  # zero capacity, zero aid, most efficient
+    for iso in ["KEN", "AZE", "NGA", "IDN"]:            # a typical country, small aid, large, at the cap
         at.selectbox(key="al_country").set_value(iso).run()
         assert not at.exception
-
 
 
 def test_no_unsettable_widget_uses_a_persisted_key():
@@ -124,17 +111,16 @@ def test_no_unsettable_widget_uses_a_persisted_key():
 
 
 def test_switching_pages_after_using_the_tab():
-    """Smoke test through app.py: open the tab, change the rule and country, move to another page and back."""
+    """Smoke test through app.py: open the tab, change the country, move to another page and back."""
     from streamlit.testing.v1 import AppTest
     root = Path(__file__).resolve().parent.parent
     at = AppTest.from_file(str(root / "app.py"), default_timeout=300)
     at.run()
     at.switch_page("views/5_Allocation.py").run()
     assert not at.exception
-    at.selectbox(key="al_rule").set_value("cap").run()
-    at.selectbox(key="al_country").set_value("VNM").run()
+    at.selectbox(key="al_country").set_value("KEN").run()
     assert not at.exception
     at.switch_page("views/4_Methods.py").run()
     assert not at.exception
     at.switch_page("views/5_Allocation.py").run()
-    assert not at.exception and at.selectbox(key="al_rule").value == "cap"
+    assert not at.exception and at.selectbox(key="al_country").value == "KEN"
