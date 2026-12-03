@@ -2348,7 +2348,7 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
 # --------------------------------------------------------------------------- #
 WHO_MALARIA_DEATHS_2024 = 610_000      # WHO World Malaria Report 2025: estimated malaria deaths worldwide in 2024
 DATA_YEARS = [   # (input, column holding each country's year or None, fixed years, source, column holding the source)
-    ("Aid baseline (what a scenario cuts)", None, "2023", "OECD CRS or IHME DAH (data source toggle)", None),
+    ("Aid baseline (what a scenario cuts)", None, "2023", "OECD CRS (the Dashboard's aid source; IHME DAH on the Reallocation page)", None),
     ("Government health spending", "ghes_2023_year", None, "WHO Global Health Expenditure Database", None),
     ("Health share of government spending", "health_share_year", None, "WHO Global Health Expenditure Database",
      None),

@@ -114,9 +114,9 @@ with tabs[0]:
        drop.
     4. **Deaths**: extra deaths from the lost coverage, 2026-2030.
 
-    **Inputs that change every result.** *Aid data source* (switch at the top of every page): OECD CRS gross health
-    ODA 2023 (default; {N_MOD['oecd']} model countries) or IHME Development Assistance for Health 2023
-    ({N_MOD['ihme']} model countries). *Donor scenario*: Announced donor cuts (default) or Custom. Government health
+    **Inputs that change every result.** *Aid data*: OECD CRS gross health ODA 2023 ({N_MOD['oecd']} model
+    countries), shown as "Aid data: OECD" at the top of the page; the IHME inputs are kept in the code but cannot be
+    switched on. The Reallocation page uses IHME Development Assistance for Health 2023. *Donor scenario*: Announced donor cuts (default) or Custom. Government health
     spending, its growth, health's share of government spending and GDP per person come from the WHO Global Health
     Expenditure Database (GHED) whichever aid source is selected.
 
@@ -144,10 +144,10 @@ with tabs[0]:
     md("""
     | What | Years |
     |---|---|
-    | Health aid by funder and focus area | OECD: 2019, 2022 and 2023 by funder, 2023 by focus area (the years in the team's OECD workbook); IHME: 2015-2023 |
+    | Health aid by funder and focus area | IHME DAH, 2015-2023 (both charts; the model's aid is OECD 2023) |
     | Health spending by source | 2015-2023 (WHO GHED; 2024 is preliminary for a few countries and not shown) |
-    | Government revenue and spending | default: the base year, 2023 (or the latest IMF revenue or COFOG year before 2023 if 2023 is missing: Venezuela, 2017), the year of the header GDP, the fiscal panel and the tax slider; other years selectable |
-    | Aid baseline the model cuts | 2023 (selected data source) |
+    | Government revenue and spending | default: the base year, 2023 (or the latest IMF revenue or COFOG year before 2023 if 2023 is missing: Venezuela, 2017), also the tax slider's starting value; other years selectable. The header GDP and the fiscal panel always use 2023 |
+    | Aid baseline the model cuts | 2023 (OECD CRS) |
     | Model horizon | 2026-2030; deaths in 2031-2035 caused by 2026-2030 losses reported separately |
     | Fiscal-space growth rates | 2001-2023 (WHO GHED) |
     | Fiscal-response regression | 2002-2023 (WHO GHED) |
@@ -155,7 +155,8 @@ with tabs[0]:
     """)
     th.section_header("event", "Data Years")
     md("""
-    Each input's latest year is applied to 2026-2030 without projection.
+    Each input's latest year is applied to 2026-2030 without projection, except the death-rate trends
+    (*Already-changing death rates*).
     """)
     st.table(ms.data_years_table(I["ci"], sorted(set(I["lines"].iso3))))
 
@@ -167,7 +168,7 @@ with tabs[1]:
     md(f"""
     | Pill | Definition | Source |
     |---|---|---|
-    | Region | World Bank region (most common value recorded with the country) | World Bank regional classification |
+    | Region | World Bank region (most common value recorded with the country) | World Bank region code as recorded in IHME DAH |
     | Income | World Bank income group; if missing, GDP per person < $1,150 low, < $4,500 lower-middle, else upper-middle | World Bank (Gapminder mirror) |
     | GDP | 2023, constant 2023 US$ (the GDP used everywhere on the Dashboard); latest earlier year if missing | IMF WEO |
     | Population | 2026 (IMF projection); latest earlier year if missing | IMF WEO |
@@ -192,12 +193,19 @@ with tabs[1]:
     |---|---|
     | Donor Scenario | Announced donor cuts; Custom (donor and channel cuts set by the user; default: a 100% cut to US bilateral and NGO aid, which also covers US aid through the other direct channels (Gates direct and Other)) |
     | How Funding Changes (Custom only) | Sudden; linear, front-loaded, back-loaded, S-curve or custom phase-in (*Funding Paths*) |
-    | Government Response | No government replacement; replace a set share (default 0%: no replacement, as in past aid declines); gradual budget increase |
-    | Fiscal-Space Ceiling | 75th percentile growth (strong year); 90th (best years) |
-    | Cap Replacement at Fiscal Space | Off; on |
-    | Advanced: where replacement money goes | Pro-rata; hypothetical best case (triage) |
     | Advanced: compare with a second scenario | Off; on (Scenario B: preset, response and allocation; uses A's ceiling and parameters) |
     | Advanced: model parameters | {len(ms.editable_keys(PRM))} editable parameters (low, central, high; *Parameters* tab); all others fixed at their defaults |
+
+    **Government response settings** (*Change the Government Response*, at the top of *Can [Country] Replace the
+    Lost Aid?*, the last section of the Dashboard).
+
+    | Control | Options (default first) |
+    |---|---|
+    | Government Response | No government replacement; replace a set share (default 0%: no replacement, as in past aid declines); gradual budget increase |
+    | Fiscal-Space Ceiling | 75th percentile growth (strong year); 90th (best years) |
+    | Cap Replacement at Fiscal Space | Off; on (always on for Scenario B) |
+    | Where Replacement Money Goes | Pro-rata; hypothetical best case (triage) |
+    | Gradual budget increase | Extra points of government spending for health each year, set per year with sliders or by shape (Steady, Fast start, Slow start, Custom; default Steady, +0.1 points a year, illustrative, not an estimate), with a year-by-year chart, one sentence and the break-even rise (*Funding Paths*). Under Announced donor cuts, where the workbook covers the country, these use **all health aid lost**, as *Aid Lost and the Government Response* does |
     """)
 
     th.section_header("account_balance", "Revenue and Spending")
@@ -228,7 +236,7 @@ with tabs[1]:
        much of it (Kenya 2023: 0.6% of GDP in COFOG, 2.0% in GHED, where counties run most health services). The
        other functions and the grey box are scaled down in proportion, so the side still adds up to the WEO total.
        Health is GHED's value for the year shown, as % of that year's GDP; where GHED has none for that year (e.g.
-       2024), its latest year is used and the box is labelled "Health (GHED 2023)". Where health's share of spending
+       2024), its 2023 value (as % of 2023 GDP) is used and the box is labelled "Health (GHED 2023)". Where health's share of spending
        in the chart (GHED health ÷ IMF total spending) is more than a point from the Health Share pill (GHED health ÷
        GHED's government spending), a caption under the chart gives the GHED figure.
 
@@ -261,20 +269,19 @@ with tabs[1]:
 
     th.section_header("public", "Who Is Providing the Money")
     md("""
-    **Data:** IHME, whatever the aid data source at the top of the page (the OECD workbook has only 2019, 2022 and
-    2023): the Development Assistance for Health database (1990-2026 release, `Y2026M09D18`), `dah_23` (constant 2023
+    **Data:** IHME (the OECD workbook has only 2019, 2022 and 2023): the Development Assistance for Health database (1990-2026 release, `Y2026M09D18`), `dah_23` (constant 2023
     US$) by year, source (who paid), channel (who delivered) and recipient, 2015-2023, with a Program Area selector
-    within each category.
+    within each category. A note under the chart gives the OECD 2023 aid the model uses and explains why IHME's
+    total is larger (it also counts money private NGOs and foundations raise themselves).
 
     **Funders.** United States, Gates Foundation, Private Philanthropy (IHME "private other", "other private" and
-    "corporate donations"; the OECD workbook's private donors), United Kingdom, Germany and France have fixed colors. Up to three other funders among
+    "corporate donations"), United Kingdom, Germany and France have fixed colors. Up to two or three other funders among
     the six largest in the selected category over 2015-2023 get spare colors (generic categories such as "Other"
     and "Unallocable" excluded); the rest are All Other Sources. IHME "debt repayments" is labelled World Bank
     Lending (Loan Repayments).
 
     **NGO / foundation channels.** Aid through US NGOs (`NGO`), international NGOs (`INTLNGO`), US foundations
-    (`US_FOUND`) and the Gates Foundation directly (`GATES`) is drawn in a lighter shade of the funder's color (the
-    OECD workbook uses the same channel codes). Neither source records whether a government knew of a flow, so the
+    (`US_FOUND`) and the Gates Foundation directly (`GATES`) is drawn in a lighter shade of the funder's color. Neither source records whether a government knew of a flow, so the
     channel is a proxy, editable under Channel Settings.
 
     **Pills.** Total in 2023 (selected category); Largest Funders = the three funders with the most aid in the
@@ -282,9 +289,7 @@ with tabs[1]:
 
     **Where the Aid Is Spent.** Aid by focus area: HIV, TB, malaria, newborn & child health (incl. vaccines),
     reproductive & maternal health and health systems are shown; other infectious diseases, non-communicable
-    diseases, "other" and unallocated aid are grouped as All Other. **OECD:** 2023, each flow's health-area shares in
-    the workbook (the OECD records Global Fund TB/HIV grants under HIV; the model re-splits them with the Global
-    Fund's own budgets). **IHME:** 2015-2023, and within one focus area the six largest program areas, the rest
+    diseases, "other" and unallocated aid are grouped as All Other. IHME, 2015-2023, and within one focus area the six largest program areas, the rest
     grouped with IHME's "Other" program area as Other. Shown in US$ or as a share of aid; the hover lists each
     group's members.
     """)
@@ -297,7 +302,7 @@ with tabs[1]:
     | Service Coverage, Year by Year | One panel per service with a coverage figure, largest drop first: coverage now and each year 2026-2030 on a common 0-100% axis, with the start and 2030 values and the drop in points labelled; cost per person in the subtitle. Baseline coverage: UNAIDS/WHO 2025 (HIV), WHO 2024 (TB), Malaria Atlas Project 2025 (malaria), WUENIC (DTP3) |
     | What Each Service Loses | Per service line: donor aid now (2023); aid lost a year after replacement (2026-2030 average); cost per person; people-equivalents losing the service a year (5-year total underneath, except HIV treatment, where mostly the same people stay off ART); coverage now → 2030 (the Total row: services averaged within each disease, then the diseases equally). HIV testing & care has no row (its effect is counted under HIV treatment). An **Other Aid** row (HIV testing & care money, orphan support, and systems money not converted to services) and a **Total** row reconcile the table with the headline |
     | Government replacement sentence | People-equivalents kept by the replacement, compared with no replacement (shown when the government replaces money) |
-    | Can [Country] Replace the Lost Aid? | Pills: government health spending 2023 (WHO GHED, GGHE-D); average yearly gross aid lost ÷ government health spending 2023; the same ÷ government revenue, 2023 (IMF WEO general-government revenue x IMF WEO GDP, the figures of the Revenue and Spending pills; IMF revenue file if WEO has none); health share of government spending (*Funding Paths*). Chart: averages a year 2026-2030 (and 2030 when different) of the aid lost before replacement, the part the government replaces (chosen response plus any budget increase) and the part not replaced. Under Announced donor cuts, where the workbook covers the country, these use **all health aid lost**, so they exceed the HIV, TB, malaria and vaccine figures above. The dashed line is fiscal space (*Step 2*), drawn when within 4x the aid lost |
+    | Can [Country] Replace the Lost Aid? | Opens with the government response settings (*Change the Government Response*, above). Pills: government health spending 2023 (WHO GHED, GGHE-D); average yearly gross aid lost ÷ government health spending 2023; the same ÷ government revenue, 2023 (IMF WEO general-government revenue x IMF WEO GDP, the figures of the Revenue and Spending pills; IMF revenue file if WEO has none); health share of government spending (*Funding Paths*). Chart: averages a year 2026-2030 (and 2030 when different) of the aid lost before replacement, the part the government replaces (chosen response plus any budget increase) and the part not replaced. Under Announced donor cuts, where the workbook covers the country, these use **all health aid lost**, so they exceed the HIV, TB, malaria and vaccine figures above. The dashed line is fiscal space (*Step 2*), drawn when within 4x the aid lost |
     | Scenario A vs B (Advanced → Compare) | Aid at risk (gross loss), replaced by government, net aid lost and people losing a service for both scenarios, and net aid lost by disease |
     | All Countries page | Totals add country results; people losing a service per 100,000 = people-equivalents a year ÷ population x 100,000; budget exposure = gross loss ÷ government health spending |
     | Reallocation page | The team allocation model (v7): HIV, TB, malaria and immunization aid only (IHME 2023, 65 countries), each year 2026-2030 re-divided so each country's cut = λ x its capacity to replace aid (new tax revenue for health plus a budget shift, times the share of its health budget spent on those four diseases) x 1/(1 + 8 x need) x 1/(1 + 8 x efficiency), never more than 70% of its 2023 aid; λ makes each year's cuts sum to that year's announced-cuts total. Within a country the disease with the fewest lives saved per dollar is cut first. Efficiency = lives saved per US$1M in this model |
@@ -318,8 +323,8 @@ with tabs[2]:
     and GC8 (2027-2028) country allocations; each donor's Gavi 6.0 pledge; the US exit from Gavi and WHO; UK and
     Australian country allocations; Swedish and UK country exits; the German bilateral health exit; the Dutch health
     budget. **Predicted:** US bilateral aid in a country without an MOU keeps 25%; US money through other
-    multilaterals keeps 43%; Gates grows 2.9% a year; private own-raised and multilateral own-fund flows are
-    unchanged; every other flow follows its donor's OECD total-aid outlook. Only the aid data differ:
+    multilaterals keeps 43%; Gates grows 2.9% a year; private own-raised flows and multilaterals' own funds are
+    unchanged (OECD data: WHO's own funds follow its 2026-27 budget, about 24% lower); every other flow follows its donor's OECD total-aid outlook. Only the aid data differ:
 
     | | IHME | OECD |
     |---|---|---|
@@ -370,14 +375,14 @@ with tabs[2]:
     *direct* channels; the rest are *multilateral*.
 
     **Announced donor cuts** (default) uses each cell's yearly workbook cut above. **Custom**: the user sets each
-    donor's cut on direct channels and through multilaterals (a donor x channel cut overrides it) and optional
-    channel cuts that hit every donor; they combine multiplicatively (default: a 100% cut to US bilateral and NGO aid, which also covers US aid through the other direct channels
+    donor's cut on direct channels and through multilaterals, and optional cuts on the Global Fund, Gavi, WHO
+    and UNICEF channels that hit every donor; they combine multiplicatively (default: a 100% cut to US bilateral and NGO aid, which also covers US aid through the other direct channels
     (Gates direct and Other); all else 0):
     """)
     st.latex(r"\text{cut}_c = 1-(1-\text{donor cut})\,(1-\text{channel cut}),\qquad \text{loss}_c = \text{baseline}_c \times \text{cut}_c")
     md(f"""
     **Money with no reported purpose.** Aid tagged unspecified (IHME `*_other` program areas: about 15% of HIV
-    aid, 34-45% of TB aid and 28-30% of malaria aid, depending on the source) is split by purpose with the country's
+    aid, 39-45% of TB aid and 28-30% of malaria aid, depending on the source) is split by purpose with the country's
     Global Fund grant budget by module (Grant Cycle 7, 2023-2025; Global Fund Data Explorer). Treatment share → the
     treatment lines (ART; TB and DR-TB treatment; malaria testing and treatment), prevention share → the prevention
     lines (HIV prevention and PMTCT; bednets and spraying), in proportion to the country's mix; testing share → HIV
@@ -417,7 +422,7 @@ with tabs[2]:
 
     th.section_header("account_balance", "Step 2: Fiscal Response (What the Government Replaces)")
     md("""
-    The gross loss in year t, G_t, is the sum over service lines of each line's net loss, floored at zero (rises
+    The gross loss in year t, G_t, is the sum over service lines of each line's loss, floored at zero (rises
     are not modelled). The government replaces, each year:
 
     - **No Government Replacement** (default): nothing.
@@ -475,7 +480,7 @@ with tabs[2]:
     donor-funded pool, which is the people currently covered times the external (donor) share of the country's
     spending on that disease (`donor_share_*` in `country_inputs.csv`: WHO Global Health Expenditure Database
     external funding on HIV, malaria and immunization as a share of spending on each, latest year; WHO TB financing
-    data for TB, Global Fund + USAID + other grants ÷ all funding received, 2024; otherwise the WHO-region median, or
+    data for TB, Global Fund + USAID + other grants ÷ all funding received, latest year (2024 for most); otherwise the WHO-region median, or
     the all-country median (own values for HIV 40, TB 69, malaria 38 and immunization 48 of the 71 countries modelled
     with either data source). Bednets and
     spraying use the external share of *public* malaria spending (external ÷ (external + domestic government), GHED),
@@ -753,11 +758,10 @@ with tabs[2]:
     cohorts missed in 2026-2030 that fall in 2031-2035 are counted as further deaths, outside the 2026-2030 total; lifetime deaths
     after 2035 (mostly adult hepatitis B) are not counted anywhere.
 
-    **Already-changing death rates** (on by default). Baseline deaths are multiplied in each year Y = 2026-2030 by
+    **Already-changing death rates** (always on). Baseline deaths are multiplied in each year Y = 2026-2030 by
     (1 + trend)^(Y - 2024), because the baseline death figures are for 2024 (exponents 2-6).
     - **Under-5 mortality** (vaccines): the VIMC per-child values already carry the country's 2026-2030 child
-      mortality (the WPP Q5 ratio above), so no further trend is applied to vaccine deaths and the switch does not
-      change them. Under the legacy vaccine rule (sensitivity switch) the earlier trend applies: the country's
+      mortality (the WPP Q5 ratio above), so no further trend is applied to vaccine deaths. Under the legacy vaccine rule (sensitivity switch) the earlier trend applies: the country's
       average annual change over 2010-2019 from a log-linear fit (at least 5 years of data), clipped to -8% to +2% a
       year; countries without data get the median; if still missing, -0.9% a year (Cavalcanti et al. 2025, Lancet,
       appendix 10.2).
@@ -827,7 +831,8 @@ with tabs[2]:
 
     **Gradual budget increase.** The government raises health's share of its total spending by a number of
     percentage points each year (cumulative): Steady p·t; Fast start 5p·(1 - (1 - t/5)²); Slow start 5p·(t/5)², never
-    past the Abuja target of 15% (Abuja Declaration, 2001). Extra money A(t) = points(t) ÷ 100 x total government
+    past the Abuja target of 15% (Abuja Declaration, 2001). Default: Steady, +0.1 points a year (illustrative, not an
+    estimate). Extra money A(t) = points(t) ÷ 100 x total government
     spending, where total government spending = government health spending (WHO GHED, 2023) ÷ health's share of
     government spending (WHO GHED, 2023), which is GHED's general government expenditure.
 
@@ -835,12 +840,18 @@ with tabs[2]:
     budget-increase sliders, the break-even rise and every points-to-dollars conversion): WHO GHED `gghed_gge`
     (domestic general government health expenditure as % of general government expenditure; the same series the
     World Bank publishes as `SH.XPD.GHED.GE.ZS`), latest year to 2023, shown as "Health Share of Government Spending,
-    {{year}}"; "n/a" if GHED has none. No other government response applies with the budget-increase option.
+    {{year}}"; "n/a" if GHED has none. No replacement share applies with the budget-increase option; money from the
+    *Revenue and Spending* budget sliders, if moved, is added to A(t) (the break-even rise does not count it).
+
+    **Aid lost under Announced donor cuts.** Where the workbook covers the country, the budget-increase chart, its
+    sentence and the break-even rise use **all health aid lost** (as *Aid Lost and the Government Response* does),
+    not only HIV, TB, malaria and vaccine aid; the people kept still come from the modelled services.
 
     **Break-even budget increase.** The smallest constant yearly rise s in health's share of government spending
     (cumulative: s points in 2026, 2s in 2027, ...) that keeps the net gap at or below zero in every year of the chosen
     funding path, on top of the chosen government response. Found by bisection between 0 and the rise that reaches
-    15% in 2030; "not reachable by 15%" if even that falls short in some year.
+    15% in 2030; if even that falls short in some year, the sentence says keeping pace every year is not possible
+    without passing the 15% Abuja target.
 
     **Assumptions.** New government money is spent as efficiently as donor money. The benchmark under the sliders is a strong yearly rise in health's share of the country's
     government spending: the 90th percentile of its 2001-2023 yearly changes (WHO GHED).
@@ -854,8 +865,7 @@ with tabs[2]:
     times per country with a fixed seed (7); parameters with low = high (fitted TB curve coefficients, structural
     switches) are fixed. Headline numbers are the **central** run (every parameter at its central value); ranges
     are the 2.5th and 97.5th percentiles of the draws (**range across parameter values**). All-country ranges are the
-    percentiles of the all-country total in each draw (the same draws in every country). The dose-response curves
-    use 100 draws.
+    percentiles of the all-country total in each draw (the same draws in every country).
 
     Ranges include the published uncertainty of three inputs (WHO TB deaths, VIMC deaths averted, ART cost) but not
     that of aid amounts, people in need or coverage, nor structural uncertainty (for example, whether lost money
@@ -878,18 +888,18 @@ with tabs[3]:
     md("""
     | Dataset | Provider and version | Variables used | Used in |
     |---|---|---|---|
-    | Development Assistance for Health | IHME, 1990-2026 (`Y2026M09D18`), constant 2023 US$ | Aid (`dah_23`) by source, channel, recipient, focus and program area | IHME aid source (optional); the 2023 split of each flow's disease money into services (both sources: OECD reports no program areas) |
+    | Development Assistance for Health | IHME, 1990-2026 (`Y2026M09D18`), constant 2023 US$ | Aid (`dah_23`) by source, channel, recipient, focus and program area | *Who Is Providing the Money* and *Where the Aid Is Spent* (2015-2023); Reallocation page; the 2023 split of each flow's disease money into services (both sources: OECD reports no program areas) |
     | Creditor Reporting System | OECD, 2023 gross health ODA disbursements, sectors 121/122/123/130, plus Gates (via `OECD_aid_cut_projections.xlsx`) | Aid by recipient, donor and channel | OECD aid source |
     | Preliminary 2025 ODA | OECD, April 2026 | Each donor's change in total ODA | Donor outlooks in the projection workbooks |
-    | Announcement-based aid projections | The team's two workbooks: `IHME_aid_cut_projections_announcements.xlsx` and `OECD_aid_cut_projections.xlsx` (sheet Base_Projection) | 2023 aid and projected 2026-2030 aid by recipient x donor x channel, with each flow's rule and health-area shares | Model baseline and Announced donor cuts (IHME / OECD toggle); Reallocation 2023 and 2026-2030 aid (IHME) |
+    | Announcement-based aid projections | The team's two workbooks: `IHME_aid_cut_projections_announcements.xlsx` and `OECD_aid_cut_projections.xlsx` (sheet Base_Projection) | 2023 aid and projected 2026-2030 aid by recipient x donor x channel, with each flow's rule and health-area shares | Model baseline and Announced donor cuts (OECD workbook on the Dashboard); Reallocation 2023 and 2026-2030 aid (IHME workbook) |
     | Global Health Expenditure Database | WHO, December 2025 update (data to 2023), `datasets/WHO_GHED/GHED_data_2025-12-12.xlsx`; extract `ext_data/ghed/ghed_extract.csv` (`ghed_inputs.py`) | Current health expenditure by source (GGHE-D, PVT-D, OOPS, EXT), health share of government spending, GDP per person, all constant 2023 US$; disease spending by source | Money Spent on Health; government health spending, its growth and the health share (fiscal panel, budget increase); GDP per person (staff-cost scaling, income fallback); fiscal-response regression; donor shares of disease spending |
     | World Economic Outlook real GDP growth | IMF (`NGDP_RPCH`), DataMapper API, downloaded 1 December 2026; `ext_data/imf/weo_ngdp_rpch.csv` | Real GDP growth, % a year | Constant-2023-US$ GDP in Revenue and Spending |
-    | World Economic Outlook | IMF | GDP, population, general-government revenue, expenditure, net lending and gross debt (% of GDP) | Header; Revenue and Spending totals |
+    | World Economic Outlook | IMF | GDP, population, general-government revenue, expenditure, net lending and gross debt (% of GDP) | Header; Revenue and Spending totals; fiscal panel (2023 revenue and GDP); tax slider |
     | World Revenue Longitudinal Data | IMF | Revenue by type, % of GDP | Revenue mix; tax revenue for the budget slider |
     | Government Finance Statistics (COFOG) | IMF | Spending by function, % of outlays | Spending mix |
     | World Development Indicators | World Bank, via Gapminder's open-numbers mirror | See the table below | Model inputs |
-    | Global Health Observatory | WHO (UNAIDS 2025 round for HIV; World Malaria Report for 2024 malaria) | People living with HIV; ART and PMTCT coverage; women receiving ARVs for PMTCT; malaria deaths, cases and incidence per 1,000 at risk; modelled ITN use | Model inputs (people in need, coverage, malaria deaths and trend) |
-    | Systema Globalis | Gapminder (WHO estimates) | TB incidence (all forms, HIV-positive); child (1-59 months) malaria, measles and pneumonia deaths (WHO/MCEE) | People starting TB treatment; Validation regressions; legacy malaria under-5 switch |
+    | Global Health Observatory | WHO (UNAIDS 2026 estimates, 2025 data, for HIV; World Malaria Report for 2024 malaria) | People living with HIV; ART and PMTCT coverage; women receiving ARVs for PMTCT; malaria deaths, cases and incidence per 1,000 at risk | Model inputs (people in need, coverage, malaria deaths and trend) |
+    | Systema Globalis | Gapminder (WHO estimates) | TB incidence (all forms, HIV-positive); child (1-59 months) malaria, measles and pneumonia deaths (WHO/MCEE) | People starting TB treatment; malaria baseline deaths where WHO has none; Validation regressions; legacy malaria under-5 switch |
     | Country classifications | World Bank (Gapminder mirror) | Income group | Header; cost fallbacks |
     | WHO Global TB Programme | WHO, 2024 files | TB burden (deaths, 95% interval), notifications, drug resistance, programme financing | TB deaths and the share of the TB programme lost |
     | TB funding-cut model | Clark et al. 2025 results and repository (LSHTM, github.com/lshtm-tbmg/tbmod-pub-funding-impacts) | Deaths by scenario; country budget cuts | TB deaths curve |
@@ -898,12 +908,13 @@ with tabs[3]:
     | World Population Prospects | UN, 2024 | Surviving infants; under-5 mortality (Q5) | Vaccine deaths per child |
     | AIDSinfo | UNAIDS, 2026 release (2025 data) | New infections; people with suppressed viral load | HIV transmission rate |
     | Global Health Expenditure Database | WHO, December 2025 | External share of spending on HIV, malaria and immunization | Donor-funded pool (Step 3) |
-    | Global Fund Data Explorer | Global Fund, Grant Cycle 7 budgets | Budget by module | Purpose split of unspecified money |
+    | Global Fund Data Explorer | Global Fund, Grant Cycle 7 budgets | Budget by module | Purpose split of unspecified money; HIV/TB/malaria split of OECD Global Fund flows |
     | Unit-cost sources | GHCC Unit Cost Study Repository; Value TB; Stover HIV unit-cost database (2025 file); PEPFAR Spotlight FY2022-24 | Costs per patient | Costs per person (Step 3) |
     | MOU / co-financing sheet | Capstone team | US reference funding 2021-25 and 2026-2030 schedules (nominal US$, as written in the MOU) | US MOU rule in the projection workbooks |
     | KFF Tracker: America First MOU Bilateral Global Health Agreements | KFF, data as of 8 October 2026 | Countries with a signed MOU (36) | Which countries' US bilateral aid follows an MOU schedule |
     | World Economic Outlook, October 2026 (fiscal balances) | IMF, api.imf.org SDMX (dataflow IMF.RES:WEO), downloaded 13 October 2026 | Primary net lending/borrowing, net lending/borrowing and revenue, % of GDP (`GGXONLB_NGDP`, `GGXCNL_NGDP`, `GGR_NGDP`) | Net interest % of revenue for the debt-stress factor, where more recent than the World Bank figure |
     | Malaria Atlas Project national unit data | MAP (data.malariaatlas.org), downloaded 13 October 2026 | Effective treatment per 100 cases; ITN use; household IRS coverage; *P. falciparum* and *P. vivax* clinical cases (2000-2025) | Malaria coverage and cases (2025) |
+    | Allocation model workbook v7 | Capstone team, 1 December 2026 (`Allocation_model_v7_modelled_aid.xlsx`) | Cost per life, need index, fiscal-space scores (Kharas & Sarkar 2026), tax revenue projections (Benitez et al. 2023; Akitoby et al. 2020) | Reallocation page |
     | World Malaria Report 2025 | WHO | Under-5 share of malaria deaths by WHO region; 610,000 deaths in 2024; incidence trend 2015-2024 | Malaria under-5 shares; Validation page; malaria trend rationale |
 
     *Money Spent on Health* uses WHO GHED; *Who Is Providing the Money* and *Where the Aid Is Spent* use
@@ -916,7 +927,7 @@ with tabs[3]:
 
     | Code | Meaning | Used for |
     |---|---|---|
-    | `SH.DYN.AIDS.ZS` | HIV prevalence, ages 15-49 (%) | Fallbacks for people living with HIV and HIV+ pregnancies where UNAIDS publishes no estimate; regressions |
+    | `SH.DYN.AIDS.ZS` | HIV prevalence, ages 15-49 (%) | Fallbacks for people living with HIV and HIV+ pregnancies where UNAIDS publishes no estimate; Validation regressions |
     | `SH.HIV.ARTC.ZS` | ART coverage (% of people living with HIV) | Fallback where the GHO has no 2025 value |
     | `SH.HIV.INCD.TL` | New HIV infections | HIV incidence (prevention cost) |
     | `SH.HIV.0014` | Children 0-14 living with HIV | Fallback for people living with HIV |
@@ -929,15 +940,18 @@ with tabs[3]:
     | `SH.DYN.MORT` | Under-5 mortality per 1,000 | Legacy vaccine rule only (sensitivity switch); Validation |
     | `SP.DYN.CBRT.IN` | Crude birth rate | Births |
     | `SP.POP.TOTL`, `SP.POP.1564.TO` | Population, total and 15-64 | People in need; per-person rates |
-    | `GC.REV.XGRT.GD.ZS` | Revenue excluding grants (% of GDP) | Aid lost as % of revenue |
-    | `GC.DOD.TOTL.GD.ZS` | Central government debt (% of GDP) | Fiscal panel |
+    | `GC.REV.XGRT.GD.ZS` | Revenue excluding grants (% of GDP) | Government revenue where IMF WEO has none |
     | `GC.XPN.INTP.RV.ZS` | Interest payments (% of revenue) | Debt-stress factor (or IMF WEO net interest, whichever is more recent) |
-    | `SH.XPD.GHED.GE.ZS` | Government health spending (% of government spending) | Health's share of government spending (first choice, latest year); fastest historical rise in that share (benchmark under the sliders) |
+
+    Health's share of government spending comes from WHO GHED (`gghed_gge`), not from WDI.
     """)
     th.section_header("menu_book", "References")
     md("""
     Studies and reports cited on this page and in the parameter table (*Parameters* tab, Source column).
 
+    - Abuja Declaration on HIV/AIDS, Tuberculosis and Other Related Infectious Diseases. 2001. Organisation of African Unity (15% health budget target).
+    - Akitoby B et al. 2020. Tax revenue mobilization episodes in developing countries (allocation workbook tax projections).
+    - Benitez JC, Mansour M, Pecho M, Vellutini C. 2023. *Building Tax Capacity in Developing Countries*. IMF Staff Discussion Note (allocation workbook tax projections).
     - Brenzel L. 2015. *Vaccine* (costs and financing of routine immunization, Gavi countries' multi-year plans).
     - Brinkhof MWG, Pujades-Rodriguez M, Egger M. 2009. *PLoS ONE* 4:e5790 (mortality after loss to follow-up).
     - Cavalcanti DM et al. 2025. *Lancet* (USAID impact; mortality trend; Poisson method).
@@ -953,6 +967,7 @@ with tabs[3]:
     - CASCADE Collaboration. Long-term non-progression after HIV seroconversion (0.5% progression-free at 15
       years); reported at IAS 2010 and in *Lancet HIV*.
     - Gaba, Razavi, Kates, Nandakumar. 2025. *Which PEPFAR Investments Drive HIV Outcomes?* KFF.
+    - Gaspar V, Jaramillo L, Wingender P. 2016. *Tax Capacity and Growth: Is there a Tipping Point?* IMF Working Paper 16/234 (the 15%-of-GDP tax benchmark).
     - Giguère K et al. 2021. *Lancet HIV* 8:e284 (Shiny90: time to HIV diagnosis).
     - GiveWell. Insecticide-treated net cost-effectiveness analysis.
     - Glaubius R et al. 2021. *J Int AIDS Soc* 24:e25784 (disease progression and mortality with untreated HIV).
@@ -960,6 +975,7 @@ with tabs[3]:
     - Global Fund. 30 August 2023 news release (TLD price under US$45 per person-year).
     - Kaplan SR et al. 2017. *PLoS Med* 14:e1002407 (return to care; mortality after loss to follow-up).
     - Kates J, Rouw A, Nandakumar R. April 2026. PEPFAR-supported ART under the 2025 cuts. KFF.
+    - Kharas H, Sarkar S. 2026. Fiscal space scores (allocation workbook).
     - Kranzer K et al. 2010. *JAIDS* 55:e17 (return to HIV care).
     - Laurence YV, Griffiths UK, Vassall A. 2015. *PharmacoEconomics* (TB treatment costs by income group).
     - Lydon P, Gandhi G, Vandelaer J, Okwo-Bele JM. 2014. *Bull World Health Organ* 92:382-384 (cost of delivering
@@ -1002,13 +1018,13 @@ with tabs[3]:
 with tabs[4]:
     th.section_header("rule", "Values That Are Assumptions", rule=False)
     a = PRM[(PRM["status"] == "assumption") & (PRM["unit"] != "switch")].reset_index()
-    md("These parameters have no single published source; they are reasoned assumptions with wide ranges:")
+    md("These parameters have no single published source; they are reasoned assumptions with wide ranges (or fixed):")
     st.table(a[["label", "central", "low", "high", "unit", "source"]].rename(columns=lambda c: title_case(c))
              .set_index("Label"))
     md("""
-    Fixed structural assumptions (not in the parameter table):
+    Fixed structural assumptions:
 
-    - Systems money is not converted into services (σ = 0), except for TB (Step 1).
+    - Systems money is not converted into services (σ = `hss_service_share` = 0, fixed; Step 1); TB is unaffected (Step 4).
     - Debt-stress thresholds (10% and 40% of revenue; floor 0.25) (Step 2).
     - Malaria population at risk is 95% of the population in sub-Saharan Africa and 35% elsewhere where WHO publishes
       no estimate.
@@ -1030,7 +1046,8 @@ with tabs[4]:
     - **Post-2023 aid is not observed by recipient.** Neither source has a 2024-2025 country split for these flows,
       so the model's baseline is 2023, and aid already lost after 2023 is counted as part of the 2026-2030 cuts.
     - **Inputs come from different years** and are applied to 2026-2030 without projection (see *Data Years*): aid is
-      2023, coverage is 2024-2025, government health spending is 2023.
+      2023, coverage is mostly 2024-2025, government health spending is 2023 (death-rate trends are the exception:
+      *Already-changing death rates*).
     - **Malaria coverage is modelled.** Treatment, bednet and spraying coverage are Malaria Atlas Project 2025
       estimates (MAP's 2025 values repeat 2024 for treatment and bednets). Outside MAP's bednet countries, surveys
       from 2015 on or a default are used and flagged with the source and year next to each value.
