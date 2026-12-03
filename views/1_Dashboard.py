@@ -17,6 +17,7 @@ import streamlit as st
 
 from country_lists import ALLOWED_COUNTRIES
 import budget_section as bs
+import health_model as hm
 import model_section as ms
 import theme as th
 from model_section import chart, pill_row, render_model_section, title_case
@@ -375,7 +376,10 @@ def _budget_section():
         return
     both = sorted(rev_years & spd_years, reverse=True)
     years_all = sorted(rev_years | spd_years, reverse=True)
-    default_y = both[0] if both else years_all[0]
+    # one base year per country (2023, or the latest IMF year before it): the year the header GDP, the fiscal panel
+    # and the tax slider use, so the pills match them on first load (2 Dec 2026)
+    by = hm.base_year(iso)
+    default_y = by if by in years_all else (both[0] if both else years_all[0])
     ycol, _ = st.columns([1, 3])
     with ycol:
         th.init_state(f"c4_year_{iso}", default_y, valid=years_all)
@@ -407,9 +411,20 @@ def _budget_section():
     bx = bs.budget_boxes(rg, g, R_w, E_w, where)
     rside, sside, gap, weo = bx["rev"], bx["spd"], bx["gap"], bx["weo"]
     # health = WHO GHED government health spending, the figure used everywhere else on the page (2 Dec 2026)
+    # for the year shown; where GHED has no value for that year, its latest year at that year's GDP, labelled
     _gh = ghed_row(iso, int(yr4))
-    ghed_h = (100 * float(_gh["gov_total"]) / 1e3 / gdp_m) if (_gh is not None and gdp_m) else None
-    sside = bs.with_ghed_health(sside, ghed_h)
+    _gh = _gh if _gh is not None and int(_gh["year"]) == int(yr4) else ghed_row(iso, hm.BASE_YEAR)
+    ghed_h, ghed_lbl = None, bs.GHED_HEALTH
+    if _gh is not None:
+        _gy = int(_gh["year"])
+        _gdp_gy = gdp_m if _gy == int(yr4) else (
+            float(mac.loc[mac["year"] == _gy, GDP_COL].iloc[0]) * 1e3
+            if mac is not None and (mac["year"] == _gy).any() and pd.notna(mac.loc[mac["year"] == _gy, GDP_COL].iloc[0])
+            else None)
+        ghed_h = 100 * float(_gh["gov_total"]) / 1e3 / _gdp_gy if _gdp_gy else None
+        if _gy != int(yr4):
+            ghed_lbl = f"Health (GHED {_gy})"
+    sside = bs.with_ghed_health(sside, ghed_h, ghed_lbl)
     if rside is None and sside is None:
         st.info(f"No IMF revenue or spending data for {country_name} in {int(yr4)}.")
         return
@@ -484,8 +499,9 @@ def _budget_section():
                     node(f"spd:{lab}", lab, "spd:Health" if is_h else "spd", r["v"],
                          th.OTHER if r["group"] == "Unclassified" else (HEALTH_REDS.get(lab, th.ROSE) if is_h else OTHER_FUNCS.get(lab, th.OTHER)),
                          "not reported by the IMF for this country-year" if r["group"] == "Unclassified" else
-                         (f"government health spending, WHO Global Health Expenditure Database, {int(_gh['year'])}; "
-                          "the other functions are scaled down to keep the IMF total" if lab == bs.GHED_HEALTH else "") or
+                         (f"government health spending, WHO Global Health Expenditure Database, {int(_gh['year'])} (% of "
+                          f"that year's GDP); the other functions are scaled down to keep the IMF total"
+                          if is_h and lab == ghed_lbl else "") or
                          ("debt interest, split out of general public services" if lab == "Interest on public debt" else ""), spd_side)
                 if sside["other"] > 0:
                     node("spd:other", bs.OTHER_LEVELS, "spd", sside["other"], th.RULE, other_hover, spd_side)
@@ -519,6 +535,13 @@ def _budget_section():
     chart(fig4, source="IMF World Economic Outlook; IMF World Revenue Longitudinal Data; IMF Government Finance "
                        "Statistics, COFOG" + ("; health: WHO Global Health Expenditure Database." if sside and
                                               sside.get("health_ghed") else "."))
+    # health's share of spending in the chart (GHED health / IMF total) vs the Health Share pill (GHED / GHED's own
+    # government spending): say so where they are more than a point apart (2 Dec 2026)
+    if sside is not None and sside.get("health_ghed") and health_pct is not None and spd_side:
+        _pill = hm.health_share(iso)["share_pct"]
+        if _pill == _pill and abs(100 * health_pct / spd_side - _pill) > 1:
+            st.caption(f"Health's share here uses IMF total spending; the pill and policy sliders use WHO GHED, which "
+                       f"puts it at {_pill:.1f}%.")
 
     # ---------------- headline numbers (IMF WEO, general government) ----------------
     mix = []

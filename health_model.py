@@ -1829,20 +1829,55 @@ TAX_BENCHMARK = 15.0     # % of GDP: the tax-to-GDP level linked to faster growt
 POLICY_RAMP = np.array([0.2, 0.4, 0.6, 0.8, 1.0])   # reached in equal steps by 2030
 
 
+BASE_YEAR = 2023      # the Dashboard's base year: GHED's latest complete year, the header GDP and the fiscal panel
+
+
+@functools.lru_cache(maxsize=512)
+def base_year(iso3: str) -> int | None:
+    """One base year per country, used wherever the Dashboard needs a default year (2 Dec 2026): 2023, or the latest
+    year before 2023 with IMF revenue or spending-by-function data (revenue_data/, cofog_all/: the years the Revenue
+    and Spending picker offers) if 2023 is missing; the earliest later year if none is earlier; None without IMF data.
+    Feeds: the Revenue and Spending default year and the tax slider's starting value (tax_effort)."""
+    years = set()
+    for d in ("revenue_data", "cofog_all"):
+        p = HERE / d / f"{iso3}.csv"
+        if p.exists():
+            years |= {int(y) for y in pd.read_csv(p, usecols=["year"])["year"].dropna()}
+    if not years:
+        return None
+    if BASE_YEAR in years:
+        return BASE_YEAR
+    before = [y for y in years if y < BASE_YEAR]
+    return max(before) if before else min(years)
+
+
 @functools.lru_cache(maxsize=256)
 def tax_effort(iso3: str) -> dict:
-    """Tax revenue as % of GDP (IMF World Revenue Longitudinal Data, latest year up to 2024, revenue_data/) and GDP in
-    2023 US$ (IMF WEO, macro_data/). NaN where either file is missing. Feeds: policy_money."""
+    """Tax revenue as % of GDP in the country's base year (base_year), exactly as the Revenue and Spending tax boxes
+    show it for that year (IMF World Revenue Longitudinal Data, scaled to the IMF WEO total where the breakdown is
+    general government: budget_section.budget_boxes), and GDP in 2023 US$ (IMF WEO, 2023). NaN where a file is
+    missing. Feeds: the tax slider and policy_money."""
+    import budget_section as bs
     out = {"tax_pct": np.nan, "tax_year": None, "gdp_usd": np.nan}
     r, m = HERE / "revenue_data" / f"{iso3}.csv", HERE / "macro_data" / f"{iso3}.csv"
-    if r.exists():
+    mac = pd.read_csv(m) if m.exists() else None
+    y = base_year(iso3)
+    if r.exists() and y is not None:
         t = pd.read_csv(r)
-        t = t[(t.group == "Taxes") & (t.year <= 2024)].groupby("year").pct_gdp.sum()
-        if len(t):
-            out["tax_pct"], out["tax_year"] = float(t.iloc[-1]), int(t.index[-1])
-    if m.exists():
-        g = pd.read_csv(m)
-        g = g[g.year == 2023]["gdp_usd_bn_2023"].dropna()
+        rg = t[t.year == y]
+        if (rg.group == "Taxes").any():
+            R_w = E_w = None
+            if mac is not None:
+                row = mac[mac.year == y]
+                if len(row):
+                    v = lambda c: float(row[c].iloc[0]) if c in row and pd.notna(row[c].iloc[0]) else None  # noqa: E731
+                    R_w, E_w = v("gov_revenue_pct_gdp"), v("gov_expenditure_pct_gdp")
+            side = bs.budget_boxes(rg, None, R_w, E_w)["rev"]
+            if side is not None and side["items"] is not None:
+                out["tax_pct"] = float(side["items"].loc[side["items"]["group"] == "Taxes", "v"].sum())
+                out["tax_year"] = y
+    if mac is not None:
+        g = mac[mac.year == 2023]["gdp_usd_bn_2023"].dropna()
         if len(g):
             out["gdp_usd"] = float(g.iloc[0]) * 1e9
     return out
