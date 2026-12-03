@@ -26,7 +26,7 @@ SUDDEN = scn.PATH_SHAPES[0]
 YEARS = scn.YEARS
 CUT_KEYS = [f"m_cut_{y}" for y in YEARS]          # 0-100, share of the full cut in force (%)
 GOV_KEYS = [f"m_gov_{y}" for y in YEARS]          # extra points of the government budget going to health (cumulative)
-DEFAULT_POINTS = 0.5
+DEFAULT_POINTS = 0.1                # starting extra points of the budget a year (Gradual Budget Increase)
 
 
 def _fmt(v: float) -> str:

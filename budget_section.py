@@ -9,6 +9,8 @@ Each side (revenue, spending) is sized to the IMF World Economic Outlook general
     rest of the WEO total, "Other Levels of Government (no breakdown)";
   - if the central total is larger than the WEO total, the central breakdown is shown alone with a short note;
   - without a breakdown, one box holds the WEO total; without WEO totals, each side is its own file's total.
+Health on the spending side is WHO GHED government health spending (with_ghed_health), as everywhere else on the
+Dashboard; the other functions shrink in proportion so the side's total is unchanged.
 """
 from __future__ import annotations
 
@@ -105,6 +107,27 @@ def budget_boxes(rg: pd.DataFrame | None, g: pd.DataFrame | None, R_w: float | N
     levels = {s["level"] for s in (rev, spd) if s and s["level"]}
     return {"rev": rev, "spd": spd, "gap": gap, "weo": weo,
             "caption": DIFFERENT_LEVELS if len(levels) > 1 else None}
+
+
+GHED_HEALTH = "Health (WHO GHED)"
+
+
+def with_ghed_health(side: dict | None, health_pct: float | None) -> dict | None:
+    """The spending side with health set to WHO GHED government health spending (GGHE-D, % of GDP), the figure every
+    other part of the Dashboard uses (2 Dec 2026). The IMF function breakdown can miss much of it (e.g. Kenya's
+    county health spending: 0.6% of GDP in COFOG vs 2.0% in GHED). One Health box replaces the IMF health items; the
+    other functions (and the grey other-levels box) shrink in proportion, so the side's total (IMF WEO) is unchanged."""
+    if side is None or side["items"] is None or health_pct is None or not health_pct == health_pct:
+        return side
+    it = side["items"]
+    is_h = it["group"] == "Health"
+    H = min(max(float(health_pct), 0.0), side["total"])
+    rest_old = side["total"] - float(it.loc[is_h, "v"].sum())
+    k = (side["total"] - H) / rest_old if rest_old > 0 else 0.0
+    items = pd.concat([it[~is_h].assign(v=it.loc[~is_h, "v"] * k),
+                       pd.DataFrame({"label": [GHED_HEALTH], "group": ["Health"], "pct_gdp": [H], "v": [H]})],
+                      ignore_index=True)
+    return {**side, "items": items, "other": side["other"] * k, "health_ghed": True}
 
 
 def side_box_sum(side: dict) -> float:
