@@ -317,8 +317,8 @@ with tabs[1]:
 with tabs[2]:
     th.section_header("account_tree", "Step 1: Money (What Aid Is Lost)", rule=False)
     md(f"""
-    **Two aid data sources.** The switch at the top of every page selects one of the team's two projection
-    workbooks. Both start from 2023 aid and apply the same rules to every recipient x donor x channel flow
+    **Two aid data sources.** The team built two projection workbooks: the Dashboard uses the OECD one and the
+    Reallocation page the IHME one. Both start from 2023 aid and apply the same rules to every recipient x donor x channel flow
     (workbook *README* and *Settings* sheets). **Published:** US America First MOU schedules; Global Fund GC7 (2026)
     and GC8 (2027-2028) country allocations; each donor's Gavi 6.0 pledge; the US exit from Gavi and WHO; UK and
     Australian country allocations; Swedish and UK country exits; the German bilateral health exit; the Dutch health
