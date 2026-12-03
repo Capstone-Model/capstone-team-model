@@ -297,8 +297,8 @@ crow = countries[countries["iso3"] == sel_iso3].iloc[0]
 country_name = crow["name"]
 
 _mac0 = load_macro(crow["iso3"]) if any(MACRO_DIR.glob("*.csv")) else None
-FACT_YEAR = 2023                      # GDP (IMF WEO, constant 2023 US$) and population (WHO GHED): the same 2023
-                                      # figures as the budget, spending and fiscal sections (2 Dec 2026)
+FACT_YEAR = 2023                      # GDP (IMF WEO, constant 2023 US$): the same 2023 figure as the budget and
+                                      # fiscal sections (2 Dec 2026); population stays IMF WEO 2026
 GDP_COL = "gdp_usd_bn_2023"        # constant 2023 US$, like every other dollar figure (add_constant_dollars.py)
 MAP_FRAME = {   # (lat range, lon range) of the header map for each World Bank region
     "Sub-Saharan Africa": ([-36, 25], [-20, 55]), "Latin America & Caribbean": ([-56, 33], [-120, -30]),
@@ -326,9 +326,11 @@ def ghed_row(iso3: str, year: int):
     return g.iloc[-1] if len(g) else None
 
 
-_gr = ghed_row(crow["iso3"], FACT_YEAR)
-_pop_m, _pop_yr = ((float(_gr["che_total"] / _gr["che_per_cap"]) / 1e3, int(_gr["year"]))
-                   if _gr is not None and _gr["che_per_cap"] > 0 else _fact("population_m"))
+# population: IMF WEO for 2026 as before (Nick, 2 Dec 2026: keep the old population value)
+_mac_pop = _mac0[_mac0["population_m"].notna() & (_mac0["year"] <= 2026)] \
+    if _mac0 is not None and "population_m" in _mac0.columns else None
+_pop_m, _pop_yr = ((float(_mac_pop["population_m"].iloc[-1]), int(_mac_pop["year"].iloc[-1]))
+                   if _mac_pop is not None and len(_mac_pop) else (None, None))
 _prof = load_profile().get(crow["iso3"], {})
 _facts = [("Region", _prof.get("region")), ("Income", INCOME_LABELS.get(_prof.get("income_group"))),
           (f"GDP, {_gdp_yr}", fmt_usd(_gdp_bn * 1e3) if _gdp_bn else None),

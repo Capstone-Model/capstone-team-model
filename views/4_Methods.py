@@ -170,7 +170,7 @@ with tabs[1]:
     | Region | World Bank region (most common value recorded with the country) | World Bank regional classification |
     | Income | World Bank income group; if missing, GDP per person < $1,150 low, < $4,500 lower-middle, else upper-middle | World Bank (Gapminder mirror) |
     | GDP | 2023, constant 2023 US$ (the GDP used everywhere on the Dashboard); latest earlier year if missing | IMF WEO |
-    | Population | 2023 (as in the per-person health spending chart); IMF WEO if missing | WHO GHED |
+    | Population | 2026 (IMF projection); latest earlier year if missing | IMF WEO |
 
     A locator map shows the country within its World Bank region.
     """)
