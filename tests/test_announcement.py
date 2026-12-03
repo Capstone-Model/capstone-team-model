@@ -108,13 +108,13 @@ def test_known_loss_is_part_of_total_loss():
 
 def test_dashboard_is_coverage_only():
     """No deaths anywhere in the headline numbers or the service table (SHOW_DEATHS off: the table ends at Coverage,
-    whose Total row is the average drop); the lede names each country's biggest risks."""
+    with no average in the Total row, 2 Dec 2026); the lede names each country's biggest risks."""
     import model_section as ms
     r = hm.run_country("KEN", SC, NONE, I, P, n_draws=0)
     labels = " ".join(lbl for lbl, *_ in ms._headline_items(r, P))
     assert "Death" not in labels and "People Losing a Service" in labels
     table = ms._service_table_html(ms._service_rows(r["lines"]), "Kenya", r["totals"])
-    assert not ms.SHOW_DEATHS and "Death" not in table and "average of" in table
+    assert not ms.SHOW_DEATHS and "Death" not in table and "average of" not in table
     cards = ms._hero_cards_html("KEN", r, {"preset": "Custom"})
     assert "Death" not in cards and "Average Coverage Drop" in cards
     for iso in ("KEN", "ZMB"):

@@ -26,8 +26,7 @@ for _k in list(st.session_state.keys()):
 SRC_NOTES = {
     "ihme": "IHME Development Assistance for Health, 2023: aid from every donor that IHME traces to a country, "
             "including money that private NGOs and foundations raise themselves.",
-    "oecd": "OECD CRS health aid (gross disbursements), 2023: what donor governments and multilaterals report to the "
-            "OECD. It leaves out most private NGO money, so totals are smaller.",
+    "oecd": "",                # no note under the OECD label (2 Dec 2026)
 }
 SHOW_SOURCE_TOGGLE = False     # D7: OECD only on the dashboard (the IHME inputs and code stay, behind this switch)
 if not SHOW_SOURCE_TOGGLE or st.session_state.get("data_source") not in hm.SOURCES:
@@ -51,6 +50,7 @@ with st.container(key="src_bar"):
         else:
             st.markdown(f"**Aid data:** {hm.SOURCES[st.session_state['data_source']]}")
     with _c2:
-        st.caption(SRC_NOTES[_bar_src] + (" This page uses IHME aid, the base of the team's allocation model."
-                                          if _bar_src != st.session_state["data_source"] else ""))
+        if SRC_NOTES[_bar_src]:
+            st.caption(SRC_NOTES[_bar_src] + (" This page uses IHME aid, the base of the team's allocation model."
+                                              if _bar_src != st.session_state["data_source"] else ""))
 pg.run()

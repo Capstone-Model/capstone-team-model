@@ -87,7 +87,6 @@ def test_table_labels_years_and_units():
     if ms.SHOW_DEATHS:
         assert "Extra Deaths, 2026-2030 Total" in h
         assert ms.num(rows["deaths_5y"].sum()) in h             # the Total row shows the sum of the rows
-    else:                                                       # coverage only: the Total row is the average drop
-        avg, n, _ = ms.coverage_summary(rows[~rows["line"].isin(hm.LINKED)])
-        assert "Deaths" not in h and ms._pts(avg) in h and f"average of {n} diseases" in h
+    else:                                                       # coverage only: no average in the Total row
+        assert "Deaths" not in h and "average of" not in h
     assert hm.YEAR0 == 2026 and hm.N_YEARS == 5

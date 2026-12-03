@@ -1,10 +1,12 @@
 """
-How funding changes over 2026-2030, and a gradual government budget increase: the controls inside the scenario box,
-the chart with one red slider (aid cut) and one blue slider (extra health share) per year, and the outcome pills.
+How funding changes over 2026-2030, and a gradual government budget increase. The two are kept apart on the
+Dashboard: the funding path (red aid-cut sliders) sits in the scenario bar, the budget increase (blue sliders) in the
+government response section at the bottom.
 
-    path_selector(ci, iso3)                -> the "How Funding Changes" dropdown (shape name)
-    gradual_controls(budget)               -> shape dropdown + points-per-year input (Gradual Budget Increase only)
-    year_panel(...)                        -> chart + sliders; returns (cut_path, extra_points)
+    path_selector()                        -> the "How Funding Changes" dropdown (shape name)
+    gradual_state(budget)                  -> readies the budget-increase state before any widget; returns the room
+    gradual_controls(room)                 -> shape dropdown + points-per-year input (Gradual Budget Increase only)
+    year_panel(..., gov=False / True)      -> chart + one row of sliders; returns (cut_path, extra_points)
     outcome_panel(...)                     -> benchmark line, four pills, sentence, caption
 Session-state keys start with "m_" so the navigation keeps them when switching pages.
 """
@@ -116,9 +118,9 @@ def mou_schedule_chart(cuts, end_year=None, what="US bilateral aid cut"):
     chart(fig)
 
 
-def gradual_controls(budget: dict) -> float:
-    """Shape and pace of a gradual government budget increase. Returns the room left to the Abuja ceiling."""
-    from model_section import title_case
+def gradual_state(budget: dict) -> float:
+    """Ready the session state of a gradual government budget increase (shape, points per year, the five year values)
+    before any widget is drawn, so the scenario bar at the top can use them. Returns the room left to the Abuja ceiling."""
     room = float(budget["room_pct"]) if budget["room_pct"] == budget["room_pct"] else 0.0
     if st.session_state.get("m_gov_shape") not in scn.GOV_SHAPES:
         st.session_state["m_gov_shape"] = "Steady"
@@ -130,6 +132,17 @@ def gradual_controls(budget: dict) -> float:
             _fill_gov(st.session_state["m_gov_shape"] if st.session_state["m_gov_shape"] != "Custom" else "Steady",
                       room)
     st.session_state["gov_panel_on"] = True
+    return room
+
+
+def gov_points(room: float) -> list:
+    """The five yearly extra points of the government budget going to health (0 when there is no room)."""
+    return [min(float(st.session_state.get(k, 0.0)), room) if room > 0 else 0.0 for k in GOV_KEYS]
+
+
+def gradual_controls(room: float):
+    """Shape and pace of a gradual government budget increase (the state is readied by gradual_state)."""
+    from model_section import title_case
     a, b = st.columns(2)
     a.selectbox("Budget Increase Shape", scn.GOV_SHAPES, key="m_gov_shape", format_func=title_case,
                 on_change=_on_gov_shape, args=(room,))
@@ -137,14 +150,17 @@ def gradual_controls(budget: dict) -> float:
                    key="m_gov_pts", on_change=_on_gov_shape, args=(room,),
                    help="Extra percentage points of the government budget going to health, added each year "
                         "(cumulative). Sets the default year values below.")
-    return room
 
 
 # --------------------------------------------------------------------------- #
 # Chart + sliders
 # --------------------------------------------------------------------------- #
-def year_panel(iso3, country_name, scenario, fiscal, I, gradual: bool, budget: dict, room: float, schedule=None):
-    """One chart (2026-2030) with a row of per-year sliders under it. Returns (cut_path 0-1, extra points).
+def year_panel(iso3, country_name, scenario, fiscal, I, budget: dict, *, gov: bool, room: float = 0.0,
+               schedule=None, cut=None, pts=None):
+    """One chart (2026-2030) with a row of per-year sliders under it. Two uses, kept apart on the page:
+    gov=False: how funding changes (red aid-cut sliders, in the scenario bar); returns (cut_path 0-1, pts).
+    gov=True: a gradual government budget increase (blue sliders, in the government response section); the cut path
+    is given. pts: the extra points per year (the blue sliders' values), used for the shading in both.
     schedule: an America First MOU schedule (yearly US bilateral cuts). It is applied by the scenario itself, so there
     are no cut sliders, the funding path stays at 100% and the chart shows the schedule as written."""
     chart_slot = st.container()
@@ -152,10 +168,10 @@ def year_panel(iso3, country_name, scenario, fiscal, I, gradual: bool, budget: d
     for y, c, ck, gk in zip(YEARS, cols, CUT_KEYS, GOV_KEYS):
         with c:
             st.markdown(f"<div class='ed-year'>{y}</div>", unsafe_allow_html=True)
-            if schedule is None:
+            if not gov and schedule is None:
                 with st.container(key=f"cutsl_{y}"):
                     st.slider("Aid Cut", 0, 100, step=5, key=ck, format="%d%%", on_change=_on_cut_slider)
-            if gradual:
+            if gov:
                 with st.container(key=f"govsl_{y}"):
                     if room > 0:
                         st.session_state[gk] = min(float(st.session_state.get(gk, 0.0)), room)
@@ -165,15 +181,18 @@ def year_panel(iso3, country_name, scenario, fiscal, I, gradual: bool, budget: d
                                        "year (Steady), not an estimate. Set each year to test other paths.")
                     else:
                         st.caption("Already at the 15% target")
-    pts = [float(st.session_state.get(k, 0.0)) if gradual and room > 0 else 0.0 for k in GOV_KEYS]
-    if schedule is None:
+    pts = gov_points(room) if gov else list(pts if pts is not None else [0.0] * 5)
+    if gov:
+        cut = list(cut) if cut is not None else [1.0] * 5
+        shown = list(schedule) if schedule is not None else cut
+    elif schedule is None:
         cut = [st.session_state[k] / 100 for k in CUT_KEYS]
         falls = [YEARS[i] for i in range(1, 5) if cut[i] < cut[i - 1] - 1e-9]
         r1, r2 = st.columns([4, 1])
         if falls:
             r1.caption(f"Note: the cut falls in {', '.join(map(str, falls))}. That is read as aid returning, and "
                        "people return to care.")
-        r2.button("Reset to Shape", type="tertiary", key="path_reset_btn", on_click=_reset, args=(room,),
+        r2.button("Reset to Shape", type="tertiary", key="path_reset_btn", on_click=_reset, args=(0.0,),
                   icon=":material/restart_alt:")
         shown = cut
     else:
@@ -183,12 +202,12 @@ def year_panel(iso3, country_name, scenario, fiscal, I, gradual: bool, budget: d
     gov_usd = hm.gov_add_from_points(pts, budget["gov_spend_usd"])
     G_t, R_t = hm._money_by_year(iso3, scenario, fiscal, I, cut)
     with chart_slot:
-        _chart(shown, pts, G_t, R_t, gov_usd, gradual, None if schedule is None
-               else "Aid Cut (Announced)" if scenario.announcement else "US Bilateral Aid Cut (MOU)")
+        _chart(shown, pts, G_t, R_t, gov_usd, gov, None if schedule is None
+               else "Aid Cut (Announced)" if scenario.announcement else "US Bilateral Aid Cut (MOU)", show_cut=not gov)
     return cut, pts
 
 
-def _chart(cut, pts, G_t, R_t, gov_usd, gradual, cut_name=None):
+def _chart(cut, pts, G_t, R_t, gov_usd, gradual, cut_name=None, show_cut=True):
     gap = G_t - np.minimum(R_t + gov_usd, G_t)
     fig = go.Figure()
     for i, y in enumerate(YEARS):                    # shading: unfilled gap (red) or government keeps up (blue)
@@ -202,11 +221,12 @@ def _chart(cut, pts, G_t, R_t, gov_usd, gradual, cut_name=None):
             fig.add_annotation(x=y - 0.45, y=0.0, yref="paper", xanchor="left", yanchor="bottom", yshift=3,
                                showarrow=False, text=f"<b>{txt}</b>", font=dict(size=11, color=col))
     cd = np.c_[[_fmt(v) for v in G_t], [_fmt(v) for v in R_t + gov_usd]]
-    fig.add_trace(go.Scatter(x=YEARS, y=[c * 100 for c in cut], mode="lines+markers", name=cut_name or "Aid Cut in Force",
-                             line=dict(color=th.ROSE, width=3), marker=dict(size=9), customdata=cd,
-                             hovertemplate="%{x}: %{y:.0f}% " + ("US bilateral aid cut (MOU)" if cut_name else
-                                                                 "of the cut in force") + "<br>aid lost %{customdata[0]}<br>"
-                                           "government money %{customdata[1]}<extra></extra>"))
+    if show_cut:
+        fig.add_trace(go.Scatter(x=YEARS, y=[c * 100 for c in cut], mode="lines+markers", name=cut_name or "Aid Cut in Force",
+                                 line=dict(color=th.ROSE, width=3), marker=dict(size=9), customdata=cd,
+                                 hovertemplate="%{x}: %{y:.0f}% " + ("US bilateral aid cut (MOU)" if cut_name else
+                                                                     "of the cut in force") + "<br>aid lost %{customdata[0]}<br>"
+                                               "government money %{customdata[1]}<extra></extra>"))
     if gradual:
         fig.add_trace(go.Scatter(x=YEARS, y=pts, mode="lines+markers", name="Extra Health Share", yaxis="y2",
                                  line=dict(color=th.BLUE, width=3), marker=dict(size=9), customdata=cd,
@@ -215,7 +235,8 @@ def _chart(cut, pts, G_t, R_t, gov_usd, gradual, cut_name=None):
     top2 = max(max(pts) * 1.25, 1.0)
     fig.update_layout(height=260, margin=dict(l=0, r=0, t=26, b=6), showlegend=False, hovermode="closest",
                       xaxis=dict(range=[2025.5, 2030.5], tickvals=YEARS, showticklabels=False, showgrid=False),
-                      yaxis=dict(range=[0, 108], ticksuffix="%", ticklabelposition="inside", showgrid=True,
+                      yaxis=dict(range=[0, 108], ticksuffix="%", ticklabelposition="inside", showgrid=show_cut,
+                                 visible=show_cut,
                                  tickvals=[20, 40, 60, 80, 100], ticktext=["20%", "40%", "60%", "80%", "100%"],
                                  gridcolor=th.RULE, tickfont=dict(color=th.ROSE, size=11)),
                       yaxis2=dict(overlaying="y", side="right", range=[0, top2], ticklabelposition="inside",

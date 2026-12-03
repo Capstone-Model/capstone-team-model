@@ -51,12 +51,6 @@ RANGE_LABEL, RANGE_TIP = th.RANGE_LABEL, th.RANGE_TIP
 SHOW_DEATHS = False
 DEATH_ONLY_PARAMS = {"art_hazard_mult", "tb_resp_mult", "imm_dpc_mult", "art_reengage",   # change deaths only,
                      "cpia_ref"}                  # or HIV infections (prevention cost; D4: prevention is not modelled)
-SERVICE_SPLIT_NOTE = "Service split uses IHME programme-area shares; OECD lacks programme detail."   # D7
-
-
-def split_note() -> str:
-    """D7: the source line wherever a disease's aid is split into service lines (OECD has no programme detail)."""
-    return (" " + SERVICE_SPLIT_NOTE) if source() == "oecd" else ""
 
 
 def src_model() -> str:
@@ -508,7 +502,7 @@ def disease_drop_chart(iso3: str, country_name: str, ctl: dict, sk: str):
             yaxis=dict(title="points lost", range=[0, top * 1.25], rangemode="tozero"), xaxis=dict(tickfont=dict(size=14)))
     gradual = ctl.get("gov_add") is not None
     chart(fig, source="Model estimates; each disease averages its services with a coverage measure (as in the "
-                      "Average Coverage Drop card)." + split_note(),
+                      "Average Coverage Drop card).",
           note=("Median: the same donor scenario and government response in every country"
                 + (", without the gradual budget increase (country-specific)." if gradual else ".")))
 
@@ -536,8 +530,7 @@ def known_vs_predicted_chart(iso3: str, country_name: str):
                       yaxis=dict(title=dict(text="Aid lost", standoff=14), rangemode="tozero",
                                  range=[0, top * 1.18], ticksuffix="M", tickprefix="$", automargin=True),
                       xaxis=dict(tickvals=scn.YEARS), legend=dict(orientation="h", y=-0.14, x=0))
-    chart(fig, source=f"Team projection workbook on {hm.SOURCES[source()]} {hm.SOURCE_BASE_YEAR} health aid; "
-                      "constant 2023 US$.")
+    chart(fig, source=f"Team projection workbook on {hm.SOURCES[source()]} {hm.SOURCE_BASE_YEAR} health aid.")
 
 
 PHASE_MAIN = {"United States": th.GRAPE, "Global Fund": th.ROSE, "Gavi": th.TEAL}
@@ -727,6 +720,101 @@ def editable_keys(ptab: pd.DataFrame) -> list:
     return [k for k in keys if not (k == "uc_irs" and "uc_irs_mult" in keys)]
 
 
+def gov_state(iso3: str, budget: dict) -> dict:
+    """The government response as set in session state, read before the scenario bar runs (2 Dec 2026: its widgets
+    are drawn at the bottom of the page, in the government response section, by gov_response_controls). Readies any
+    missing value so the numbers at the top and the widgets at the bottom always agree."""
+    ss = st.session_state
+    choices = [k for k in GOV_MODES if GOV_MODES[k] != "max"]              # "as much as fiscal space allows": not offered
+    if ss.get("m_mode") not in choices:
+        ss["m_mode"] = choices[0]
+    mode = GOV_MODES[ss["m_mode"]]
+    th.init_state("m_theta", 0)                                             # default: no replacement
+    theta = ss["m_theta"] / 100 if mode == "custom" else 0.0
+    room, has_spend = 0.0, budget["gov_spend_usd"] == budget["gov_spend_usd"]
+    if mode == "gradual" and has_spend:
+        room = paths_ui.gradual_state(budget)
+    else:
+        ss["gov_panel_on"] = False
+        if mode == "gradual":                       # no data on total spending: no budget increase can be modelled
+            mode = "none"
+    th.init_state("m_effort", list(CEILINGS)[0], valid=CEILINGS)
+    th.init_state("m_cap", False)                                           # off unless ticked
+    th.init_state("m_alloc", list(ALLOCS)[0], valid=ALLOCS)
+    abuja = SHOW_GOV_OPTIONS and bool(ss.get("m_abuja")) and mode != "gradual"
+    taxup = SHOW_GOV_OPTIONS and bool(ss.get("m_tax"))
+    I = _inputs()
+    share_t, tax_t = budget_targets(iso3)            # the budget sliders in the budget section
+    if share_t is not None or tax_t is not None:
+        policy = hm.policy_money(iso3, I, False, False, share_t, tax_t)
+    else:
+        policy = hm.policy_money(iso3, I, abuja, taxup) if (abuja or taxup) else None
+    return {"mode": mode, "theta": theta, "cap": bool(ss["m_cap"]), "alloc": ALLOCS[ss["m_alloc"]],
+            "ceiling": CEILINGS[ss["m_effort"]], "room": room, "has_spend": has_spend,
+            "pts": paths_ui.gov_points(room) if mode == "gradual" else [0.0] * 5,
+            "policy": policy, "abuja": abuja, "taxup": taxup}
+
+
+def gov_response_controls(iso3: str, country_name: str, ctl: dict, sk: str):
+    """The government response settings (2 Dec 2026: moved from the scenario bar to their own section, apart from the
+    funding path): how much of the lost aid the government replaces, the fiscal-space ceiling and cap, where the
+    replacement money goes; with a gradual budget increase, its chart and yearly sliders and the outcome pills."""
+    I = _inputs()
+    mode = ctl["mode"]
+    with st.container(key="gov_controls"):
+        st.markdown("<div class='ed-kicker' style='margin:0'>Change the Government Response</div>",
+                    unsafe_allow_html=True)
+        c1, c2, c3 = st.columns(3, gap="medium", vertical_alignment="top")
+        with c1:
+            st.selectbox("Government Response", [k for k in GOV_MODES if GOV_MODES[k] != "max"], key="m_mode",
+                         format_func=title_case,
+                         help=_esc("How much of the lost aid the government replaces from its own budget. "
+                                   + backfill_regression_text(I["reg"])))
+            if mode == "custom":
+                st.slider("Share of Lost Aid Replaced (%)", 0, 100, step=5, key="m_theta",
+                          help=_esc(replace_default_help()))
+            elif mode == "gradual":
+                paths_ui.gradual_controls(ctl["room"])
+            elif GOV_MODES[st.session_state["m_mode"]] == "gradual":
+                st.caption("No data on this government's total spending, so a budget increase can't be modelled.")
+        with c2:
+            # fiscal space: how far the health budget can be pushed, and whether replacement is capped by it
+            st.radio("Fiscal-Space Ceiling", list(CEILINGS), key="m_effort", disabled=(mode == "none"),
+                     format_func=title_case,
+                     help="How hard can the health budget be pushed? Capacity = government health spending x (that "
+                          "growth rate minus the country's typical growth) x a debt-stress factor, every year.")
+            st.checkbox("Cap Replacement at Fiscal Space", key="m_cap", disabled=(mode in ("none", "max")))
+            if SHOW_GOV_OPTIONS:
+                st.checkbox("Health Budget Reaches the Abuja Target", key="m_abuja", disabled=(mode == "gradual"),
+                            help=_esc(f"Health rises to {hm.ABUJA_CEILING:.0f}% of government spending (Abuja "
+                                      "Declaration, 2001), in equal steps by 2030. Not combined with Gradual "
+                                      "Budget Increase, which already sets the health share."))
+                st.checkbox(f"Tax Collection Rises to {hm.TAX_BENCHMARK:.0f}% of GDP", key="m_tax",
+                            help=_esc(f"Tax revenue rises to {hm.TAX_BENCHMARK:.0f}% of GDP, the level linked to "
+                                      "faster growth and the IMF / World Bank benchmark for tax capacity (Gaspar, "
+                                      "Jaramillo & Wingender, IMF 2016), in equal steps by 2030. The new revenue "
+                                      "goes to health at the health share of government spending (15% if the "
+                                      "Abuja box is ticked). Tax data: IMF World Revenue Longitudinal Data."))
+                if ctl["policy"] is not None:
+                    st.caption(_esc(policy_caption(ctl["policy"], country_name, ctl["abuja"], ctl["taxup"])))
+        with c3:
+            st.radio("Where Replacement Money Goes", list(ALLOCS), key="m_alloc", disabled=(mode == "none"),
+                     format_func=title_case,
+                     help="Hypothetical best case: an optimisation rule, not how governments are known to "
+                          "behave. It refills the highest-priority services first (usually TB "
+                          "treatment, vaccines, ART) before anything else.")
+        if mode == "gradual":
+            st.divider()
+            paths_ui.year_panel(iso3, country_name, scn.build_scenario(ctl["preset"], ctl["opts"], I["ci"]),
+                                hm.Fiscal(*ctl["fiscal_t"]), I, ctl["budget"], gov=True, room=ctl["room"],
+                                schedule=ctl["schedule"], cut=ctl["cut_path"])
+            res = run_ctl(iso3, sk, ctl)
+            base = _run(iso3, sk, scn.DEFAULT_FISCAL, ctl["ptab_json"], ctl["trend"])      # sudden cut, no response
+            be = _break_even(iso3, sk, ctl["fiscal_t"], ctl["cut_path"])
+            paths_ui.outcome_panel(country_name, ctl["shape"], response_phrase(ctl), res, people_lost(base),
+                                   people_lost(res), be, ctl["budget"], num, round_words)
+
+
 def _controls(iso3, country_name, I) -> dict:
     """Scenario bar under the story headline: Donor Scenario (+ how fast the cut arrives) | Government Response (+ the
     fiscal-space settings) | Advanced (popover: where replacement money goes, a second scenario, model parameters)."""
@@ -739,8 +827,8 @@ def _controls(iso3, country_name, I) -> dict:
     with st.container(key="model_controls"):
         st.markdown("<div id='change-scenario' class='ed-kicker' style='margin:0'>Change the Scenario</div>",
                     unsafe_allow_html=True)
-        # exactly three controls, equal width: Donor Scenario | Government Response | Advanced
-        c1, c3, c4 = st.columns(3, gap="medium", vertical_alignment="top")
+        # Donor Scenario | Advanced (the government response is set in its own section at the bottom of the page)
+        c1, c4, _ = st.columns(3, gap="medium", vertical_alignment="top")
         with c1:
             preset, group, note = donor_scenario_select(ci, iso3, country_name, "m_preset")
             if note:
@@ -760,68 +848,14 @@ def _controls(iso3, country_name, I) -> dict:
             schedule = list(announced_path(iso3)["cut"])
             shape = ANNOUNCED_SHAPE
         budget = hm.health_budget(iso3, I)
-        room = 0.0
-        with c3:
-            if st.session_state.get("m_mode") == "As much as fiscal space allows":   # not offered in this bar
-                st.session_state["m_mode"] = list(GOV_MODES)[0]
-            mode = GOV_MODES[st.selectbox(
-                "Government Response", [k for k in GOV_MODES if GOV_MODES[k] != "max"], key="m_mode",
-                format_func=title_case,
-                help=_esc("How much of the lost aid the government replaces from its own budget. "
-                          + backfill_regression_text(I["reg"])))]
-            theta = 0.0
-            if mode == "custom":
-                th.init_state("m_theta", 0)      # default: no replacement
-                theta = st.slider("Share of Lost Aid Replaced (%)", 0, 100, step=5, key="m_theta",
-                                  help=_esc(replace_default_help())) / 100
-            if mode != "gradual":
-                st.session_state["gov_panel_on"] = False
-            if mode == "gradual":
-                if budget["gov_spend_usd"] == budget["gov_spend_usd"]:
-                    room = paths_ui.gradual_controls(budget)
-                else:
-                    st.caption("No data on this government's total spending, so a budget increase can't be modelled.")
-                    mode = "none"
-            # fiscal space: how far the health budget can be pushed, and whether replacement is capped by it
-            ceiling = CEILINGS[st.radio("Fiscal-Space Ceiling", list(CEILINGS), key="m_effort",
-                                        disabled=(mode == "none"), format_func=title_case,
-                                        help="How hard can the health budget be pushed? Capacity = government health "
-                                             "spending x (that growth rate minus the country's typical growth) x a "
-                                             "debt-stress factor, every year.")]
-            th.init_state("m_cap", False)                                                     # off unless ticked
-            cap = st.checkbox("Cap Replacement at Fiscal Space", key="m_cap",
-                              disabled=(mode in ("none", "max")))
-            abuja = taxup = False
-            if SHOW_GOV_OPTIONS:
-                abuja = st.checkbox("Health Budget Reaches the Abuja Target", key="m_abuja", disabled=(mode == "gradual"),
-                                    help=_esc(f"Health rises to {hm.ABUJA_CEILING:.0f}% of government spending (Abuja "
-                                              "Declaration, 2001), in equal steps by 2030. Not combined with Gradual "
-                                              "Budget Increase, which already sets the health share."))
-                taxup = st.checkbox(f"Tax Collection Rises to {hm.TAX_BENCHMARK:.0f}% of GDP", key="m_tax",
-                                    help=_esc(f"Tax revenue rises to {hm.TAX_BENCHMARK:.0f}% of GDP, the level linked to "
-                                              "faster growth and the IMF / World Bank benchmark for tax capacity (Gaspar, "
-                                              "Jaramillo & Wingender, IMF 2016), in equal steps by 2030. The new revenue "
-                                              "goes to health at the health share of government spending (15% if the "
-                                              "Abuja box is ticked). Tax data: IMF World Revenue Longitudinal Data."))
-            abuja = abuja and mode != "gradual"
-            share_t, tax_t = budget_targets(iso3)            # the budget sliders at the bottom of the page
-            if share_t is not None or tax_t is not None:
-                policy = hm.policy_money(iso3, I, False, False, share_t, tax_t)
-            else:
-                policy = hm.policy_money(iso3, I, abuja, taxup) if (abuja or taxup) else None
-            if policy is not None and SHOW_GOV_OPTIONS:
-                st.caption(_esc(policy_caption(policy, country_name, abuja, taxup)))
+        G = gov_state(iso3, budget)
+        mode, theta, cap, alloc, ceiling, room, policy = (G[k] for k in ("mode", "theta", "cap", "alloc", "ceiling",
+                                                                        "room", "policy"))
         with c4:
             st.markdown("<div class='ed-adv-spacer'></div>", unsafe_allow_html=True)   # lines up with the selects
             adv = st.popover("Advanced", icon=":material/tune:", width="stretch")
         with adv:
-            alloc = ALLOCS[st.radio("Where Replacement Money Goes", list(ALLOCS), key="m_alloc",
-                                    disabled=(mode == "none"), format_func=title_case,
-                                    help="Hypothetical best case: an optimisation rule, not how governments are known to "
-                                         "behave. It refills the highest-priority services first (usually TB "
-                                         "treatment, vaccines, ART) before anything else.")]
             trend = scn.DEFAULT_MORTALITY_TREND          # no setting: the dashboard shows coverage, not deaths
-            st.divider()
             cmp = None
             th.init_state("m_compare", False)
             if st.toggle("Compare with a Second Scenario", key="m_compare"):
@@ -885,14 +919,15 @@ def _controls(iso3, country_name, I) -> dict:
             else:
                 phase_out_by_donor_chart(iso3, country_name)
 
-        # ---- when the funding path or the response is not the default, the box expands: chart + year sliders ----
-        expanded = (shape not in (paths_ui.SUDDEN, MOU_SHAPE, ANNOUNCED_SHAPE)) or mode == "gradual"
-        cut_path, pts, outcome_slot = None, [0.0] * 5, None
+        # ---- when the funding path is not the default, the box expands: chart + aid-cut sliders for each year (the
+        # government's budget increase has its own chart and sliders in the government response section) ----
+        expanded = shape not in (paths_ui.SUDDEN, MOU_SHAPE, ANNOUNCED_SHAPE)
+        cut_path, pts, outcome_slot = None, G["pts"], None
         if expanded:
             st.divider()
-            cut, pts = paths_ui.year_panel(iso3, country_name, scn.build_scenario(preset, opts, ci),
-                                           hm.Fiscal(mode, theta, cap, alloc, ceiling), I, mode == "gradual", budget,
-                                           room, schedule)
+            cut, _ = paths_ui.year_panel(iso3, country_name, scn.build_scenario(preset, opts, ci),
+                                         hm.Fiscal(mode, theta, cap, alloc, ceiling), I, budget, gov=False,
+                                         schedule=schedule, pts=pts)
             cut_path = tuple(round(c, 4) for c in cut)
             outcome_slot = st.container()
     gov_add = tuple(float(v) for v in hm.gov_add_from_points(pts, budget["gov_spend_usd"])) \
@@ -904,7 +939,7 @@ def _controls(iso3, country_name, I) -> dict:
     return {"preset": preset, "opts": opts, "fiscal_t": (mode, theta, cap, alloc, ceiling), "mode": mode,
             "ptab": ptab, "ptab_json": ptab.to_json(orient="split"), "cmp": cmp, "trend": trend,
             "shape": shape, "cut_path": cut_path, "gov_pts": pts, "gov_add": gov_add, "budget": budget,
-            "policy": policy,
+            "policy": policy, "room": room, "schedule": schedule,
             "expanded": expanded, "outcome_slot": outcome_slot}
 
 
@@ -980,7 +1015,7 @@ def scenario_bar(iso3: str, country_name: str):
     st.session_state["model_ctx"] = {"iso3": iso3, "country_name": country_name, "preset": ctl["preset"],
                                      "opts": ctl["opts"], "fiscal_t": ctl["fiscal_t"], "ptab_json": ctl["ptab_json"],
                                      "trend": ctl["trend"], "cut_path": ctl["cut_path"], "gov_add": ctl["gov_add"]}
-    if ctl["expanded"] and iso3 in I["ci"].index and iso3 in set(I["lines"].iso3):
+    if ctl["expanded"] and ctl["mode"] != "gradual" and iso3 in I["ci"].index and iso3 in set(I["lines"].iso3):
         res = run_ctl(iso3, sk, ctl)
         base = _run(iso3, sk, scn.DEFAULT_FISCAL, ctl["ptab_json"], ctl["trend"])      # sudden cut, no response
         be = _break_even(iso3, sk, ctl["fiscal_t"], ctl["cut_path"])
@@ -1164,7 +1199,7 @@ def story_lede(iso3: str, country_name: str, ctl: dict, sk: str) -> str:
             head = (f"{phrase}, {country_name} would lose {money_words(T['gross'])} a year of HIV, TB, malaria and "
                     f"vaccine aid, and about {approx_words(people_lost(res))} people a year would lose a service")
             dek = ""
-    note = announced_range_text(iso3, country_name) if ctl["preset"] == scn.ANNOUNCED and not dek else ""
+    note = ""                            # the central-projection line was removed (2 Dec 2026)
     lede = (f"<div class='ed-lede'><div class='ed-headline'>{_num_spans(e(head))}</div>"
             + (f"<p class='ed-dek'>{e(dek)}</p>" if dek else "")
             + (f"<p class='ed-dek' style='font-size:15px'>{e(note)}</p>" if note else "") + "</div>")
@@ -1401,7 +1436,7 @@ def _country_results(iso3, country_name, ctl, sk, imf):
                 chart(_loss_by_bucket_fig(B, T["replaced"] > 0, n_rows))
             with b:
                 chart(_who_cut_fig(cl, n_rows))
-        st.markdown(th.source_html(src_model() + " Constant 2023 US$ a year, average 2026-2030.", None),
+        st.markdown(th.source_html(src_model() + " US$ a year, average 2026-2030.", None),
                     unsafe_allow_html=True)
 
     # ------------------------------ services ------------------------------ #
@@ -1411,7 +1446,7 @@ def _country_results(iso3, country_name, ctl, sk, imf):
                  if worst is not None and worst[3] >= 0.5 else "Service Coverage, Year by Year")
     _service_grid(rows)
     st.markdown("<div style='height:10px'></div>" + th.source_html("Model estimates; coverage today: UNAIDS/WHO 2025 (HIV), WHO 2024 (TB), Malaria Atlas "
-                               "Project 2025 (malaria), WUENIC (DTP3)." + split_note(), None), unsafe_allow_html=True)
+                               "Project 2025 (malaria), WUENIC (DTP3).", None), unsafe_allow_html=True)
     disease_drop_chart(iso3, country_name, ctl, sk)               # D11: by disease, vs the median country
 
     # ------------------------------ service table (with deaths) ------------------------------ #
@@ -1424,13 +1459,13 @@ def _country_results(iso3, country_name, ctl, sk, imf):
                      "money lost.")
     notes += [f"{f[0].upper() + f[1:]}." for f in res["flags"]]
     if not SHOW_DEATHS:
-        notes.append("Money and people are yearly averages over 2026-2030 (constant 2023 US$); coverage is today -> "
-                     "2030, as in the charts above; the Total row averages the services within each disease, then the diseases equally. HIV "
+        notes.append("Money and people are yearly averages over 2026-2030; coverage is today -> "
+                     "2030, as in the charts above. HIV "
                      "prevention has no single target group, so its people and coverage are not modelled (its money "
                      "is kept in the totals). " + systems_note(ptab) + " HIV testing & care has no patients of its own, so it "
                      "has no row: " + care_ct_note() + " Its money is in Other Aid.")
     else:
-        notes.append("Money and people are yearly averages over 2026-2030 (constant 2023 US$); coverage is today -> 2030, "
+        notes.append("Money and people are yearly averages over 2026-2030; coverage is today -> 2030, "
                  "as in the charts above; extra deaths are the total "
                  "over 2026-2030 (deaths set in motion that fall in 2031-2035 are not included). HIV prevention turns "
                  "money into infections averted; deaths from those infections are counted in the year they happen "
@@ -1457,14 +1492,13 @@ def _country_results(iso3, country_name, ctl, sk, imf):
     short = ("Aid Lost covers only HIV, TB, malaria and vaccine aid"
              + ("; the fiscal panel below counts all health aid." if all_aid else ".")
              + "<br>Other Aid is orphan support and systems money the model does not link to services"
-             + (" or deaths." if SHOW_DEATHS else ".")
-             + (f"<br>{SERVICE_SPLIT_NOTE}" if split_note() else ""))
+             + (" or deaths." if SHOW_DEATHS else "."))
     st.markdown(f"<div class='ed-cap' title='{html.escape(full, quote=True)}'>{short}{th.help_icon()}</div>"
                 .replace("$", "&#36;"), unsafe_allow_html=True)
 
     # ------------------------------ fiscal space ------------------------------ #
     _fiscal_panel(with_all_aid(res, ap["lost"], fiscal_t) if ap is not None and ap["all"] else res,
-                  country_name, imf, fiscal_t)
+                  country_name, imf, fiscal_t, controls=lambda: gov_response_controls(iso3, country_name, ctl, sk))
     return res
 
 
@@ -1897,9 +1931,7 @@ def _service_table_html(rows: pd.DataFrame, country_name: str = "", T: dict | No
         base_tot, net_tot, d_lo, d_hi = T["base"], T["net"], T["deaths_5y_lo"], T["deaths_5y_hi"]
     # total row (people exclude HIV prevention, whose unit is infections averted)
     ppl = rows.loc[rows["line"] != "hiv_prev", "units_lost"].sum()
-    avg, n_cov, _ = coverage_summary(rows)
-    cov_tot = (f"<b>{'&lt;0.1 pts' if 0 < abs(avg) < 0.05 else _pts(avg)}</b><br>{grey(f'average of {n_cov} diseases')}"
-               if n_cov else "")
+    cov_tot = ""                     # no coverage average in the Total row (2 Dec 2026)
     total = ["<td class='svc'><b>Total</b></td>", f"<td><b>{money(base_tot)}</b></td>",
              f"<td><b>{money(net_tot)}</b></td>", "<td></td>", f"<td><b>{num(ppl)}</b></td>",
              f"<td>{cov_tot}</td>"] + ([f"<td><b>{num(rows['deaths_5y'].sum())}</b><br>{grey(rng(d_lo, d_hi))}</td>"]
@@ -2215,7 +2247,7 @@ def interest_text(F: dict) -> str:
     return f"Interest: {F['interest_pct_revenue']:.0f}% of revenue ({src}{f', {int(y)}' if y == y and y else ''})"
 
 
-def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_FISCAL):
+def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_FISCAL, controls=None):
     F = res["fiscal"]
     stress = (f" {interest_text(F)}, so the debt-stress factor is {F['stress_factor']:.2f} (assumption: 1 at 10% of "
               "revenue or less, falling to 0.25 at 40%; no study sets these thresholds).")
@@ -2223,11 +2255,12 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
                  help=_esc("All three numbers come from the same run as the headline, as averages per year over "
                            "2026-2030 (2030 shown underneath when it differs). Backfill capacity (fiscal space) = "
                            "government health spending x (strong-year growth minus typical growth) x a debt-stress "
-                           "factor." + stress + " Government health spending and its real growth rates (constant 2023 US$, "
-                           "2001-2023) are from the WHO Global Health Expenditure Database; "
+                           "factor." + stress + " Government health spending and its real growth rates (2001-2023) are from the WHO Global Health Expenditure Database; "
                            "interest is the more recent of World Bank WDI interest payments and IMF WEO net "
                            "interest (primary minus overall balance), or the income-group median where neither "
                            "exists."))
+    if controls is not None:                     # the government response settings sit at the top of this section
+        controls()
     avg, y30, show30 = fiscal_gap_values(res)
     rev = F["revenue"]
     if (pd.isna(rev) or not rev) and imf.get("revenue_pct_gdp") and F["gdp"]:
@@ -2237,8 +2270,7 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
     aid_note = AID_LABEL["fiscal"](what)
     st.markdown(th.pills_html([
         ("Government Health Spending, 2023", money(F["ghes"]),
-         "Domestic general government health expenditure (GGHE-D), WHO Global Health Expenditure Database, constant "
-         "2023 US$",
+         "Domestic general government health expenditure (GGHE-D), WHO Global Health Expenditure Database",
          f"{F['ghes_pct_gdp']:.1f}% of GDP" if not pd.isna(F["ghes_pct_gdp"]) else ""),
         ("Aid Lost as % of Government Health Spending", pct_smart(G / F["ghes"]) if F["ghes"] else "n/a",
          f"{what} lost per year (gross, average 2026-2030) ÷ government health spending, 2023", aid_note),
