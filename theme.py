@@ -463,6 +463,9 @@ hr {{ border-color: {RULE} !important; }}
 .st-key-model_controls {{ background: {SURFACE_TINT}; border-radius: 12px; padding: 12px 16px 14px !important; }}
 /* the Source line under the phase-out chart inside the scenario bar: room above and below it */
 .st-key-model_controls .ed-source {{ margin: 6px 0 8px; }}
+/* the government response settings, in their own box at the top of "Can [Country] Replace the Lost Aid?" */
+.st-key-gov_controls {{ background: {SURFACE_TINT}; border: 1px solid {RULE}; border-radius: 12px;
+                        padding: 12px 16px 14px !important; margin: 4px 0 12px; }}
 .st-key-alloc_controls {{ background: {SURFACE_TINT}; border-color: {RULE} !important; border-radius: 12px;
                           padding: 12px 16px 12px !important; margin: 4px 0 8px; }}
 
