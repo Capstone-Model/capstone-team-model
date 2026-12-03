@@ -253,12 +253,10 @@ with tabs[1]:
 
     th.section_header("public", "Who Is Providing the Money")
     md("""
-    **Data:** the aid data source selected at the top of the page. **OECD** (default): the team's OECD workbook
-    (`OECD_aid_cut_projections.xlsx`, sheet Base_Projection; OECD CRS gross health ODA, sectors 121, 122, 123 and 130,
-    plus Gates), by original donor and channel, for 2019, 2022 and 2023; the Health Category selector uses each flow's
-    2023 health-area shares, so a category is shown for 2023 only. **IHME**: the Development Assistance for Health
-    database (1990-2026 release, `Y2026M09D18`), `dah_23` (constant 2023 US$) by year, source (who paid), channel
-    (who delivered) and recipient, 2015-2023, with a Program Area selector within each category.
+    **Data:** IHME, whatever the aid data source at the top of the page (the OECD workbook has only 2019, 2022 and
+    2023): the Development Assistance for Health database (1990-2026 release, `Y2026M09D18`), `dah_23` (constant 2023
+    US$) by year, source (who paid), channel (who delivered) and recipient, 2015-2023, with a Program Area selector
+    within each category.
 
     **Funders.** United States, Gates Foundation, Private Philanthropy (IHME "private other", "other private" and
     "corporate donations"; the OECD workbook's private donors), United Kingdom, Germany and France have fixed colors. Up to three other funders among
@@ -899,8 +897,8 @@ with tabs[3]:
     | Malaria Atlas Project national unit data | MAP (data.malariaatlas.org), downloaded 13 October 2026 | Effective treatment per 100 cases; ITN use; household IRS coverage; *P. falciparum* and *P. vivax* clinical cases (2000-2025) | Malaria coverage and cases (2025) |
     | World Malaria Report 2025 | WHO | Under-5 share of malaria deaths by WHO region; 610,000 deaths in 2024; incidence trend 2015-2024 | Malaria under-5 shares; Validation page; malaria trend rationale |
 
-    *Money Spent on Health* uses WHO GHED; *Who Is Providing the Money* uses the selected aid source (OECD by
-    default). GHED's external spending (aid as spent in the country) and donor-reported aid measure different things,
+    *Money Spent on Health* uses WHO GHED; *Who Is Providing the Money* and *Where the Aid Is Spent* use
+    IHME. GHED's external spending (aid as spent in the country) and donor-reported aid measure different things,
     so their totals differ.
     """)
     th.section_header("table_chart", "World Development Indicators Used")

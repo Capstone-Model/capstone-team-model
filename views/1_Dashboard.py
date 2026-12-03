@@ -495,7 +495,7 @@ def _budget_section():
                        margin=dict(l=0, r=0, t=50, b=0),
                        uniformtext=dict(minsize=11, mode="hide"))     # boxes too small for text: hover only
     chart(fig4, source="IMF World Economic Outlook; IMF World Revenue Longitudinal Data; IMF Government Finance "
-                       "Statistics, COFOG; constant 2023 US$.")
+                       "Statistics, COFOG.")
 
     # ---------------- headline numbers (IMF WEO, general government) ----------------
     mix = []
@@ -507,7 +507,7 @@ def _budget_section():
                    + (" at its own size" if sside["level"] == "Central Government" and weo else ""))
     size = ("Totals: IMF World Economic Outlook, general government" if weo else
             "Totals: the IMF revenue and spending files (WEO totals missing for this year)")
-    _basis = f"{size}; {'; '.join(mix)}." + (" Dollar amounts = share of GDP x GDP in constant 2023 US$." if gdp_m else "")
+    _basis = f"{size}; {'; '.join(mix)}." + (" Dollar amounts = share of GDP x GDP." if gdp_m else "")
     def _v(pct):
         return _amt(pct) if gdp_m else f"{pct:.1f}% of GDP"
     pills = []
@@ -582,11 +582,11 @@ else:
             _div, _name, sfx2 = pick_unit(w["che_total"].max() / 1e3 if len(w) else 0)
             for k, _, _ in SPEND_PARTS:
                 w[f"v_{k}"] = w[f"v_{k}"] / _div
-            ylab = f"US$ {_name} (constant 2023)"
+            ylab = f"US$ {_name}"
         elif view == "US$ per person":
             for k, _, _ in SPEND_PARTS:
                 w[f"v_{k}"] = w[f"{k}_per_cap"]
-            ylab = "US$ per person (constant 2023)"
+            ylab = "US$ per person"
         else:
             for k, _, _ in SPEND_PARTS:
                 w[f"v_{k}"] = 100 * w[f"{k}_total"] / w["che_total"]
@@ -606,7 +606,7 @@ else:
                 hovertemplate=_hov(label) + "<extra></extra>",
             )
         fig2.update_layout(
-            title=dict(text=th.title_sub("Health Spending by Source", f"{y0}-{y1}; constant 2023 US$")),
+            title=dict(text=th.title_sub("Health Spending by Source", f"{y0}-{y1}")),
             barmode="stack", height=560, margin=dict(l=10, r=10, t=50, b=10),
             xaxis=th.year_axis(y0, y1),
             yaxis=dict(title=ylab, rangemode="tozero", automargin=True, **({"range": [0, 100]} if view.startswith("Share") else {})),
@@ -614,7 +614,7 @@ else:
         )
         chart(fig2, labels=True, note="Out-of-pocket spending is shown for context; the model does not change it.",
               source="WHO Global Health Expenditure Database (December 2025 update); current "
-                     "health expenditure; constant 2023 US$.")
+                     "health expenditure.")
 
         obs = sp[sp["year"] <= SPEND_LAST_OBSERVED].dropna(subset=["che_total"])
         if len(obs):
@@ -633,16 +633,10 @@ else:
 # =========================================================================== #
 th.section_header("public", f"Who Is Providing the Money in {country_name}?")
 
-# both aid sections follow the data source picked at the top of the page (OECD by default)
-AID_OECD = ms.source() == "oecd"
-if AID_OECD:
-    _aid = load_oecd_aid(crow["iso3"])
-    _aid = _aid if not _aid.empty else None
-else:
-    _aid = load_country(crow["dah_file"]) if pd.notna(crow["dah_file"]) else None
-AID_NOTE = ("OECD CRS gross health ODA disbursements (sectors 121, 122, 123, 130) plus Gates Foundation grants, as in "
-            "the team's OECD projection workbook; constant 2023 US$." if AID_OECD else
-            "IHME Development Assistance for Health database (1990-2026 release); constant 2023 US$.")
+# IHME for this chart (R2 follow-up, 2 Dec 2026): IHME has every year 2015-2023; the OECD workbook has three years
+AID_OECD = False
+_aid = load_country(crow["dah_file"]) if pd.notna(crow["dah_file"]) else None
+AID_NOTE = "IHME Development Assistance for Health database"
 AID_DB = "OECD CRS health aid data" if AID_OECD else "IHME DAH database"
 
 if _aid is None:
@@ -754,7 +748,7 @@ else:
         title=dict(text=th.title_sub("Health Aid by Funder", title_case(metric_label))),
         barmode="stack", height=520, margin=dict(l=10, r=10, t=50, b=10),
         xaxis=(dict(type="category", tickangle=0, title="") if AID_OECD else th.year_axis(YEAR_MIN, last_data_year)),
-        yaxis=dict(title=f"US$ {unit_name} (constant 2023)", rangemode="tozero"),
+        yaxis=dict(title=f"US$ {unit_name}", rangemode="tozero"),
         bargap=0.15, hovermode="closest",
     )
     chart(fig, labels=True, source=AID_NOTE,
@@ -773,8 +767,7 @@ st.subheader("Where the Aid Is Spent")
 # areas come from IHME (WHO GHED disease accounts cover about half the countries, mostly 2016-2019). Every other
 # aid chart follows the OECD data source.
 _aid3 = load_country(crow["dah_file"]) if pd.notna(crow["dah_file"]) else None
-AID3_NOTE = ("IHME Development Assistance for Health database (1990-2026 release); constant 2023 US$. IHME is used "
-             "for this chart only: the OECD data split aid by health area for 2023 alone.")
+AID3_NOTE = "IHME Development Assistance for Health database"
 
 # Fixed focus-area colors; the four smallest focus areas are grouped as "All other" (breakdown in the hover)
 FOCUS_COLORS = {"hiv": th.DISEASE_COLORS["HIV"], "tb": th.DISEASE_COLORS["TB"], "mal": th.DISEASE_COLORS["Malaria"],
@@ -849,7 +842,7 @@ else:
                                          "All focus areas" if brk == "all" else f"Inside {HFA_LABELS[brk]}")),
             barmode="stack", height=560, margin=dict(l=10, r=10, t=50, b=10),
             xaxis=th.year_axis(YEAR_MIN, data_end),
-            yaxis=dict(title=("% of health aid" if share else f"US$ {name3} (constant 2023)"),
+            yaxis=dict(title=("% of health aid" if share else f"US$ {name3}"),
                        rangemode="tozero", automargin=True, **({"range": [0, 100]} if share else {})),
             bargap=0.15, hovermode="closest",
         )
@@ -872,3 +865,7 @@ if _rev4 is not None and not _rev4.empty:
         _imf["revenue_pct_gdp"] = float(_rev4.loc[_rev4["year"] == _ry, "pct_gdp"].sum())
 render_model_section(crow["iso3"], country_name, _imf, ctl, sk)
 
+
+# one mention of the dollar basis for the whole page (2 Dec 2026), instead of one in every caption
+st.divider()
+st.caption("All dollar amounts on this page are in constant 2023 US$.")
