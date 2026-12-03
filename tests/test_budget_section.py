@@ -49,3 +49,16 @@ def test_caption_when_sides_differ():
                          7.0, 9.0)
     assert bx["caption"] is None
     assert bx["gap"] == pytest.approx(2.0)                                  # WEO spending - revenue
+
+
+def test_health_box_is_ghed_and_the_total_is_kept():
+    """2 Dec 2026: the treemap's Health is WHO GHED government health spending (the figure everywhere else on the
+    Dashboard); the other functions shrink in proportion so the side still adds up to the IMF total."""
+    bx = bs.budget_boxes(None, cofog("General government", {"Health": 5, "Defence": 45, "Education": 50}, 20.0),
+                         18.0, 20.0)
+    side = bs.with_ghed_health(bx["spd"], 3.0)
+    it = side["items"]
+    assert it.loc[it["label"] == bs.GHED_HEALTH, "v"].item() == 3.0
+    assert (it["group"] == "Health").sum() == 1
+    assert bs.side_box_sum(side) == pytest.approx(side["total"]) and side["total"] == pytest.approx(20.0)
+    assert bs.with_ghed_health(bx["spd"], None) is bx["spd"]
