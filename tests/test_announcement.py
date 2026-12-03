@@ -117,6 +117,7 @@ def test_dashboard_is_coverage_only():
     assert not ms.SHOW_DEATHS and "Death" not in table and "average of" not in table
     cards = ms._hero_cards_html("KEN", r, {"preset": "Custom"})
     assert "Death" not in cards and "Average Coverage Drop" in cards
+    assert not ms.SHOW_HERO_CARDS                     # WHO version: the cards are not drawn under the headline
     for iso in ("KEN", "ZMB"):
         risks = ms.risk_lines(iso, hm.run_country(iso, SC, NONE, I, P, n_draws=0))
         assert risks[0].startswith("Biggest risk:") and any(t.startswith("Hardest-hit service:") for t in risks)

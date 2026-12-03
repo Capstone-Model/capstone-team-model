@@ -49,6 +49,7 @@ RANGE_LABEL, RANGE_TIP = th.RANGE_LABEL, th.RANGE_TIP
 # The dashboard reports coverage, not deaths: the model still estimates deaths (the Methods and Validation pages and
 # the allocation model's cost-effectiveness factor use them), but no headline, card or table shows them.
 SHOW_DEATHS = False
+SHOW_HERO_CARDS = False    # WHO version: no row of three cards under the headline (2 Dec 2026; main keeps them)
 DEATH_ONLY_PARAMS = {"art_hazard_mult", "tb_resp_mult", "imm_dpc_mult", "art_reengage",   # change deaths only,
                      "cpia_ref"}                  # or HIV infections (prevention cost; D4: prevention is not modelled)
 
@@ -1205,7 +1206,8 @@ def story_lede(iso3: str, country_name: str, ctl: dict, sk: str) -> str:
             + (f"<p class='ed-dek' style='font-size:15px'>{e(note)}</p>" if note else "") + "</div>")
     if dek:                                    # nothing is lost: no cards
         return lede.replace("$", "&#36;")
-    return (lede + _hero_cards_html(iso3, res, ctl)).replace("$", "&#36;")
+    cards = _hero_cards_html(iso3, res, ctl) if SHOW_HERO_CARDS else ""
+    return (lede + cards).replace("$", "&#36;")
 
 
 def service_rows(res) -> tuple:
