@@ -106,13 +106,14 @@ with tabs[0]:
     - **All Countries**: the same simulation for every country.
     - **Reallocation**: a separate cross-country allocation model (see *Dashboard Sections*).
 
-    **The simulation** has four steps (*The Model, Step by Step*):
+    **The simulation** has four steps (*The Model, Step by Step*); the Dashboard shows the first three:
 
     1. **Money**: the aid each service line loses, by donor and channel, 2026-2030.
     2. **Fiscal response**: the part the government replaces (none by default).
     3. **Coverage**: money not replaced ÷ cost per person = people-equivalents losing a service, shown as a coverage
        drop.
-    4. **Deaths**: extra deaths from the lost coverage, 2026-2030.
+    4. **Deaths**: extra deaths from the lost coverage, 2026-2030. Not shown on the Dashboard; used by the
+       Reallocation page.
 
     **Inputs that change every result.** *Aid data*: OECD CRS gross health ODA 2023 ({N_MOD['oecd']} model
     countries), shown as "Aid data: OECD" at the top of the page; the IHME inputs are kept in the code but cannot be
@@ -121,7 +122,7 @@ with tabs[0]:
     Expenditure Database (GHED) whichever aid source is selected.
 
     **Uncertainty.** Parameters are sampled 400 times (Monte Carlo); ranges are the 2.5th-97.5th percentiles and
-    cover parameter uncertainty only (see *Uncertainty*).
+    cover parameter uncertainty only (see *Uncertainty*). The Dashboard shows central values only, without ranges.
     """)
     th.section_header("payments", "Units and Currency")
     md(f"""
@@ -148,7 +149,7 @@ with tabs[0]:
     | Health spending by source | 2015-2023 (WHO GHED; 2024 is preliminary for a few countries and not shown) |
     | Government revenue and spending | default: the base year, 2023 (or the latest IMF revenue or COFOG year before 2023 if 2023 is missing: Venezuela, 2017), also the tax slider's starting value; other years selectable. The header GDP and the fiscal panel always use 2023 |
     | Aid baseline the model cuts | 2023 (OECD CRS) |
-    | Model horizon | 2026-2030; deaths in 2031-2035 caused by 2026-2030 losses reported separately |
+    | Model horizon | 2026-2030 |
     | Fiscal-space growth rates | 2001-2023 (WHO GHED) |
     | Fiscal-response regression | 2002-2023 (WHO GHED) |
     | Malaria death trend | WHO estimated malaria deaths, 2015-2024 |
@@ -181,11 +182,10 @@ with tabs[1]:
     | Element | Definition |
     |---|---|
     | Headline sentence | Announced donor cuts: health aid lost in 2026 and 2030, before government replacement; all health aid where the projection workbook covers the country, otherwise HIV, TB, malaria and vaccine aid. Custom: HIV, TB, malaria and vaccine aid lost a year and people-equivalents losing a service |
-    | Aid Lost card | HIV, TB, malaria and vaccine aid lost a year, 2026-2030 average, **after** government replacement (= the Total row of *What Each Service Loses*) |
-    | People Losing a Service card | People-equivalents losing a service a year, 2026-2030 average (= table total; HIV prevention excluded). Hover: treatment vs prevention |
-    | Average Coverage Drop card | Coverage today minus coverage in 2030, in percentage points: the services in *What Each Service Loses* that have a coverage measure are averaged within each disease (HIV, TB, malaria, vaccines), then the diseases count equally (= the table's Total row). Underneath: the service with the largest drop. The Dashboard shows no deaths |
     | Aid lost each year (Announced donor cuts) | The headline's yearly aid lost, split into **known** (rules applying a published figure: US MOUs, Global Fund GC7/GC8 allocations, Gavi 6.0 pledges, exits, UK and Australian allocations, German and Dutch budgets), **predicted MOU cut** (US bilateral aid in countries without an MOU) and **predicted** (donor ODA outlooks) |
     | Announced phase-out, by funder | Share of each funder's 2023 aid to the country cut each year. At most seven lines: United States (all channels except the Global Fund and Gavi); Global Fund and Gavi (all donors' money through them); the two other donor governments with the largest 2030 loss; the remaining governments as one line (weighted by 2023 aid); foundations, banks and others. Source: team projection workbook |
+
+    The Dashboard shows no deaths.
 
     **Scenario settings.**
 
@@ -300,7 +300,8 @@ with tabs[1]:
     |---|---|
     | Where the Money Is Lost | Left: aid lost a year per disease, 2026-2030 average, with the government-replaced part lighter. Right: the same loss by donor x channel (largest 11; the rest grouped) |
     | Service Coverage, Year by Year | One panel per service with a coverage figure, largest drop first: coverage now and each year 2026-2030 on a common 0-100% axis, with the start and 2030 values and the drop in points labelled; cost per person in the subtitle. Baseline coverage: UNAIDS/WHO 2025 (HIV), WHO 2024 (TB), Malaria Atlas Project 2025 (malaria), WUENIC (DTP3) |
-    | What Each Service Loses | Per service line: donor aid now (2023); aid lost a year after replacement (2026-2030 average); cost per person; people-equivalents losing the service a year (5-year total underneath, except HIV treatment, where mostly the same people stay off ART); coverage now → 2030 (the Total row: services averaged within each disease, then the diseases equally). HIV testing & care has no row (its effect is counted under HIV treatment). An **Other Aid** row (HIV testing & care money, orphan support, and systems money not converted to services) and a **Total** row reconcile the table with the headline |
+    | What Each Service Loses | Per service line: donor aid now (2023); aid lost a year after replacement (2026-2030 average); cost per person; people-equivalents losing the service a year (5-year total underneath, except HIV treatment, where mostly the same people stay off ART); coverage now → 2030 per service (the Total row has no coverage figure). HIV prevention shows its money only (cost, people and coverage "Not Modelled": no single target group). HIV testing & care has no row (its effect is counted under HIV treatment). An **Other Aid** row (HIV testing & care money, orphan support, and systems money not converted to services) and a **Total** row reconcile the table with the headline |
+    | Coverage Drop by 2030: [Country] vs the Median Country | Per disease (HIV, TB, malaria, vaccines), the services with a coverage measure averaged; light bar = median of the dashboard countries under the same donor scenario and government response (without any gradual budget increase) |
     | Government replacement sentence | People-equivalents kept by the replacement, compared with no replacement (shown when the government replaces money) |
     | Can [Country] Replace the Lost Aid? | Opens with the government response settings (*Change the Government Response*, above). Pills: government health spending 2023 (WHO GHED, GGHE-D); average yearly gross aid lost ÷ government health spending 2023; the same ÷ government revenue, 2023 (IMF WEO general-government revenue x IMF WEO GDP, the figures of the Revenue and Spending pills; IMF revenue file if WEO has none); health share of government spending (*Funding Paths*). Chart: averages a year 2026-2030 (and 2030 when different) of the aid lost before replacement, the part the government replaces (chosen response plus any budget increase) and the part not replaced. Under Announced donor cuts, where the workbook covers the country, these use **all health aid lost**, so they exceed the HIV, TB, malaria and vaccine figures above. The dashed line is fiscal space (*Step 2*), drawn when within 4x the aid lost |
     | Scenario A vs B (Advanced → Compare) | Aid at risk (gross loss), replaced by government, net aid lost and people losing a service for both scenarios, and net aid lost by disease |
@@ -526,7 +527,7 @@ with tabs[2]:
     |---|---|---|
     | HIV treatment | the lower of (a) GHCC-based full cost and (b) observed treatment spending per person on ART; floored and gated; x multiplier | (a) site cost per patient-year by country (`art_site_cost`: GHCC Unit Cost Study Repository records pooled with Rosen et al. 2021; own value for 7 countries, else the WHO-region, income-group or all-study-country median) ÷ (1 - above-service share {pct('asd_share')}), which gives $400 in most countries and up to $675. (b) total HIV spending (ten Brink et al. 2025 appendix Table B2 for the 15 Optima countries; WHO GHED elsewhere) x the country's Global Fund treatment-and-care module share ÷ UNAIDS people receiving ART, same year, in 2023 US$ (43 countries; elsewhere (a) x the regional median of (b)/(a), 0.50 in Africa). The lower is used because the model needs what a dollar of lost treatment money pays for per patient, and (a) exceeded total HIV spending per person on ART in Kenya and Uganda. Floor = the country's ARV drugs + one viral load test a year from the Stover HIV unit cost database (Stover et al. 2026, PLOS Glob Public Health 6(10):e0007360; github.com/JGStover/HIV-Unit-Costs; 2024 US$ put in 2023 US$ with US CPI-U, x 0.971), e.g. $60 in low-income countries and $119 in upper-middle-income countries, never below the global first-line price of $57.08 = TLD "under US$45 per person, per year" (Global Fund, 30 August 2023) + one viral load test at the "global access price from Roche of US$9.40 per test" (CHAI 2015, 2015 US$), $12.08 in 2023 US$ (x 1.286, US CPI-U). South Africa's ARVs use its national tender price (NDoH HP13-2025ARV, TLD $34 a year), which is lower than the database's, so it stays at $57: its national tender puts drugs + viral load at $45.55, so $57 already sits above its real drug cost and stays conservative. The floor sets the cost in Mauritius ($119), Niger ($60) and Indonesia ($416, its own ARV price in the database); gate $50-600. Median $274 (Kenya $308, Uganda $314, Mozambique $227, Malawi $199, Zimbabwe $129; South Africa at the floor because the Global Fund share understates its treatment share). Second floor: PEPFAR's own Care & Treatment spending per person on ART (FY2022-24, data.pepfar.gov), which the full cost cannot be below; it raises 8 countries: South Sudan $154 to $280, Angola $200 to $282, Jamaica $472, Rwanda $214, Dominican Republic $159, Sierra Leone $124, Namibia $123, Eswatini $106. Uncertainty: {PRM.loc['uc_art_mult', 'low']:.2f} x the value up to the higher of (a) and (b) within the gate |
     | PMTCT | per woman per year, including her ART | ${C['uc_pmtct']:,.0f} (range ${PRM.loc['uc_pmtct', 'low']:.0f}-${PRM.loc['uc_pmtct', 'high']:.0f}) per HIV+ pregnant woman under Option B+: her ART, testing, infant prophylaxis and infant diagnosis. *Health Policy and Planning* 2016;31(8):1133 review of Option B+ cost-effectiveness analyses (annual cost per woman: Gopalappa $114, Ishikawa $170, Ciaranello $179, Fasawe $194, Kuznik $470), median about $250 in 2023 US$: the median study cost, $179 (Ciaranello, 2008 US$), x 1.415 (US CPI-U 2008 to 2023) = $253; ARV prices have since fallen, so this is conservative |
-    | HIV prevention | $ per infection averted = ${C['cpia_ref']:,.0f} x (1 ÷ incidence per 1,000)^0.5 | *Assumption*; incidence clipped to 0.05-10 per 1,000 |
+    | HIV prevention | $ per infection averted = ${C['cpia_ref']:,.0f} x (1 ÷ incidence per 1,000)^0.5 | *Assumption*; incidence clipped to 0.05-10 per 1,000 (not shown on the Dashboard in this version) |
     | Orphans & vulnerable children | per child-year | ${C['uc_ovc']:,.0f} (*assumption*); no mortality effect |
     | TB treatment (legacy rule only) | country cost per course x multiplier ÷ (1 - above-service share) | Provider cost per drug-susceptible course (`tb_ds_cost` in `country_inputs.csv`, 2023 US$): Value TB facility costing (Sweeney et al., 2018 US$; intensive + continuation phase, financial bottom-up): Ethiopia $218, India $105, Kenya $150, Philippines $120; South Africa $274 (Vassall et al. 2017, GHCC). Other countries: the median of those in their income group pooled with Laurence, Griffiths & Vassall 2015 ($275 low income, $135 lower-middle, $678 upper-middle). Range: {PRM.loc['uc_tb_mult', 'low']:.2f}-{PRM.loc['uc_tb_mult', 'high']:.2f} x |
     | Drug-resistant TB (legacy rule only for costs) | as above | Per MDR-TB course (`tb_dr_cost`): Value TB short regimen Kenya $2,818, Philippines $1,580; South Africa $9,256 (Vassall 2017; Cox 2015); others $1,568 / $2,818 / $8,028 by income group (same pooling). DR-TB need = WHO's RR-TB share of incidence (`tb_rr_share`, median 2.1%, up to 34%) and coverage = RR patients started on treatment ÷ RR incidence (`tb_rr_cov`, median 35%), replacing the global 4% and 45% |
@@ -794,8 +795,8 @@ with tabs[2]:
     vulnerable children** support has no modelled effect on deaths.
 
     **Deaths after 2030.** Deaths in 2031-2035 caused by 2026-2030 losses (people still off ART, new HIV
-    infections, TB transmission, missed vaccine cohorts) are reported separately from the 2026-2030 total. Because
-    they depend mainly on `art_reengage`, the dashboard also shows them at its low and high values.
+    infections, TB transmission, missed vaccine cohorts) are counted separately from the 2026-2030 total and depend mainly on `art_reengage`. (The Dashboard on this version
+    does not show deaths.)
     """)
     st.latex(r"\text{vaccine deaths}_t=\sum_{s\le t}\text{children missed}_s\times\text{deaths per child}\times w_{t-s},"
              r"\qquad D_y = D_0\,(1+\text{trend})^{\,y-1}")
@@ -861,6 +862,9 @@ with tabs[2]:
 
     th.section_header("casino", "Uncertainty")
     md("""
+    The Dashboard shows central values only; the ranges and percentiles below apply to the model's deaths, which the
+    Reallocation page uses.
+
     Each parameter with low < high is drawn independently from a triangular distribution (low, central, high), 400
     times per country with a fixed seed (7); parameters with low = high (fitted TB curve coefficients, structural
     switches) are fixed. Headline numbers are the **central** run (every parameter at its central value); ranges

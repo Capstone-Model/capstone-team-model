@@ -504,8 +504,7 @@ def disease_drop_chart(iso3: str, country_name: str, ctl: dict, sk: str):
             margin=dict(l=10, r=10, t=70, b=10),
             yaxis=dict(title="points lost", range=[0, top * 1.25], rangemode="tozero"), xaxis=dict(tickfont=dict(size=14)))
     gradual = ctl.get("gov_add") is not None
-    chart(fig, source="Model estimates; each disease averages its services with a coverage measure (as in the "
-                      "Average Coverage Drop card).",
+    chart(fig, source="Model estimates; each disease averages its services with a coverage measure.",
           note=("Median: the same donor scenario and government response in every country"
                 + (", without the gradual budget increase (country-specific)." if gradual else ".")))
 
