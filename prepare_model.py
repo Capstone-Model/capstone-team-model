@@ -608,9 +608,11 @@ def precompute_all(sources=(None, "ihme", "oecd")):
             res.to_csv(path, index=False)
             pd.DataFrame(res.attrs["draw_totals"]).rename_axis("draw").to_csv(scn.precomputed_draws_path(out, preset))
             print(f"  {path.name}: {len(res)} countries, {res['deaths_5y'].sum():,.0f} extra deaths over 5 years")
-        # the Reallocation page's results run on the same engine, so they are refreshed with it
-        print(f"refreshing the allocation model results ({out.name}/allocation) ...")
-        allocation_model.main(["--source", src or "workbook"])
+        # the Reallocation page's results run on the same engine (IHME aid, the allocation workbook's own base), so
+        # they are refreshed with it
+        if src == allocation_model.AID_SOURCE:
+            print("refreshing the allocation model results (model_data/allocation) ...")
+            allocation_model.main([])
 
 
 if __name__ == "__main__":
