@@ -62,3 +62,15 @@ def test_health_box_is_ghed_and_the_total_is_kept():
     assert (it["group"] == "Health").sum() == 1
     assert bs.side_box_sum(side) == pytest.approx(side["total"]) and side["total"] == pytest.approx(20.0)
     assert bs.with_ghed_health(bx["spd"], None) is bx["spd"]
+
+
+def test_one_base_year_and_the_tax_slider_matches_the_tax_boxes():
+    """2 Dec 2026: every default year is the base year (2023, else the latest IMF year before it), and the tax
+    slider's starting value is the base year's tax as the treemap's tax boxes show it (Kenya 12.55%, not 2024's 12.9%)."""
+    import health_model as hm
+    assert hm.base_year("KEN") == 2023 and hm.base_year("NGA") == 2023 and hm.base_year("VEN") == 2017
+    te = hm.tax_effort("KEN")
+    assert te["tax_year"] == 2023 and te["tax_pct"] == pytest.approx(12.55, abs=0.01)
+    side = bs.with_ghed_health(bs.budget_boxes(None, cofog("General government", {"Health": 5, "Defence": 95}, 20.0),
+                                               18.0, 20.0)["spd"], 3.0, "Health (GHED 2023)")
+    assert "Health (GHED 2023)" in set(side["items"]["label"])

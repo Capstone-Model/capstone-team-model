@@ -112,11 +112,12 @@ def budget_boxes(rg: pd.DataFrame | None, g: pd.DataFrame | None, R_w: float | N
 GHED_HEALTH = "Health (WHO GHED)"
 
 
-def with_ghed_health(side: dict | None, health_pct: float | None) -> dict | None:
+def with_ghed_health(side: dict | None, health_pct: float | None, label: str = GHED_HEALTH) -> dict | None:
     """The spending side with health set to WHO GHED government health spending (GGHE-D, % of GDP), the figure every
     other part of the Dashboard uses (2 Dec 2026). The IMF function breakdown can miss much of it (e.g. Kenya's
     county health spending: 0.6% of GDP in COFOG vs 2.0% in GHED). One Health box replaces the IMF health items; the
-    other functions (and the grey other-levels box) shrink in proportion, so the side's total (IMF WEO) is unchanged."""
+    other functions (and the grey other-levels box) shrink in proportion, so the side's total (IMF WEO) is unchanged.
+    label: the box name; "Health (GHED 2023)" when GHED has no value for the year shown and its latest year is used."""
     if side is None or side["items"] is None or health_pct is None or not health_pct == health_pct:
         return side
     it = side["items"]
@@ -125,7 +126,7 @@ def with_ghed_health(side: dict | None, health_pct: float | None) -> dict | None
     rest_old = side["total"] - float(it.loc[is_h, "v"].sum())
     k = (side["total"] - H) / rest_old if rest_old > 0 else 0.0
     items = pd.concat([it[~is_h].assign(v=it.loc[~is_h, "v"] * k),
-                       pd.DataFrame({"label": [GHED_HEALTH], "group": ["Health"], "pct_gdp": [H], "v": [H]})],
+                       pd.DataFrame({"label": [label], "group": ["Health"], "pct_gdp": [H], "v": [H]})],
                       ignore_index=True)
     return {**side, "items": items, "other": side["other"] * k, "health_ghed": True}
 

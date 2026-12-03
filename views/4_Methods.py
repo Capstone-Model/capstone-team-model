@@ -146,7 +146,7 @@ with tabs[0]:
     |---|---|
     | Health aid by funder and focus area | OECD: 2019, 2022 and 2023 by funder, 2023 by focus area (the years in the team's OECD workbook); IHME: 2015-2023 |
     | Health spending by source | 2015-2023 (WHO GHED; 2024 is preliminary for a few countries and not shown) |
-    | Government revenue and spending | default: latest year with both IMF revenue and COFOG data; earlier years selectable |
+    | Government revenue and spending | default: the base year, 2023 (or the latest IMF revenue or COFOG year before 2023 if 2023 is missing: Venezuela, 2017), the year of the header GDP, the fiscal panel and the tax slider; other years selectable |
     | Aid baseline the model cuts | 2023 (selected data source) |
     | Model horizon | 2026-2030; deaths in 2031-2035 caused by 2026-2030 losses reported separately |
     | Fiscal-space growth rates | 2001-2023 (WHO GHED) |
@@ -227,10 +227,14 @@ with tabs[1]:
     6. Health is WHO GHED government health spending, not COFOG health (one box, "Health (WHO GHED)"): COFOG can miss
        much of it (Kenya 2023: 0.6% of GDP in COFOG, 2.0% in GHED, where counties run most health services). The
        other functions and the grey box are scaled down in proportion, so the side still adds up to the WEO total.
+       Health is GHED's value for the year shown, as % of that year's GDP; where GHED has none for that year (e.g.
+       2024), its latest year is used and the box is labelled "Health (GHED 2023)". Where health's share of spending
+       in the chart (GHED health ÷ IMF total spending) is more than a point from the Health Share pill (GHED health ÷
+       GHED's government spending), a caption under the chart gives the GHED figure.
 
     **Budget sliders.** *Health Share of Government Spending* (s₀ → s₁) adds (s₁ - s₀) x government spending, where
     government spending = government health spending 2023 (WHO GHED) ÷ s₀. *Tax Revenue* (t₀ → t₁, % of GDP; WoRLD,
-    latest year to 2024) adds (t₁ - t₀) x GDP (constant 2023 US$) x s₁ for health. The total is phased in equally
+    base year, as the treemap's tax boxes show it) adds (t₁ - t₀) x GDP (constant 2023 US$) x s₁ for health. The total is phased in equally
     (20% in 2026 to 100% in 2030), drawn as "Added" boxes in the treemap and the *Added for Health by 2030* pill, and
     enters the simulation as extra government health spending.
 
