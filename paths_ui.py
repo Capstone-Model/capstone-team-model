@@ -7,7 +7,7 @@ government response section at the bottom.
     gradual_state(budget)                  -> readies the budget-increase state before any widget; returns the room
     gradual_controls(room)                 -> shape dropdown + points-per-year input (Gradual Budget Increase only)
     year_panel(..., gov=False / True)      -> chart + one row of sliders; returns (cut_path, extra_points)
-    outcome_panel(...)                     -> benchmark line, four pills, sentence, caption
+    outcome_panel(...)                     -> benchmark line, sentence, caption
 Session-state keys start with "m_" so the navigation keeps them when switching pages.
 """
 from __future__ import annotations
@@ -258,27 +258,15 @@ PATH_PHRASE = {"Sudden (default)": "With a sudden cut", "Linear phase-out": "Pha
 
 def outcome_panel(country_name, shape, response_phrase, res, base_people, people, break_even, budget, num,
                   round_words):
-    """Benchmark line, four pills, one sentence and the caption."""
+    """Benchmark line, one sentence and the caption."""
     share, p90 = budget["share_pct"], budget["p90_rise_pp"]
     if share == share:
         when = f"{budget.get('share_year')}, WHO Global Health Expenditure Database"
         st.caption(f"{country_name}: health is {share:.1f}% of government spending ({when}); a strong yearly rise in "
                    f"its history: {p90:.1f} points (90th percentile of its 2001-2023 yearly changes)."
                    if p90 == p90 else f"{country_name}: health is {share:.1f}% of government spending ({when}).")
-    T = res["totals"]
     kept = base_people - people
-    be = ("Not reachable by 15%" if break_even is None else "None needed" if break_even <= 1e-9
-          else f"+{break_even:.1f} points a year")
-    money_m = lambda v: f"${v / 1e6:,.1f}M"
-    st.markdown(th.pills_html([
-        ("Net Aid Lost per Year", money_m(T["net"]), "Average 2026-2030, after government replacement", ""),
-        ("People Losing a Service per Year", num(max(people, 0.0)),
-         "People-equivalents: the services the lost money would have paid for", ""),
-        ("People Kept in Services vs Sudden Cut With No Response", num(max(kept, 0)) if kept >= -0.5 else f"−{num(-kept)}",
-         "Compared with the whole cut in 2026 and no government replacement", f"of {num(base_people)}"),
-        ("Break-Even Budget Increase", be, "Smallest steady yearly rise in health's share of government spending that "
-                                           "keeps pace with the lost aid every year (up to the 15% Abuja target)", ""),
-    ], large=True), unsafe_allow_html=True)
+    # (the four outcome pills were removed, 2 Dec 2026: the sentence below carries the result)
     yrs = res["years"]
     keeps = [g <= 1e-6 for g in yrs["gap_usd"]]
     if all(keeps):
