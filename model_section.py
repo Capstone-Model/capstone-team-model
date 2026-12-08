@@ -2143,7 +2143,7 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
                  help=_esc("All three numbers come from the same run as the headline, as averages per year over "
                            "2026-2030 (2030 shown underneath when it differs). Backfill capacity (fiscal space) = "
                            "government health spending x (strong-year growth minus typical growth) x a debt-stress "
-                           "factor." + stress + " Government health spending and its real growth rates (2001-2023) are from the WHO Global Health Expenditure Database; "
+                           "factor." + stress + " Government health spending (2024) and its real growth rates (2001-2024) are from the WHO Global Health Expenditure Database; "
                            "interest is the more recent of World Bank WDI interest payments and IMF WEO net "
                            "interest (primary minus overall balance), or the income-group median where neither "
                            "exists."))
@@ -2155,17 +2155,17 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
     rev = imf.get("revenue_usd") or F["revenue"]
     if (pd.isna(rev) or not rev) and imf.get("revenue_pct_gdp") and F["gdp"]:
         rev = imf["revenue_pct_gdp"] / 100 * F["gdp"]
-    gdp = imf.get("gdp_usd")
-    ghes_pct_gdp = 100 * F["ghes"] / gdp if (gdp and F["ghes"] == F["ghes"]) else F["ghes_pct_gdp"]
+    # % of GDP: GHED's own GGHE-D / GDP for the same year (GHES_YEAR), not over the IMF GDP of the 2023 base year
+    ghes_pct_gdp = F["ghes_pct_gdp"]
     G = avg["gap"]
     what = "All health aid" if "all_aid" in res else "HIV, TB, malaria & vaccine aid"
     aid_note = AID_LABEL["fiscal"](what)
     st.markdown(th.pills_html([
-        ("Government Health Spending, 2023", money(F["ghes"]),
+        (f"Government Health Spending, {hm.GHES_YEAR}", money(F["ghes"]),
          "Domestic general government health expenditure (GGHE-D), WHO Global Health Expenditure Database",
          f"{ghes_pct_gdp:.1f}% of GDP" if not pd.isna(ghes_pct_gdp) else ""),
         ("Aid Lost as % of Government Health Spending", pct_smart(G / F["ghes"]) if F["ghes"] else "n/a",
-         f"{what} lost per year (gross, average 2026-2030) ÷ government health spending, 2023", aid_note),
+         f"{what} lost per year (gross, average 2026-2030) ÷ government health spending, {hm.GHES_YEAR}", aid_note),
         ("Aid Lost as % of Government Revenue", pct_smart(G / rev) if rev and not pd.isna(rev) else "n/a",
          f"{what} lost per year (gross, average 2026-2030) ÷ government revenue, 2023 (IMF World Economic Outlook, as in Revenue and Spending)", aid_note),
         health_share_pill(F),
@@ -2211,7 +2211,7 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
             margin=dict(l=10, r=90, t=70, b=10))
     note = (None if on_scale or cap <= 0 else
             f"Backfill capacity (fiscal space), {money(cap)} a year, is off the scale of this chart.")
-    chart(fig, source="WHO Global Health Expenditure Database (government health spending, 2023; growth 2001-2023)",
+    chart(fig, source=f"WHO Global Health Expenditure Database (government health spending, {hm.GHES_YEAR}; growth 2001-{hm.GHES_YEAR})",
           note=note)
 
 
@@ -2270,7 +2270,7 @@ def _yr_range(a: int, b: int) -> str:
 
 def inputs_years_line(ci: pd.DataFrame, isos) -> str:
     """One line for under the country header (audit I-17), with every year read from the inputs: 'Inputs: aid
-    2023; coverage 2024-25 (malaria: MAP 2025); government health spending 2023; applied to 2026-2030
+    2023; coverage 2024-25 (malaria: MAP 2025); government health spending 2024; applied to 2026-2030
     without projection.'"""
     d = ci.loc[[c for c in isos if c in ci.index]]
     modes = [int(pd.to_numeric(d[c], errors="coerce").dropna().mode()[0]) for c in COVERAGE_YEAR_COLS

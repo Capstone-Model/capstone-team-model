@@ -8,51 +8,51 @@
       "d_gdp_pc"
     ],
     "coef": {
-      "d_dah_pc_fall": 0.139785,
-      "d_dah_pc_fall_l1": 0.161451,
-      "d_dah_pc_rise": -0.250542,
-      "d_gdp_pc": 0.012769
+      "d_dah_pc_fall": 0.113837,
+      "d_dah_pc_fall_l1": 0.072069,
+      "d_dah_pc_rise": -0.200694,
+      "d_gdp_pc": 0.01209
     },
     "se": {
-      "d_dah_pc_fall": 0.105312,
-      "d_dah_pc_fall_l1": 0.06723,
-      "d_dah_pc_rise": 0.148577,
-      "d_gdp_pc": 0.003643
+      "d_dah_pc_fall": 0.099322,
+      "d_dah_pc_fall_l1": 0.062829,
+      "d_dah_pc_rise": 0.134622,
+      "d_gdp_pc": 0.003012
     },
     "vcov": {
       "d_dah_pc_fall": {
-        "d_dah_pc_fall": 0.0110906,
-        "d_dah_pc_fall_l1": -0.00207736,
-        "d_dah_pc_rise": 0.00322713,
-        "d_gdp_pc": 6.32446e-06
+        "d_dah_pc_fall": 0.00986487,
+        "d_dah_pc_fall_l1": 0.000516788,
+        "d_dah_pc_rise": 0.00201784,
+        "d_gdp_pc": -1.41844e-05
       },
       "d_dah_pc_fall_l1": {
-        "d_dah_pc_fall": -0.00207736,
-        "d_dah_pc_fall_l1": 0.00451992,
-        "d_dah_pc_rise": -0.00582376,
-        "d_gdp_pc": -2.58104e-05
+        "d_dah_pc_fall": 0.000516788,
+        "d_dah_pc_fall_l1": 0.00394743,
+        "d_dah_pc_rise": -0.00255898,
+        "d_gdp_pc": -2.15484e-05
       },
       "d_dah_pc_rise": {
-        "d_dah_pc_fall": 0.00322713,
-        "d_dah_pc_fall_l1": -0.00582376,
-        "d_dah_pc_rise": 0.0220752,
-        "d_gdp_pc": 5.78738e-06
+        "d_dah_pc_fall": 0.00201784,
+        "d_dah_pc_fall_l1": -0.00255898,
+        "d_dah_pc_rise": 0.0181231,
+        "d_gdp_pc": 2.81979e-05
       },
       "d_gdp_pc": {
-        "d_dah_pc_fall": 6.32446e-06,
-        "d_dah_pc_fall_l1": -2.58104e-05,
-        "d_dah_pc_rise": 5.78738e-06,
-        "d_gdp_pc": 1.3275e-05
+        "d_dah_pc_fall": -1.41844e-05,
+        "d_dah_pc_fall_l1": -2.15484e-05,
+        "d_dah_pc_rise": 2.81979e-05,
+        "d_gdp_pc": 9.07493e-06
       }
     },
-    "n_obs": 1985,
-    "n_countries": 97,
+    "n_obs": 2075,
+    "n_countries": 96,
     "years": [
       2002,
-      2023
+      2024
     ],
-    "r2_within": 0.0654,
-    "data": "WHO Global Health Expenditure Database (GHED), December 2025 update: GGHE-D, EXT and GDP per person, constant 2023 US$ (model_data/panel_ghed.csv)"
+    "r2_within": 0.0768,
+    "data": "WHO Global Health Expenditure Database (GHED), December 2026 update: GGHE-D, EXT and GDP per person, constant 2023 US$ (model_data/panel_ghed.csv)"
   },
   "hiv_art": {
     "y": "sh_hiv_artc_zs",

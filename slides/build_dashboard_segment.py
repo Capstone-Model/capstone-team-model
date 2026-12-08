@@ -835,7 +835,7 @@ def build(team: Path, out: Path):
         ("WHO GTB", "World Health Organization. Global Tuberculosis Report data, 2024."),
         ("MAP", "Malaria Atlas Project. National estimates of net use, spraying and treatment, 2025."),
         ("WUENIC", "WHO/UNICEF Estimates of National Immunization Coverage, 2025 revision."),
-        ("WHO GHED", "World Health Organization. Global Health Expenditure Database, December 2025 update."),
+        ("WHO GHED", "World Health Organization. Global Health Expenditure Database, December 2026 update."),
         ("GHCC", "Global Health Cost Consortium. Unit Cost Study Repository (HIV ART, TB), 2015-2021 studies."),
         ("IMF WEO", "International Monetary Fund. World Economic Outlook, October 2026."),
         ("WB WDI", "World Bank. World Development Indicators, latest year available."),

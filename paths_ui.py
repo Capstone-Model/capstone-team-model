@@ -266,7 +266,7 @@ def outcome_panel(country_name, shape, response_phrase, res, base_people, people
     if share == share:
         when = f"{budget.get('share_year')}, WHO Global Health Expenditure Database"
         st.caption(f"{country_name}: health is {share:.1f}% of government spending ({when}); a strong yearly rise in "
-                   f"its history: {p90:.1f} points (90th percentile of its 2001-2023 yearly changes)."
+                   f"its history: {p90:.1f} points (90th percentile of its 2001-2024 yearly changes)."
                    if p90 == p90 else f"{country_name}: health is {share:.1f}% of government spending ({when}).")
     kept = base_people - people
     # (the four outcome pills were removed, 2 Dec 2026: the sentence below carries the result)

@@ -34,7 +34,7 @@ DATA_DIR = ROOT / "country_data"          # DAH, one file per recipient
 SPEND_DIR = ROOT / "ghed_spending"        # total spending by source, WHO GHED, one file per ISO3 (ghed_inputs.py)
 OECD_AID_FILE = ROOT / "model_data" / "sources" / "oecd" / "aid_history.csv"   # OECD aid by funder, 2019/2022/2023
 YEAR_MIN = 2015                          # aid charts start here and end with the last year of recipient data (2023)
-SPEND_YEAR_MIN, SPEND_YEAR_MAX = 2015, 2023   # GHED's latest complete year is 2023
+SPEND_YEAR_MIN, SPEND_YEAR_MAX = 2015, 2024   # GHED's latest complete year is 2024
 DEFAULT_COUNTRY = "Kenya"
 NGO_SHADE = 0.45                         # NGO/foundation channels: the funder's color at this opacity
 # funders shown individually (fixed colors in theme.FUNDER_COLORS); everything else is "All Other Sources"
@@ -125,7 +125,7 @@ def _resolve_dir(d: Path) -> Path:
 
 log = logging.getLogger("dashboard.budget")
 DATA_DIR, SPEND_DIR, COFOG_ALL_DIR, REVENUE_DIR, MACRO_DIR = (_resolve_dir(p) for p in (DATA_DIR, SPEND_DIR, COFOG_ALL_DIR, REVENUE_DIR, MACRO_DIR))
-SPEND_LAST_OBSERVED = 2023                 # GHED: 2024 is preliminary for 7 countries only, so not shown
+SPEND_LAST_OBSERVED = 2024                 # GHED: 2025 is preliminary for 22 countries only, so not shown
 
 # --------------------------------------------------------------------------- #
 # Data loading
@@ -659,7 +659,7 @@ else:
             bargap=0.15, hovermode="closest",
         )
         chart(fig2, labels=True, note="Out-of-pocket spending is shown for context; the model does not change it.",
-              source="WHO Global Health Expenditure Database (December 2025 update); current "
+              source="WHO Global Health Expenditure Database (December 2026 update); current "
                      "health expenditure.")
 
         obs = sp[sp["year"] <= SPEND_LAST_OBSERVED].dropna(subset=["che_total"])
