@@ -79,7 +79,7 @@ Country columns used (`country_inputs.csv`):
 | GDP per person | `gdp_pc` (`_year`, `_source`) | WHO GHED GDP per person 2023, constant 2023 US$ (`ghed_inputs.py`); 1,000 if missing |
 | income group | `income_group` | `low_income`, `lower_middle_income`, `upper_middle_income` |
 | GHES | `ghes_2023` (`_year`, `_source`) | domestic general government health expenditure (GGHE-D), WHO GHED 2023, constant 2023 US$ (`ghed_inputs.py`) |
-| growth | `ghes_growth_median`, `ghes_growth_p75`, `ghes_growth_p90` (`ghes_growth_source`) | real yearly growth of GGHE-D (WHO GHED, constant 2023 US$, consecutive years 2001-2023), shares a year; 0 if missing |
+| growth | `ghes_growth_median`, `ghes_growth_p75`, `ghes_growth_p90` (`ghes_growth_source`) | real yearly growth of GGHE-D (WHO GHED, constant 2023 US$, consecutive years 2001-2024), shares a year; 0 if missing |
 | interest | `interest_pct_revenue` (`_year`, `_source`) | % of revenue; never missing: per country the more recent of World Bank WDI `GC.XPN.INTP.RV.ZS` and IMF WEO October 2026 net interest (primary minus overall balance, `datasets/IMF_WEO_Oct2026_GG_balances_2026-10-13.csv`; ties: World Bank); the income-group median where neither (`fiscal_inputs.py`). The GDP, revenue and expenditure series in `macro_data/` carry no recorded WEO vintage; their projection horizon ends in 2031, consistent with the October 2026 release |
 | MOU | `mou_us_ref`, `mou_us_2026` .. `mou_us_2030` | nominal US$ |
 

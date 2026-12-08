@@ -51,6 +51,10 @@ WHO GHED (December 2026): government health spending, its real growth rates and 
 Global Health Expenditure Database instead of IHME (ghed_inputs.py), so fiscal capacity changed again; refreshed with
 the same guarded command (--fiscal), which confirmed every entry with no government response is unchanged.
 
+WHO GHED December 2026 update (7 December 2026): government health spending, the health share and growth rates now
+run to 2024 (constant 2023 US$, converted from GHED's constant 2024 US$); refreshed with --fiscal (31 of 99 entries,
+all with a government response; every entry with no government response unchanged).
+
 ART death risk and HIV transmission (logic review L-01, L-41, Batch 2): the ART hazard is now the excess death risk by
 years since stopping ART from a CD4-stage cohort calculation (1.3-6.0% in years 1-5, up to 7.3% after), transmission is
 the country's UNAIDS rate per person with unsuppressed viral load (median 0.12, was 0.04 everywhere) with one further

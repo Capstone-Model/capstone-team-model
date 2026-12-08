@@ -5,23 +5,27 @@ fiscal-response data, replacing the IHME health-spending, expected-spending and 
     python ghed_inputs.py            # extract (if the raw GHED file is in datasets/), then write everything below
 
 Raw inputs (datasets/, never committed):
-  datasets/WHO_GHED/GHED_data_2025-12-12.xlsx   WHO GHED, December 2025 update (data to 2023; 2024 preliminary for
-                                                7 countries, not used), https://apps.who.int/nha/database
+  datasets/WHO_GHED/GHED_data_2026-12-01.xlsx   WHO GHED, December 2026 update (data to 2024; 2025 preliminary for
+                                                22 countries, not used), https://apps.who.int/nha/database. Its money
+                                                is in constant 2024 US$; extract() converts it to constant 2023 US$
+                                                (the model's dollar year, shared with the aid and IMF data)
   datasets/IMF_WEO_NGDP_RPCH_2026-12-01.json    IMF World Economic Outlook real GDP growth (NGDP_RPCH, % a year),
                                                 IMF DataMapper API, downloaded 1 December 2026
 Committed extracts (read by everything else, so the raw files are only needed to refresh them):
-  ext_data/ghed/ghed_extract.csv   GHED, every country 2000-2023, the columns in GHED_COLS
+  ext_data/ghed/ghed_extract.csv   GHED, every country 2000-2024, the columns in GHED_COLS
+                                   (money in constant 2023 US$)
   ext_data/imf/weo_ngdp_rpch.csv   IMF real GDP growth, every country 1980-2031
 
 Writes:
-  model_data/country_inputs.csv  ghes_2023 (GGHE-D, constant 2023 US$), ghes_pc_2023, ghes_pct_gdp_2023,
-                                 ghes_growth_median / _p75 / _p90 (real yearly growth of GGHE-D, 2001-2023),
-                                 gdp_pc (GDP per person 2023, constant 2023 US$), each with a _source column; drops
+  model_data/country_inputs.csv  ghes_2023 (GGHE-D in GHED_YEAR, constant 2023 US$; the column
+                                 names keep '2023' for the dollar year), ghes_pc_2023, ghes_pct_gdp_2023,
+                                 ghes_growth_median / _p75 / _p90 (real yearly growth of GGHE-D, 2001-2024),
+                                 gdp_pc (GDP per person 2024, constant 2023 US$), each with a _source column; drops
                                  the unused IHME-only columns (the_2023, ppp_2023, oop_2023, dah_2023,
                                  dah_share_the_2023, ghes/dah_2026_expected, ghes_2030_expected)
   ghed_spending/<ISO3>.csv       Money Spent on Health chart: government (GGHE-D), prepaid private (PVT-D minus
                                  out-of-pocket), out-of-pocket, external (EXT) and current health expenditure (CHE),
-                                 2000-2023, totals (thousand constant 2023 US$) and per person; _index.csv
+                                 2000-2024, totals (thousand constant 2023 US$) and per person; _index.csv
   macro_data/<ISO3>.csv          gdp_usd_bn_2023: GDP in constant 2023 US$ = the WEO's 2023 GDP (current 2023 US$)
                                  moved to other years with the WEO's own real GDP growth
   model_data/panel_ghed.csv      the fiscal-response panel on GHED data (per person, constant 2023 US$)
@@ -39,7 +43,7 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-RAW = HERE / "datasets" / "WHO_GHED" / "GHED_data_2025-12-12.xlsx"
+RAW = HERE / "datasets" / "WHO_GHED" / "GHED_data_2026-12-01.xlsx"
 RAW_WEO = HERE / "datasets" / "IMF_WEO_NGDP_RPCH_2026-12-01.json"
 EXTRACT = HERE / "ext_data" / "ghed" / "ghed_extract.csv"
 WEO_GROWTH = HERE / "ext_data" / "imf" / "weo_ngdp_rpch.csv"
@@ -50,10 +54,11 @@ PANEL_FILE = HERE / "model_data" / "panel.csv"            # the IHME-era panel: 
 PANEL_GHED = HERE / "model_data" / "panel_ghed.csv"
 REG_FILE = HERE / "model_data" / "regressions.json"
 
-GHED_LABEL = "WHO Global Health Expenditure Database (GHED), December 2025 update"
+GHED_LABEL = "WHO Global Health Expenditure Database (GHED), December 2026 update"
 WEO_LABEL = "IMF World Economic Outlook real GDP growth (NGDP_RPCH), IMF DataMapper, downloaded 1 December 2026"
-BASE_YEAR = 2023
-YEARS = range(2000, BASE_YEAR + 1)
+BASE_YEAR = 2023      # dollar year: every amount is in constant 2023 US$, like the aid and IMF WEO data
+GHED_YEAR = 2024      # latest GHED year used (each country's latest value up to it)
+YEARS = range(2000, GHED_YEAR + 1)
 GHED_COLS = ["pop", "che_usd2023", "gghed_usd2023", "pvtd_usd2023", "ext_usd2023", "oops_che",
              "che_usd2023_pc", "gghed_usd2023_pc", "pvtd_usd2023_pc", "ext_usd2023_pc", "gdp_usd2023",
              "gdp_usd2023_pc", "gghed_gdp", "gghed_gge"]
@@ -67,7 +72,7 @@ IHME_ONLY = ["the_2023", "ppp_2023", "oop_2023", "dah_2023", "dah_share_the_2023
 def extract() -> None:
     """Raw GHED workbook and IMF JSON -> the two committed extracts (skipped for a file that is not present)."""
     if RAW.exists():
-        d = pd.read_excel(RAW, "Data", usecols=["code", "year"] + GHED_COLS).rename(columns={"code": "iso3"})
+        d = _read_raw()
         d = d[d.year.isin(YEARS)].sort_values(["iso3", "year"])
         EXTRACT.parent.mkdir(parents=True, exist_ok=True)
         d.to_csv(EXTRACT, index=False)
@@ -81,8 +86,27 @@ def extract() -> None:
         print(f"  {WEO_GROWTH.relative_to(HERE)}: {w.iso3.nunique()} countries, {w.year.min()}-{w.year.max()}")
 
 
+def _read_raw() -> pd.DataFrame:
+    """The raw GHED workbook as the GHED_COLS columns, money in constant 2023 US$.
+    The December 2026 release gives constant 2024 US$ (<x>_usd_const: each country's own prices, 2024 exchange
+    rate). Constant 2023 US$ = that x f, with f = current US$ / constant 2024 US$ in 2023, one factor per
+    country (2023 prices at the 2023 exchange rate); f is the same for every GHED money series of a country."""
+    money = ["che", "gghed", "pvtd", "ext", "gdp"]
+    cols = (["code", "year", "pop", "oops_che", "gghed_gdp", "gghed_gge"] + [f"{m}_usd" for m in money]
+            + [f"{m}_usd_const" for m in money] + [f"{m}_usd_const_pc" for m in money if m != "gdp"]
+            + ["gdp_usd_const_pc"])
+    d = pd.read_excel(RAW, "Data", usecols=cols).rename(columns={"code": "iso3"})
+    y = d[d.year == BASE_YEAR].set_index("iso3")
+    f = (y["gdp_usd"] / y["gdp_usd_const"]).combine_first(y["che_usd"] / y["che_usd_const"])
+    f = d.iso3.map(f)
+    for m in money:
+        d[f"{m}_usd{BASE_YEAR}"] = d[f"{m}_usd_const"] * f
+        d[f"{m}_usd{BASE_YEAR}_pc"] = d[f"{m}_usd_const_pc"] * f
+    return d[["iso3", "year"] + GHED_COLS]
+
+
 def load() -> pd.DataFrame:
-    """The GHED extract: iso3 x year (2000-2023)."""
+    """The GHED extract: iso3 x year (2000-2024), money in constant 2023 US$."""
     return pd.read_csv(EXTRACT)
 
 
@@ -97,8 +121,8 @@ def share_history() -> pd.DataFrame:
 # country inputs
 # --------------------------------------------------------------------------- #
 def _latest(e: pd.DataFrame, col: str) -> tuple[pd.Series, pd.Series]:
-    """Latest non-missing value up to BASE_YEAR per country, and its year."""
-    f = e[e[col].notna() & (e.year <= BASE_YEAR)].sort_values("year").groupby("iso3").last()
+    """Latest non-missing value up to GHED_YEAR per country, and its year."""
+    f = e[e[col].notna() & (e.year <= GHED_YEAR)].sort_values("year").groupby("iso3").last()
     return f[col], f["year"]
 
 
@@ -127,7 +151,7 @@ def apply(ci: pd.DataFrame) -> pd.DataFrame:
     ci["ghes_growth_p75"] = gr.quantile(0.75).reindex(ci.index)
     ci["ghes_growth_p90"] = gr.quantile(0.9).reindex(ci.index)
     ci["ghes_growth_source"] = np.where(ci["ghes_growth_median"].notna(),
-                                        f"{GHED_LABEL}: real growth of GGHE-D, 2001-2023", "")
+                                        f"{GHED_LABEL}: real growth of GGHE-D, 2001-{GHED_YEAR}", "")
     gdp, gy = _latest(e, "gdp_usd2023_pc")
     ci["gdp_pc"] = gdp.reindex(ci.index)
     ci["gdp_pc_year"] = gy.reindex(ci.index)
@@ -167,7 +191,7 @@ def write_spending() -> None:
 # --------------------------------------------------------------------------- #
 def write_constant_gdp() -> None:
     """macro_data/<ISO3>.csv gdp_usd_bn_2023 = WEO GDP 2023 (current = constant 2023 US$) x the WEO's real GDP index
-    (year / 2023), built from NGDP_RPCH. Without a WEO growth series: GHED's constant-2023-US$ GDP path (2000-2023)."""
+    (year / 2023), built from NGDP_RPCH. Without a WEO growth series: GHED's constant-2023-US$ GDP path (2000-2024)."""
     wg = pd.read_csv(WEO_GROWTH)
     gh = load()[["iso3", "year", "gdp_usd2023"]].dropna()
     n = 0
@@ -204,7 +228,7 @@ def write_constant_gdp() -> None:
 def fiscal_regression() -> dict:
     """d(GGHE-D per person) on falls and rises in external health spending per person (EXT), current year and one
     lag, controlling for the change in GDP per person: all GHED, constant 2023 US$, country and year fixed effects,
-    country-clustered errors, 2001-2023 (first differences from 2002). Same specification and country list as the
+    country-clustered errors, 2001-2024 (first differences from 2002). Same specification and country list as the
     earlier IHME-based estimate. theta = -(b_fall + b_fall_l1) (health_model.theta_historical)."""
     from prepare_model import twoway_fe
     isos = sorted(pd.read_csv(PANEL_FILE, usecols=["iso3"]).iso3.unique())

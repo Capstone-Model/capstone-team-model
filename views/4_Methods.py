@@ -125,7 +125,7 @@ with tabs[0]:
     """)
     th.section_header("payments", "Units and Currency")
     md(f"""
-    - **Dollars** are constant 2023 US$ (GHED's and IHME's unit), which removes each country's inflation and converts
+    - **Dollars** are constant 2023 US$ (IHME's unit; GHED's constant 2024 US$ are converted to 2023), which removes each country's inflation and converts
       at 2023 exchange rates. OECD-source aid (constant 2024 US$) is divided by 1.02. In the projection workbooks, nominal
       announcements (US MOUs, Global Fund allocations, Gavi pledges, UK, Australian and Dutch budgets) are deflated
       at 2% a year before cut ratios are computed (workbook *Settings* sheet).
@@ -145,12 +145,12 @@ with tabs[0]:
     | What | Years |
     |---|---|
     | Health aid by funder and focus area | IHME DAH, 2015-2023 (both charts; the model's aid is OECD 2023) |
-    | Health spending by source | 2015-2023 (WHO GHED; 2024 is preliminary for a few countries and not shown) |
-    | Government revenue and spending | default: the base year, 2023 (or the latest IMF revenue or COFOG year before 2023 if 2023 is missing: Venezuela, 2017), also the tax slider's starting value; other years selectable. The header GDP and the fiscal panel always use 2023 |
+    | Health spending by source | 2015-2024 (WHO GHED; 2025 is preliminary for a few countries and not shown) |
+    | Government revenue and spending | default: the base year, 2023 (or the latest IMF revenue or COFOG year before 2023 if 2023 is missing: Venezuela, 2017), also the tax slider's starting value; other years selectable. The header GDP and the fiscal panel's revenue always use 2023; government health spending and health's share of government spending are 2024 (WHO GHED) |
     | Aid baseline the model cuts | 2023 (OECD CRS) |
     | Model horizon | 2026-2030; deaths in 2031-2035 caused by 2026-2030 losses reported separately |
-    | Fiscal-space growth rates | 2001-2023 (WHO GHED) |
-    | Fiscal-response regression | 2002-2023 (WHO GHED) |
+    | Fiscal-space growth rates | 2001-2024 (WHO GHED) |
+    | Fiscal-response regression | 2002-2024 (WHO GHED) |
     | Malaria death trend | WHO estimated malaria deaths, 2015-2024 |
     """)
     th.section_header("event", "Data Years")
@@ -241,7 +241,7 @@ with tabs[1]:
        GHED's government spending), a caption under the chart gives the GHED figure.
 
     **Budget sliders.** *Health Share of Government Spending* (s₀ → s₁) adds (s₁ - s₀) x government spending, where
-    government spending = government health spending 2023 (WHO GHED) ÷ s₀. *Tax Revenue* (t₀ → t₁, % of GDP; WoRLD,
+    government spending = government health spending 2024 (WHO GHED) ÷ s₀. *Tax Revenue* (t₀ → t₁, % of GDP; WoRLD,
     base year, as the treemap's tax boxes show it) adds (t₁ - t₀) x GDP (constant 2023 US$) x s₁ for health. The total is phased in equally
     (20% in 2026 to 100% in 2030), drawn as "Added" boxes in the treemap and the *Added for Health by 2030* pill, and
     enters the simulation as extra government health spending.
@@ -252,8 +252,9 @@ with tabs[1]:
 
     th.section_header("payments", "Money Spent on Health")
     md("""
-    **Data:** WHO Global Health Expenditure Database (December 2025 update), current health expenditure (CHE) by
-    financing source, constant 2023 US$ (`*_usd2023`), 2015-2023 shown (2024 is preliminary for a few countries).
+    **Data:** WHO Global Health Expenditure Database (December 2026 update), current health expenditure (CHE) by
+    financing source, constant 2023 US$ (`*_usd2023`, converted from GHED's constant 2024 US$), 2015-2024 shown (2025
+    is preliminary for a few countries).
 
     | Bar | GHED variable | Meaning |
     |---|---|---|
@@ -263,7 +264,7 @@ with tabs[1]:
     | External (Donor) Funding | `ext_usd2023` | Health spending financed from abroad (EXT), mostly donor aid as spent in the country |
 
     The four bars add up to CHE. Views: US$ total; US$ per person (GHED population); share of total. **Pills:** total
-    health spending, 2023; external share = EXT ÷ CHE, 2023. GHED's external spending is aid as it is spent in the
+    health spending, 2024; external share = EXT ÷ CHE, 2024. GHED's external spending is aid as it is spent in the
     country, so it differs from the aid donors report (the OECD and IHME data in the next section).
     """)
 
@@ -302,7 +303,7 @@ with tabs[1]:
     | Service Coverage, Year by Year | One panel per service with a coverage figure, largest drop first: coverage now and each year 2026-2030 on a common 0-100% axis, with the start and 2030 values and the drop in points labelled; cost per person in the subtitle. Baseline coverage: UNAIDS/WHO 2025 (HIV), WHO 2024 (TB), Malaria Atlas Project 2025 (malaria), WUENIC (DTP3) |
     | What Each Service Loses | Per service line: donor aid now (2023); aid lost a year after replacement (2026-2030 average); cost per person; people-equivalents losing the service a year (5-year total underneath, except HIV treatment, where mostly the same people stay off ART); coverage now → 2030; extra deaths 2026-2030 (range). HIV testing & care has no row (its effect is counted under HIV treatment). An **Other Aid** row (HIV testing & care money, orphan support, and systems money not converted to services) and a **Total** row reconcile the table with the headline |
     | Government replacement sentence | People-equivalents kept by the replacement, compared with no replacement (shown when the government replaces money) |
-    | Can [Country] Fill the Gap? | Opens with the government response settings (*Change the Government Response*, above). Pills: government health spending 2023 (WHO GHED, GGHE-D); average yearly gross aid lost ÷ government health spending 2023; the same ÷ government revenue, 2023 (IMF WEO general-government revenue x IMF WEO GDP, the figures of the Revenue and Spending pills; IMF revenue file if WEO has none); health share of government spending (*Funding Paths*). Chart: averages a year 2026-2030 (and 2030 when different) of the gap before replacement, the part the government fills (chosen response plus any budget increase) and the gap left. Under Announced donor cuts, where the workbook covers the country, these use **all health aid lost**, so they exceed the HIV, TB, malaria and vaccine figures above. The dashed line is fiscal space (*Step 2*), drawn when within 4x the gap |
+    | Can [Country] Fill the Gap? | Opens with the government response settings (*Change the Government Response*, above). Pills: government health spending 2024 (WHO GHED, GGHE-D); average yearly gross aid lost ÷ government health spending 2024; the same ÷ government revenue, 2023 (IMF WEO general-government revenue x IMF WEO GDP, the figures of the Revenue and Spending pills; IMF revenue file if WEO has none); health share of government spending (*Funding Paths*). Chart: averages a year 2026-2030 (and 2030 when different) of the gap before replacement, the part the government fills (chosen response plus any budget increase) and the gap left. Under Announced donor cuts, where the workbook covers the country, these use **all health aid lost**, so they exceed the HIV, TB, malaria and vaccine figures above. The dashed line is fiscal space (*Step 2*), drawn when within 4x the gap |
     | Scenario A vs B (Advanced → Compare) | Aid at risk (gross loss), replaced by government, net aid lost and people losing a service for both scenarios, and net aid lost by disease |
     | All Countries page | Totals add country results; people losing a service per 100,000 = people-equivalents a year ÷ population x 100,000; budget exposure = gross loss ÷ government health spending |
     | Reallocation page | The team allocation model (v7): HIV, TB, malaria and immunization aid only (IHME 2023, 65 countries), each year 2026-2030 re-divided so each country's cut = λ x its capacity to replace aid (new tax revenue for health plus a budget shift, times the share of its health budget spent on those four diseases) x 1/(1 + 8 x need) x 1/(1 + 8 x efficiency), never more than 70% of its 2023 aid; λ makes each year's cuts sum to that year's announced-cuts total. Within a country the disease with the fewest lives saved per dollar is cut first. Efficiency = lives saved per US$1M in this model |
@@ -434,10 +435,10 @@ with tabs[2]:
     Replacement is capped at **fiscal space**, the extra money the health budget could find in a year, only when
     *Cap Replacement at Fiscal Space* is selected (off by default) or under *As Much as Fiscal Space Allows*:
     """)
-    st.latex(r"R=\min(\text{wanted},\ \text{capacity}),\qquad \text{capacity} = \text{GHES}_{2023}\times\max\!\big(0,\ g_{\text{strong}}-\max(g_{\text{typical}},0)\big)\times s")
+    st.latex(r"R=\min(\text{wanted},\ \text{capacity}),\qquad \text{capacity} = \text{GHES}_{2024}\times\max\!\big(0,\ g_{\text{strong}}-\max(g_{\text{typical}},0)\big)\times s")
     md("""
-    - **GHES₂₀₂₃**: domestic general government health expenditure in 2023 (WHO GHED, GGHE-D, constant 2023 US$).
-    - **g_typical**: the median real annual growth of government health spending in that country, 2001-2023 (WHO
+    - **GHES₂₀₂₄**: domestic general government health expenditure in 2024 (WHO GHED, GGHE-D, constant 2023 US$).
+    - **g_typical**: the median real annual growth of government health spending in that country, 2001-2024 (WHO
       GHED, constant 2023 US$; consecutive years only).
     - **g_strong**: the 75th percentile of that growth (strong year; default) or the 90th (best years), set with
       the Fiscal-Space Ceiling control.
@@ -832,13 +833,13 @@ with tabs[2]:
     percentage points each year (cumulative): Steady p·t; Fast start 5p·(1 - (1 - t/5)²); Slow start 5p·(t/5)², never
     past the Abuja target of 15% (Abuja Declaration, 2001). Default: Steady, +0.1 points a year (illustrative, not an
     estimate). Extra money A(t) = points(t) ÷ 100 x total government
-    spending, where total government spending = government health spending (WHO GHED, 2023) ÷ health's share of
-    government spending (WHO GHED, 2023), which is GHED's general government expenditure.
+    spending, where total government spending = government health spending (WHO GHED, 2024) ÷ health's share of
+    government spending (WHO GHED, 2024), which is GHED's general government expenditure.
 
     **Health's share of government spending** has one definition everywhere on the dashboard (the fiscal panel, the
     budget-increase sliders, the break-even rise and every points-to-dollars conversion): WHO GHED `gghed_gge`
     (domestic general government health expenditure as % of general government expenditure; the same series the
-    World Bank publishes as `SH.XPD.GHED.GE.ZS`), latest year to 2023, shown as "Health Share of Government Spending,
+    World Bank publishes as `SH.XPD.GHED.GE.ZS`), latest year to 2024, shown as "Health Share of Government Spending,
     {{year}}"; "n/a" if GHED has none. No replacement share applies with the budget-increase option; money from the
     *Revenue and Spending* budget sliders, if moved, is added to A(t) (the break-even rise does not count it).
 
@@ -853,9 +854,9 @@ with tabs[2]:
     without passing the 15% Abuja target.
 
     **Assumptions.** New government money is spent as efficiently as donor money. The benchmark under the sliders is a strong yearly rise in health's share of the country's
-    government spending: the 90th percentile of its 2001-2023 yearly changes (WHO GHED).
+    government spending: the 90th percentile of its 2001-2024 yearly changes (WHO GHED).
     """)
-    st.latex(r"A(t)=\frac{\text{points}(t)}{100}\times\frac{\text{GHES}_{2023}}{\text{health share}},\qquad"
+    st.latex(r"A(t)=\frac{\text{points}(t)}{100}\times\frac{\text{GHES}_{2024}}{\text{health share}},\qquad"
              r"\text{break-even } s^{*}=\min\big\{s:\ \text{net gap}(t\mid \text{points}(t)=s\,t)\le 0\ \ \forall t\big\}")
 
     th.section_header("casino", "Uncertainty")
@@ -891,7 +892,7 @@ with tabs[3]:
     | Creditor Reporting System | OECD, 2023 gross health ODA disbursements, sectors 121/122/123/130, plus Gates (via `OECD_aid_cut_projections.xlsx`) | Aid by recipient, donor and channel | OECD aid source |
     | Preliminary 2025 ODA | OECD, April 2026 | Each donor's change in total ODA | Donor outlooks in the projection workbooks |
     | Announcement-based aid projections | The team's two workbooks: `IHME_aid_cut_projections_announcements.xlsx` and `OECD_aid_cut_projections.xlsx` (sheet Base_Projection) | 2023 aid and projected 2026-2030 aid by recipient x donor x channel, with each flow's rule and health-area shares | Model baseline and Announced donor cuts (OECD workbook on the Dashboard); Reallocation 2023 and 2026-2030 aid (IHME workbook) |
-    | Global Health Expenditure Database | WHO, December 2025 update (data to 2023), `datasets/WHO_GHED/GHED_data_2025-12-12.xlsx`; extract `ext_data/ghed/ghed_extract.csv` (`ghed_inputs.py`) | Current health expenditure by source (GGHE-D, PVT-D, OOPS, EXT), health share of government spending, GDP per person, all constant 2023 US$; disease spending by source | Money Spent on Health; government health spending, its growth and the health share (fiscal panel, budget increase); GDP per person (staff-cost scaling, income fallback); fiscal-response regression; donor shares of disease spending |
+    | Global Health Expenditure Database | WHO, December 2026 update (data to 2024, in constant 2024 US$, converted to constant 2023 US$), `datasets/WHO_GHED/GHED_data_2026-12-01.xlsx`; disease spending by source from the December 2025 update; extract `ext_data/ghed/ghed_extract.csv` (`ghed_inputs.py`) | Current health expenditure by source (GGHE-D, PVT-D, OOPS, EXT), health share of government spending, GDP per person, all constant 2023 US$; disease spending by source | Money Spent on Health; government health spending, its growth and the health share (fiscal panel, budget increase); GDP per person (staff-cost scaling, income fallback); fiscal-response regression; donor shares of disease spending |
     | World Economic Outlook real GDP growth | IMF (`NGDP_RPCH`), DataMapper API, downloaded 1 December 2026; `ext_data/imf/weo_ngdp_rpch.csv` | Real GDP growth, % a year | Constant-2023-US$ GDP in Revenue and Spending |
     | World Economic Outlook | IMF | GDP, population, general-government revenue, expenditure, net lending and gross debt (% of GDP) | Header; Revenue and Spending totals; fiscal panel (2023 revenue and GDP); tax slider |
     | World Revenue Longitudinal Data | IMF | Revenue by type, % of GDP | Revenue mix; tax revenue for the budget slider |
@@ -1045,7 +1046,7 @@ with tabs[4]:
     - **Post-2023 aid is not observed by recipient.** Neither source has a 2024-2025 country split for these flows,
       so the model's baseline is 2023, and aid already lost after 2023 is counted as part of the 2026-2030 cuts.
     - **Inputs come from different years** and are applied to 2026-2030 without projection (see *Data Years*): aid is
-      2023, coverage is mostly 2024-2025, government health spending is 2023 (death-rate trends are the exception:
+      2023, coverage is mostly 2024-2025, government health spending is 2024 (death-rate trends are the exception:
       *Already-changing death rates*).
     - **Malaria coverage is modelled.** Treatment, bednet and spraying coverage are Malaria Atlas Project 2025
       estimates (MAP's 2025 values repeat 2024 for treatment and bednets). Outside MAP's bednet countries, surveys

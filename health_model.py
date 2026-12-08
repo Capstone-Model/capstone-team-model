@@ -688,7 +688,7 @@ def unit_costs(row: pd.Series, P: dict) -> dict:
 
 
 AID_BASE_YEARS = (2021, 2023)    # aid baseline = average of these years (prepare_model.py uses the same constant)
-GHES_YEAR = 2023                 # government health spending year (column ghes_2023)
+GHES_YEAR = 2024                 # government health spending year, WHO GHED (column ghes_2023: constant 2023 US$)
 FALLBACK_MORTALITY_TREND = -0.009    # share a year (-0.9%/yr) decline in baseline mortality (Cavalcanti et al. 2025, Lancet, appendix 10.2)
 # Baseline death-rate trends apply where deaths are modelled as a share of a baseline level (malaria deaths, under-5
 # mortality for vaccines). TB and HIV deaths are per patient (case fatality of an untreated vs a treated patient; the
@@ -1776,7 +1776,7 @@ HEALTH_SHARE_SOURCE = "WHO Global Health Expenditure Database (GHED): GGHE-D as 
 
 
 def _share_history() -> pd.DataFrame:
-    """WHO GHED gghed_gge (health's share of government spending, %), every country-year 2000-2023, read once and
+    """WHO GHED gghed_gge (health's share of government spending, %), every country-year 2000-2024, read once and
     cached (ghed_inputs.share_history). Feeds health_share and the 'fastest historical rise' benchmark."""
     if not hasattr(_share_history, "cache"):
         d = pd.read_csv(HEALTH_SHARE_FILE, usecols=["iso3", "year", "gghed_gge"])
@@ -1786,7 +1786,7 @@ def _share_history() -> pd.DataFrame:
 
 def health_share(iso3: str) -> dict:
     """Health's share of government spending (%), one definition for the whole dashboard (audit I-14): WHO GHED
-    (GGHE-D as % of general government expenditure), latest year up to 2023, the same source and year as government
+    (GGHE-D as % of general government expenditure), latest year up to 2024, the same source and year as government
     health spending (ghes_2023), so government spending = ghes_2023 / share is GHED's own general government
     expenditure. NaN ('n/a') where GHED has no value. Returns share_pct, year, estimated (always False) and source.
     Feeds: the Health Share pill, the path panel caption, the room to 15%, and the points-to-dollars conversion."""
@@ -1816,7 +1816,7 @@ def health_budget(iso3: str, inputs: dict) -> dict:
     share = hs["share_pct"]
     gov = ghes / (share / 100) if share == share and share > 0 and not np.isnan(ghes) else np.nan
     h = _share_history()
-    h = h[(h.iso3 == iso3) & h.year.between(2000, 2023)].sort_values("year")
+    h = h[(h.iso3 == iso3) & h.year.between(2000, GHES_YEAR)].sort_values("year")
     ch = h["share"].diff()[h["year"].diff() == 1].dropna()
     p90 = float(ch.quantile(0.9)) if len(ch) >= 5 else np.nan
     room = max(ABUJA_CEILING - share, 0.0) if not np.isnan(share) else np.nan
@@ -1829,7 +1829,7 @@ TAX_BENCHMARK = 15.0     # % of GDP: the tax-to-GDP level linked to faster growt
 POLICY_RAMP = np.array([0.2, 0.4, 0.6, 0.8, 1.0])   # reached in equal steps by 2030
 
 
-BASE_YEAR = 2023      # the Dashboard's base year: GHED's latest complete year, the header GDP and the fiscal panel
+BASE_YEAR = 2023      # the Dashboard's base year (IMF data): the header GDP, revenue and the dollar year (constant 2023 US$)
 
 
 @functools.lru_cache(maxsize=512)

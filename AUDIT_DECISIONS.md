@@ -228,6 +228,21 @@ Screenshots retaken after D2-D11 (audit/screenshots/after: 5 countries x 3 sizes
 
 Remaining "IHME" text on the coverage-not-deaths Dashboard: only the required service-split source line (D7). No "lives", "deaths", "mortality", "averted", "saved" or "funding gap" in any rendered state checked (default, set share, gradual, comparison, Custom; Kenya and Haiti).
 
+## GHED 2024 (7 Dec 2026, Nick's decision)
+- WHO GHED December 2026 update (`GHED_data_2026-12-01.xlsx`, data to 2024) replaces the December 2025 update. Government
+  health spending, health's share of government spending, GDP per person and the Money Spent on Health chart now use
+  2024 (all 71 model countries have 2024); growth rates and the fiscal regression run to 2024.
+- **Dollars stay constant 2023 US$.** GHED now publishes constant 2024 US$ (2024 exchange rates); `ghed_inputs.py`
+  converts with each country's 2023 ratio of current to constant-2024 US$ (exact: one factor per country for every
+  series). IMF revenue and GDP stay 2023 (`hm.BASE_YEAR`), so the fiscal panel shows 2024 health spending beside 2023
+  revenue; its health % of GDP is now GHED's own same-year ratio.
+- **Fiscal regression**: theta -0.19 (95% CI -0.42 to +0.05), 96 countries 2002-2024 (was -0.30, CI -0.51 to -0.09,
+  97 countries 2002-2023). Revisions to past years alone give -0.25; adding 2024 gives -0.19. Mexico drops out. The CI
+  now includes zero; the default (no replacement) and the wording "on average did not increase" still hold. Slides
+  that quote theta need -0.19.
+- Results with no government response are unchanged (snapshot diff); only fiscal capacity, the fiscal panel and runs
+  with a government response move. Disease-level GHED (donor shares) still uses the December 2025 extract.
+
 ## Checked and OK
 - **Independent recompute** (`audit/recompute.py`, no app imports, from SPEC sections 2-5 and the raw CSVs): matches the app on all 1,016 cells (8 countries from Malawi to Iraq x no cut / announced / announced + 25% replacement / severe x 8 services x people lost, coverage drop mean and 2030, money lost). Two first-run mismatches were in my script (scenario definition; Panama's fallback ART cost), not the app.
 - **Invariants** (`audit/test_invariants.py`, 701 checks, 71 countries x both sources): no cut = baseline; bigger cuts never lose less; replacement never raises losses; coverage within 0-100%; totals = sum of parts (base, gross, replaced, net, per disease, 5-year = sum of years); no NaN / inf.

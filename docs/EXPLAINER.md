@@ -193,20 +193,20 @@ find in a year.
 - **Gradual Budget Increase**: the government raises health's share of its total budget by a number of percentage
   points a year (Points per Year; Steady, Fast start, Slow start or Custom shapes), never past the Abuja target of
   15%; extra money = points / 100 x total government spending, where total government spending = government health
-  spending 2023 / health's share of government spending (both WHO Global Health Expenditure Database, 2023), held
-  at its 2023 level in constant 2023 dollars.
+  spending 2024 / health's share of government spending (both WHO Global Health Expenditure Database, 2024), held
+  at its 2024 level in constant 2023 dollars.
 
-**Why No Government Replacement is the default.** A two-way fixed-effects regression across 97 countries and 1,985
-country-years (2002 to 2023) relates the yearly change in domestic government health spending per person to falls in
+**Why No Government Replacement is the default.** A two-way fixed-effects regression across 96 countries and 2,075
+country-years (2002 to 2024) relates the yearly change in domestic government health spending per person to falls in
 external health spending per person this year and last year, controlling for the change in GDP per person (all WHO
 Global Health Expenditure Database, constant 2023 US$; `ghed_inputs.py`, `model_data/panel_ghed.csv`). The implied
-replacement rate is minus the sum of the two fall coefficients: -(0.140 + 0.161) = -0.30 per US$1, with a 95%
-confidence interval of -0.51 to -0.09 (clustered variance-covariance matrix of the two coefficients). On average,
-governments did not replace falling aid. (The earlier estimate on IHME data was -0.19, CI -0.36 to -0.02.)
+replacement rate is minus the sum of the two fall coefficients: -(0.114 + 0.072) = -0.19 per US$1, with a 95%
+confidence interval of -0.42 to +0.05 (clustered variance-covariance matrix of the two coefficients). On average,
+governments did not replace falling aid. (The estimate on the December 2025 GHED, to 2023, was -0.30, CI -0.51 to -0.09; on IHME data, -0.19, CI -0.36 to -0.02.)
 
-**Fiscal space, in words.** Government health spending in 2023 times how much faster than usual it could grow in a
-strong year, times a debt-stress factor. In symbols: capacity = GHES_2023 x max(0, g_strong - max(g_typical, 0)) x s,
-where g_typical is the country's median real growth in government health spending 2001 to 2023 (WHO GHED), g_strong its
+**Fiscal space, in words.** Government health spending in 2024 times how much faster than usual it could grow in a
+strong year, times a debt-stress factor. In symbols: capacity = GHES_2024 x max(0, g_strong - max(g_typical, 0)) x s,
+where g_typical is the country's median real growth in government health spending 2001 to 2024 (WHO GHED), g_strong its
 75th percentile (Strong year; or the 90th percentile under Best years in Advanced), and the debt-stress factor s =
 clip(1 - (interest as % of revenue - 10) / 40, 0.25, 1) (thresholds are an assumption): 1 when interest takes 10% of revenue or less, falling to
 0.25 at 40% or more. Interest as a share of revenue is IMF World Economic Outlook (October 2026) net interest, with the World Bank
@@ -495,9 +495,9 @@ the US money through the Global Fund (13.2); US money through Gavi (1.9), WHO (0
 (per Year): **US$277.7 million**, 57% of the baseline (The Numbers; Where the Money Is Lost chart, Aid Lost per Year).
 
 **Step 3, Government Response.** None (default). For reference, the Can Kenya Fill the Gap? panel shows fiscal space
-of US$17.1 million a year: government health spending US$2,111 million (WHO GHED 2023) x surge 1.62 points (75th
-percentile growth 10.7% minus median 9.1%) x debt-stress 0.50 (interest 30.0% of revenue, IMF WEO 2024); health is
-8.65% of government spending (WHO GHED, 2023); the break-even rise is 1.14 points of the budget a year.
+of US$19.0 million a year: government health spending US$2,269 million (WHO GHED 2024) x surge 1.67 points (75th
+percentile growth 10.5% minus median 8.8%) x debt-stress 0.50 (interest 30.0% of revenue, IMF WEO 2024); health is
+8.67% of government spending (WHO GHED, 2024); the break-even rise is 1.06 points of the budget a year.
 
 **Step 4, Money To People** (What Each Service Loses table). After splitting unspecified money (Kenya's Global Fund
 HIV shares: treatment 50%, prevention 29%, testing 9%, systems 1%, management 10%) and dropping systems money, the
@@ -558,7 +558,7 @@ methods compared for Kenya.
 | Dataset | Producer | Year used | Contents | Units | Step |
 |---|---|---|---|---|---|
 | Development Assistance for Health database, 1990-2026 | IHME | 2023 (dashboard; legacy test inputs: 2021-2023 average); 2025 preliminary for the IHME preset | Aid by source, channel, recipient and programme area | thousands of constant 2023 US$ (x 1,000) | 2a, 2b |
-| Global Health Expenditure Database (December 2025 update) | WHO | 2023; growth 2001-2023 | Government health spending, its growth, health share of government spending, GDP per person; health spending by source (Money Spent on Health); the fiscal-response regression | constant 2023 US$ | 2c |
+| Global Health Expenditure Database (December 2026 update) | WHO | 2024; growth 2001-2024 | Government health spending, its growth, health share of government spending, GDP per person; health spending by source (Money Spent on Health); the fiscal-response regression | constant 2023 US$ | 2c |
 | World Economic Outlook, October 2026 | IMF | latest actual year | Revenue, expenditure, balances (interest as share of revenue) | % of GDP | 2c |
 | World Development Indicators | World Bank | latest year | Health share of government spending; TB detection; HIV incidence; population; births | % and counts | 2c, 2e |
 | Global Health Observatory | WHO / UNAIDS | 2025 (HIV); 2024 (malaria) | People living with HIV, ART and PMTCT coverage; malaria deaths, cases, incidence | counts, % | 2e, 2f |
