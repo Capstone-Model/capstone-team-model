@@ -2016,6 +2016,16 @@ def run_all(scenario, fiscal, inputs, ptab, n_draws=80, countries=None, mortalit
         for b in BUCKETS:
             rec[f"people_lost_{b}"] = float(ppl.get(b, 0.0))
         rec["people_lost"] = float(ppl.sum())
+        # each service line: people in need, coverage now, coverage drop in 2030 (points, as on the Dashboard's
+        # service cards) and deaths 2026-2030, for the All Countries summaries
+        for lr in ln.itertuples():
+            if lr.line not in ALL_DIRECT:
+                continue
+            rec[f"base_{lr.line}"] = lr.base_usd
+            rec[f"need_{lr.line}"] = lr.need
+            rec[f"cov0_{lr.line}"] = lr.cov0
+            rec[f"cov_drop_{lr.line}"] = getattr(lr, f"cov_drop_pp_{YEAR0 + 4}", np.nan)
+            rec[f"deaths_5y_{lr.line}"] = lr.deaths_5y
         recs.append(rec)
     out = pd.DataFrame(recs)
     # draw-by-draw totals over all countries: the All Countries range is their 2.5th-97.5th percentile (IMP-10)
