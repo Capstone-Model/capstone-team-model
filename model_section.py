@@ -1196,7 +1196,7 @@ def _hero_cards_html(iso3: str, res: dict, ctl: dict) -> str:
         ("Aid Lost", money(T["net"]), "a year", f"HIV, TB, malaria & vaccines, {span} avg", aid_tip),
         ("People Losing a Service", num(ppl), "a year",
          f"incl. {num(parts[0][0])} {parts[0][1].rstrip('*')}" if parts else "", ppl_tip),
-        ("Extra Deaths", num(rows["deaths_5y"].sum()), "",
+        ("Extra Deaths", f"{max(round(rows['deaths_5y'].sum()), 0):,}", "",   # the exact count, not 40K
          f"{span} (range {rng(T['deaths_5y_lo'], T['deaths_5y_hi'])})", death_tip),
     ]
     cells = "".join(                         # the detail stays in each card's hover text, with no ? icon
