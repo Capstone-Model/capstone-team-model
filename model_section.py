@@ -1768,7 +1768,9 @@ def _service_table_html(rows: pd.DataFrame, country_name: str = "", T: dict | No
         service = (f"<td class='svc' style='border-left:3px solid {col}'><span class='dot' style='background:{col}'>"
                    f"</span><b>{e(r.name)}</b><br>{grey(e(r.detail))}</td>")
         if r.cov_ok:
-            src = f"<br>{grey(e('(' + r.cov_source + ')'))}" if r.cov_source else ""
+            # the source tag only flags weaker data (survey year, assumed); MAP estimates, the usual case, are untagged
+            src = (f"<br>{grey(e('(' + r.cov_source + ')'))}"
+                   if r.cov_source and not r.cov_source.startswith("MAP") else "")
             cov = f"{cov_pair(r.cov0, r.after)}{src}<br><span class='drop'>{_pts(r.drop)}</span>"
         elif r.line == "hiv_prev":
             cov = "<span class='nm'>No Single<br>Target Group</span>"
@@ -2165,9 +2167,9 @@ def _fiscal_panel(res: dict, country_name: str, imf: dict, fiscal_t=scn.DEFAULT_
          "Domestic general government health expenditure (GGHE-D), WHO Global Health Expenditure Database",
          f"{ghes_pct_gdp:.1f}% of GDP" if not pd.isna(ghes_pct_gdp) else ""),
         ("Aid Lost as % of Government Health Spending", pct_smart(G / F["ghes"]) if F["ghes"] else "n/a",
-         f"{what} lost per year (gross, average 2026-2030) ÷ government health spending, {hm.GHES_YEAR}", aid_note),
+         f"{what} lost per year (gross, average 2026-2030) ÷ government health spending, {hm.GHES_YEAR}. {aid_note}."),
         ("Aid Lost as % of Government Revenue", pct_smart(G / rev) if rev and not pd.isna(rev) else "n/a",
-         f"{what} lost per year (gross, average 2026-2030) ÷ government revenue, 2023 (IMF World Economic Outlook, as in Revenue and Spending)", aid_note),
+         f"{what} lost per year (gross, average 2026-2030) ÷ government revenue, 2023 (IMF World Economic Outlook, as in Revenue and Spending). {aid_note}."),
         health_share_pill(F),
     ], large=True), unsafe_allow_html=True)
     # the gap, what the government fills and what is left are shown in the chart below (no second pill row)
