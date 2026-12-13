@@ -35,7 +35,7 @@ SPEND_DIR = ROOT / "ghed_spending"        # total spending by source, WHO GHED, 
 OECD_AID_FILE = ROOT / "model_data" / "sources" / "oecd" / "aid_history.csv"   # OECD aid by funder, 2019/2022/2023
 YEAR_MIN = 2015                          # aid charts start here and end with the last year of recipient data (2023)
 SPEND_YEAR_MIN, SPEND_YEAR_MAX = 2015, 2024   # GHED's latest complete year is 2024
-DEFAULT_COUNTRY = "Kenya"
+DEFAULT_COUNTRY = "Uganda"
 NGO_SHADE = 0.45                         # NGO/foundation channels: the funder's color at this opacity
 # funders shown individually (fixed colors in theme.FUNDER_COLORS); everything else is "All Other Sources"
 
@@ -488,14 +488,28 @@ def _budget_section():
                 hl = it[it["group"] == "Health"]
                 add_h = (extra["full_usd"] / extra["gdp_usd"] * 100
                          if extra is not None and extra["full_usd"] > 0 and extra["gdp_usd"] else 0.0)
+                # one health figure and nothing added: a single "Health" box, so its amount and share show like the
+                # other boxes (a parent with one child only shows its label in the header strip)
+                h_leaf = len(hl) == 1 and not add_h
                 if len(hl) or add_h:
                     health_pct = float(hl["v"].sum())
-                    node("spd:Health", "Health", "spd", health_pct + add_h, th.ROSE, side_total=spd_side)
+                if (len(hl) or add_h) and not h_leaf:   # split box: the header carries the amount and share
+                    h_tot = health_pct + add_h
+                    h_lbl = " - ".join(x for x in (_amt(h_tot), f"{100 * h_tot / spd_side:.0f}%" if spd_side else "") if x)
+                    node("spd:Health", f"Health: {h_lbl}", "spd", h_tot, th.ROSE, side_total=spd_side)
+                if h_leaf:                              # first, where the Health group would be
+                    _l = hl.iloc[0]["label"]
+                    node("spd:Health", "Health", "spd", float(hl.iloc[0]["v"]), HEALTH_REDS.get(_l, th.ROSE),
+                         f"government health spending, WHO Global Health Expenditure Database, {int(_gh['year'])} (% of "
+                         f"that year's GDP); the other functions are scaled down to keep the IMF total"
+                         if _l == ghed_lbl else "", spd_side)
                 if add_h:
                     node("spd:Health:added", "Added health spending", "spd:Health", add_h, th.GRAPE,
                          "Health budget at the slider settings, by 2030", spd_side)
                 for _, r in it.iterrows():
                     lab, is_h = r["label"], r["group"] == "Health"
+                    if is_h and h_leaf:
+                        continue
                     node(f"spd:{lab}", lab, "spd:Health" if is_h else "spd", r["v"],
                          th.OTHER if r["group"] == "Unclassified" else (HEALTH_REDS.get(lab, th.ROSE) if is_h else OTHER_FUNCS.get(lab, th.OTHER)),
                          "not reported by the IMF for this country-year" if r["group"] == "Unclassified" else
