@@ -2400,27 +2400,41 @@ def cross_country(sk, ctl, iso3, names) -> pd.DataFrame:
             name=lambda d: d["iso3"].map(lambda c: names.get(c, c)))
         A = A[A["gross_loss_usd"] > 0].copy()
     tot = A[["gross_loss_usd", "net_loss_usd", "people_lost"] + [f"people_lost_{b}" for b in hm.BUCKETS]].sum()
+    d_lo, d_hi = hm.total_range(A, "deaths_5y")
+    a_lo, a_hi = hm.total_range(A, "deaths_after_2030")
+    n_lbl = f"MOU Countries With Funding Data ({len(A)})" if is_mou else f"{len(A)} of {len(names)} Countries"
     st.markdown(th.pills_html([
-        (f"Aid Lost per Year, MOU Countries With Funding Data ({len(A)})" if is_mou
-         else f"Aid Lost per Year, {len(A)} of {len(names)} Countries", money(tot["gross_loss_usd"]),
+        (f"Extra Deaths, {FIRST_YEAR}-{scn.YEARS[-1]}", num(A["deaths_5y"].sum()),
+         f"Extra deaths over {FIRST_YEAR}-{scn.YEARS[-1]} from HIV, TB, malaria and vaccine aid lost, added up over "
+         f"{n_lbl.lower()}. {RANGE_TIP}", f"{RANGE_LABEL} {rng(d_lo, d_hi)}" if d_lo == d_lo else ""),
+        (f"Further Deaths, {scn.YEARS[-1] + 1}-{scn.YEARS[-1] + 5}", num(A["deaths_after_2030"].sum()),
+         f"Deaths in {scn.YEARS[-1] + 1}-{scn.YEARS[-1] + 5} caused by {FIRST_YEAR}-{scn.YEARS[-1]} losses (people "
+         "still off ART, new HIV infections, TB transmission, missed vaccine cohorts). Assumption-driven, so reported "
+         "separately.", f"{RANGE_LABEL} {rng(a_lo, a_hi)}" if a_lo == a_lo else ""),
+        (f"Aid Lost per Year, {n_lbl}", money(tot["gross_loss_usd"]),
          "HIV, TB, malaria and vaccine aid removed by the scenario. " + scope_note(),
          f"Net Aid Lost {money(tot['net_loss_usd'])}"),
         ("People Losing a Service per Year", num(tot["people_lost"]),
          "People-equivalents: the services the lost money would have paid for (aid lost ÷ cost per person, capped at "
          "the people donors fund). HIV prevention, counted in infections averted, is left out. Totals add up each "
-         "country's central estimate.", ""),
-        ("HIV and TB Treatment Lost per Year", num(tot["people_lost_HIV"] + tot["people_lost_TB"]),
-         "People-equivalents on HIV treatment, PMTCT and TB treatment.", ""),
-        ("Children Missing Vaccines per Year", num(tot["people_lost_Immunization"]),
-         "Children whose routine immunization the lost money would have paid for.", ""),
+         "country's central estimate.",
+         f"incl. {num(tot['people_lost_Immunization'])} children missing vaccines"),
     ], large=True), unsafe_allow_html=True)
+    _key_findings(A)
+    _deaths_by_disease_region(A)
     A["people_per_100k"] = A["people_lost"] / A["pop"] * 1e5
     A["loss_pct_ghes_pct"] = A["loss_pct_ghes"] * 100
 
-    _, tcol = st.columns([5, 1])
+    A["deaths_per_100k"] = A["deaths_5y"] / A["pop"] * 1e5
+    th.section_header("public", "Where People Are Affected",
+                      help="Map: each country's extra deaths (or people losing a service) relative to its population. "
+                           "Scatter: how large the aid loss is against the government's own health budget.")
+    mcol, _, tcol = st.columns([2.2, 2.6, 1])
+    metric = mcol.segmented_control("Map shows", ["Extra deaths", "People losing a service"], default="Extra deaths",
+                                    key="m_map_metric", label_visibility="collapsed") or "Extra deaths"
     world = tcol.toggle("World", value=False, key="m_map_world", help="Show the whole world instead of Africa and Asia")
     groups = scn.mou_groups(_inputs()["ci"], list(names)) if is_mou else None
-    chart(_world_map(A, iso3, world, groups, names), source=src_model())
+    chart(_world_map(A, iso3, world, groups, names, deaths=metric == "Extra deaths"), source=src_model())
 
     c1, c2 = st.columns([1.15, 1])
     with c1:
@@ -2496,25 +2510,292 @@ def cross_country(sk, ctl, iso3, names) -> pd.DataFrame:
             if (A["iso3"] == iso3).any() else None
         chart(fig, source=src_model(),
               note=None if rank is None or rank <= 15 else f"{sel} ranks {rank} of {len(A)}.")
+    _coverage_across(A)
+    _country_table(A, iso3)
     return A
 
 
-def _world_map(A: pd.DataFrame, iso3: str, world: bool = False, groups: dict | None = None, names: dict | None = None):
+WHO_REGIONS = {"AFR": "Africa", "AMR": "Americas", "EMR": "Eastern Mediterranean", "EUR": "Europe",
+               "SEA": "South-East Asia", "WPR": "Western Pacific"}
+INCOME_LABELS = {"low_income": "Low income", "lower_middle_income": "Lower-middle income",
+                 "upper_middle_income": "Upper-middle income", "high_income": "High income"}
+DISEASE_NAMES = {"HIV": "HIV", "TB": "TB", "Malaria": "Malaria", "Immunization": "Vaccines"}
+AID_NAMES = {"HIV": "HIV", "TB": "TB", "Malaria": "malaria", "Immunization": "vaccine"}
+# the service lines summarised across countries, in the Dashboard's order, with short names
+XC_LINES = {"hiv_art": "HIV treatment", "hiv_pmtct": "Mother-to-child HIV", "tb_ds": "TB treatment", "tb_dr": "Drug-resistant TB",
+            "mal_itn": "Bednets", "mal_irs": "Indoor spraying", "mal_cm": "Malaria treatment",
+            "imm": "Vaccination"}
+
+
+def _cname(n: str) -> str:
+    """Short country names for sentences and tight tables."""
+    return {"Democratic Republic of the Congo": "DR Congo", "Central African Republic": "CAR",
+            "Lao People's Democratic Republic": "Laos"}.get(n, n)
+
+
+def _drop(v: float) -> str:
+    """A coverage drop in points as a negative number, without '-0.0'."""
+    return "0.0" if v < 0.05 else f"−{v:.1f}"
+
+
+def _pct(x: float) -> str:
+    return f"{x:.0f}%" if x >= 1 or x == 0 else "<1%"
+
+
+def _with_groups(A: pd.DataFrame) -> pd.DataFrame:
+    ci = _inputs()["ci"]
+    return A.assign(region=A["iso3"].map(ci["who_region"]).map(WHO_REGIONS).fillna("Other"),
+                    income=A["iso3"].map(ci["income_group"]).map(INCOME_LABELS).fillna("Not classified"))
+
+
+def _deaths_per_m(A: pd.DataFrame, b: str | None = None) -> float:
+    """Extra deaths over 2026-2030 per US$1M of aid lost over the same five years (after replacement)."""
+    d = A[f"deaths_5y_{b}"].sum() if b else A["deaths_5y"].sum()
+    m = (A[f"net_loss_{b}"].sum() if b else A["net_loss_usd"].sum()) * len(scn.YEARS) / 1e6
+    return d / m if m > 0 else np.nan
+
+
+def _key_findings(A: pd.DataFrame):
+    """Five plain-language findings computed from the current all-country results."""
+    G = _with_groups(A)
+    T = G["deaths_5y"].sum()
+    if T <= 0:
+        return
+    pop = G["pop"].sum()
+    reg = G.groupby("region")["deaths_5y"].sum().sort_values(ascending=False)
+    inc = G.groupby("income")[["deaths_5y", "pop"]].sum()
+    top = G.sort_values("deaths_5y", ascending=False)
+    k = min(10, len(top))
+    dis = {b: G[f"deaths_5y_{b}"].sum() for b in hm.BUCKETS}
+    big = max(dis, key=dis.get)
+    per_m = {b: _deaths_per_m(G, b) for b in hm.BUCKETS if G[f"net_loss_{b}"].sum() > 0}
+    hi_m, lo_m = max(per_m, key=per_m.get), min(per_m, key=per_m.get)
+    items = [
+        f"<b>{num(T)} extra deaths</b> in {FIRST_YEAR}-{scn.YEARS[-1]} across {len(G)} countries, about "
+        f"<b>{num(T / len(scn.YEARS))} a year</b>, and {num(G['deaths_after_2030'].sum())} more in "
+        f"{scn.YEARS[-1] + 1}-{scn.YEARS[-1] + 5} from losses already made.",
+        f"<b>{_pct(100 * reg.iloc[0] / T)} of the deaths are in {reg.index[0]}</b>"
+        + (f", home to {_pct(100 * G.loc[G['region'] == reg.index[0], 'pop'].sum() / pop)} of these countries' "
+           f"people." if pop > 0 else ".")
+        + (f" Low-income countries carry {_pct(100 * inc.loc['Low income', 'deaths_5y'] / T)} of the deaths with "
+           f"{_pct(100 * inc.loc['Low income', 'pop'] / pop)} of the population." if "Low income" in inc.index and pop > 0
+           else ""),
+        f"<b>The {k} hardest-hit countries account for {_pct(100 * top['deaths_5y'].head(k).sum() / T)}</b> of the "
+        f"deaths, led by {', '.join(_cname(x) for x in top['name'].head(4))} and "
+        f"{_cname(top['name'].iloc[4]) if k > 4 else ''}.",
+        f"<b>{DISEASE_NAMES[big]} causes the most deaths ({_pct(100 * dis[big] / T)})</b>, but each US$1M of "
+        f"{AID_NAMES[hi_m]} aid lost costs about <b>{per_m[hi_m]:,.0f} lives</b>, against {per_m[lo_m]:,.0f} for "
+        f"{AID_NAMES[lo_m]} aid.",
+    ]
+    if "cov_drop_hiv_art" in G:
+        c = G.loc[G.get("base_hiv_art", G["need_hiv_art"]) > 0, "cov_drop_hiv_art"].dropna()
+        if len(c):
+            items.append(f"<b>HIV treatment coverage falls by a median of {c.median():.0f} points</b> by "
+                         f"{scn.YEARS[-1]}; in {int((c >= 20).sum())} of {len(c)} countries by 20 points or more.")
+    exp = (G["loss_pct_ghes"] * 100).dropna()
+    if len(exp):
+        items.append(f"<b>In {int((exp > 10).sum())} countries the aid lost each year equals more than 10% of the "
+                     f"government's own health budget</b> (median country {exp.median():.1f}%), so replacing it "
+                     "would take a large rise in health spending.")
+    st.markdown("<div class='ed-findings'><div class='ed-findings-t'>Key Findings</div><ul>"
+                + "".join(f"<li>{x}</li>" for x in items) + "</ul></div>"
+                "<style>.ed-findings{border-left:4px solid " + th.BRAND + ";background:" + th.blend(th.BRAND, 0.06)
+                + ";padding:10px 18px 4px 16px;margin:6px 0 14px 0;border-radius:4px}"
+                ".ed-findings-t{font-weight:700;color:" + th.BRAND + ";margin-bottom:2px}"
+                ".ed-findings li{margin-bottom:4px}</style>".replace("$", "&#36;"), unsafe_allow_html=True)
+
+
+def _deaths_by_disease_region(A: pd.DataFrame):
+    """Extra deaths by disease (with deaths per US$1M lost), by WHO region (stacked by disease), and the 15 countries
+    with the most extra deaths."""
+    G = _with_groups(A)
+    th.section_header("skull", "Where the Deaths Are",
+                      help=f"Extra deaths {FIRST_YEAR}-{scn.YEARS[-1]}, central estimate, by disease, region and "
+                           "country. Ranges are shown for the all-country totals only.")
+    c1, c2 = st.columns(2)
+    with c1:
+        bs = list(hm.BUCKETS)[::-1]
+        vals = [G[f"deaths_5y_{b}"].sum() for b in bs]
+        T = sum(vals) or 1
+        fig = go.Figure(go.Bar(y=[DISEASE_NAMES[b] for b in bs], x=vals, orientation="h",
+                               marker=dict(color=[BUCKET_COLORS[b] for b in bs]),
+                               text=[f"  {num(v)} ({_pct(100 * v / T)}) · {_deaths_per_m(G, b):,.0f} per US$1M lost"
+                                     for b, v in zip(bs, vals)],
+                               textposition="outside", cliponaxis=False,
+                               hovertemplate="%{y}: %{x:,.0f} extra deaths<extra></extra>"))
+        _layout(fig, h=330, title=_title(th.title_sub("Extra Deaths by Disease",
+                                                      f"{FIRST_YEAR}-{scn.YEARS[-1]}, all countries")),
+                showlegend=False, xaxis=dict(range=[0, max(vals) * 1.9], showticklabels=False),
+                margin=dict(l=10, r=10, t=60, b=10))
+        chart(fig, source=src_model(), note="Per US$1M lost: extra deaths for each US$1M of that disease's aid lost "
+                                            f"over {FIRST_YEAR}-{scn.YEARS[-1]}, after any government replacement.")
+    with c2:
+        R = G.groupby("region")[[f"deaths_5y_{b}" for b in hm.BUCKETS] + ["deaths_5y"]].sum()
+        R = R[R["deaths_5y"] > 0].sort_values("deaths_5y")
+        fig = go.Figure()
+        for b in hm.BUCKETS:
+            fig.add_trace(go.Bar(y=R.index, x=R[f"deaths_5y_{b}"], name=DISEASE_NAMES[b], orientation="h",
+                                 marker=dict(color=BUCKET_COLORS[b]),
+                                 hovertemplate=f"%{{y}} · {DISEASE_NAMES[b]}: %{{x:,.0f}}<extra></extra>"))
+        T = R["deaths_5y"].sum() or 1
+        fig.add_trace(go.Scatter(y=R.index, x=R["deaths_5y"], mode="text", showlegend=False, hoverinfo="skip",
+                                 text=[f"  {num(v)} ({_pct(100 * v / T)})" for v in R["deaths_5y"]],
+                                 textposition="middle right", cliponaxis=False, textfont=dict(color=INK, size=12)))
+        fig.update_layout(barmode="stack")
+        key = th.color_key([(DISEASE_NAMES[b], BUCKET_COLORS[b]) for b in hm.BUCKETS])
+        _layout(fig, h=330, showlegend=False,
+                title=dict(text=f"Extra Deaths by WHO Region<br><span style='font-size:12px'>{key}</span>", x=0,
+                           xanchor="left"),
+                xaxis=dict(range=[0, float(R["deaths_5y"].max()) * 1.35], showticklabels=False),
+                margin=dict(l=10, r=10, t=70, b=10))
+        chart(fig, source=src_model())
+    top = G.sort_values("deaths_5y", ascending=False).head(15).iloc[::-1]
+    T = G["deaths_5y"].sum() or 1
+    fig = go.Figure()
+    for b in hm.BUCKETS:
+        fig.add_trace(go.Bar(y=top["name"], x=top[f"deaths_5y_{b}"], name=DISEASE_NAMES[b], orientation="h",
+                             marker=dict(color=BUCKET_COLORS[b]),
+                             hovertemplate=f"%{{y}} · {DISEASE_NAMES[b]}: %{{x:,.0f}}<extra></extra>"))
+    fig.add_trace(go.Scatter(y=top["name"], x=top["deaths_5y"], mode="text", showlegend=False, hoverinfo="skip",
+                             text=[f"  {num(v)} · {v / p * 1e5:,.0f} per 100,000" for v, p in zip(top["deaths_5y"], top["pop"])],
+                             textposition="middle right", cliponaxis=False, textfont=dict(color=INK, size=12)))
+    fig.update_layout(barmode="stack")
+    key = th.color_key([(DISEASE_NAMES[b], BUCKET_COLORS[b]) for b in hm.BUCKETS])
+    share = 100 * top["deaths_5y"].sum() / T
+    _layout(fig, h=520, showlegend=False,
+            title=dict(text=f"The 15 Countries With the Most Extra Deaths, {FIRST_YEAR}-{scn.YEARS[-1]} "
+                            f"({_pct(share)} of the Total)<br><span style='font-size:12px'>{key}</span>",
+                       x=0, xanchor="left"),
+            xaxis=dict(range=[0, float(top["deaths_5y"].max()) * 1.4], showticklabels=False),
+            margin=dict(l=10, r=10, t=70, b=10))
+    chart(fig, source=src_model(), note="Labels: extra deaths over five years, and per 100,000 people.")
+
+
+def _coverage_across(A: pd.DataFrame):
+    """For each service: the coverage drop by 2030 across the countries where donors pay for it (median, middle half
+    and the largest), with the extra deaths it causes."""
+    if "cov_drop_hiv_art" not in A:
+        return
+    G = _with_groups(A)
+    rows = []
+    for l, lbl in XC_LINES.items():
+        if f"cov_drop_{l}" not in G:
+            continue
+        has = G[f"base_{l}"] > 0 if f"base_{l}" in G else G[f"need_{l}"] > 0
+        d = G.loc[has & (G[f"need_{l}"] > 0), ["name", f"cov_drop_{l}", f"need_{l}", f"deaths_5y_{l}"]].dropna(
+            subset=[f"cov_drop_{l}"])
+        if d.empty:
+            continue
+        c = d[f"cov_drop_{l}"]
+        mx = d.loc[c.idxmax()]
+        rows.append({"line": l, "Service": lbl, "n": len(d), "median": c.median(), "q1": c.quantile(0.25),
+                     "q3": c.quantile(0.75), "max": c.max(), "max_name": mx["name"],
+                     "wavg": np.average(c, weights=d[f"need_{l}"]), "deaths": d[f"deaths_5y_{l}"].sum(),
+                     "n20": int((c >= 20).sum())})
+    if not rows:
+        return
+    C = pd.DataFrame(rows)
+    th.section_header("trending_down", f"How Much Coverage Falls by {scn.YEARS[-1]}",
+                      help="Coverage drop = people losing the service ÷ people in need, in percentage points, in "
+                           f"{scn.YEARS[-1]} (as on each country's service cards). Each service counts only the "
+                           "countries where donors pay for it.")
+    D = C.iloc[::-1]
+    col = {l: BUCKET_COLORS[hm.LINE_BUCKET[l]] for l in C["line"]}
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=D["max"], y=D["Service"], mode="markers", name="Largest drop",
+                             marker=dict(symbol="line-ns-open", size=14, color=MUTED, line=dict(width=2)),
+                             customdata=D["max_name"],
+                             hovertemplate="%{y}: largest drop %{x:.1f} points (%{customdata})<extra></extra>"))
+    for r in D.itertuples():
+        fig.add_shape(type="line", x0=r.q1, x1=r.q3, y0=r.Service, y1=r.Service,
+                      line=dict(color=th.blend(col[r.line], 0.45), width=12), layer="below")
+        fig.add_shape(type="line", x0=r.q3, x1=r.max, y0=r.Service, y1=r.Service,
+                      line=dict(color=GRID, width=1.5, dash="dot"), layer="below")
+    fig.add_trace(go.Scatter(x=D["median"], y=D["Service"], mode="markers+text", name="Median",
+                             marker=dict(size=13, color=[col[l] for l in D["line"]], line=dict(color=th.SURFACE, width=2)),
+                             text=[_drop(v) for v in D["median"]], textposition="top center",
+                             textfont=dict(size=11, color=INK),
+                             customdata=np.c_[D["q1"], D["q3"], D["n"]],
+                             hovertemplate="%{y}: median drop %{x:.1f} points<br>middle half of countries "
+                                           "%{customdata[0]:.1f} to %{customdata[1]:.1f}<br>%{customdata[2]} countries"
+                                           "<extra></extra>"))
+    _layout(fig, h=420, showlegend=False,
+            title=_title(th.title_sub("Coverage Drop by Service, Across Countries",
+                                      "Dot = median country; bar = middle half of countries; tick = largest drop")),
+            xaxis=dict(title="coverage drop (percentage points)", range=[-3, float(C["max"].max()) * 1.05],
+                       zeroline=True),
+            margin=dict(l=10, r=10, t=60, b=10))
+    chart(fig, source=src_model())
+    T = pd.DataFrame({
+        "Service": C["Service"],
+        "Countries": C["n"],
+        "Median": C["median"].map(_drop),
+        "Middle Half": [f"{_drop(a)} to {_drop(b)}" for a, b in zip(C["q1"], C["q3"])],
+        "Largest": [f"−{v:.0f} ({_cname(n)})" for v, n in zip(C["max"], C["max_name"])],
+        "Deaths": C["deaths"].map(num),
+    })
+    st.dataframe(T, hide_index=True, **WIDE, height=36 * (len(T) + 1) + 4, column_config={
+        "Service": st.column_config.TextColumn("Service"),
+        "Countries": st.column_config.NumberColumn("Countries With Donor Aid"),
+        "Median": st.column_config.TextColumn("Median Drop (pts)"),
+        "Middle Half": st.column_config.TextColumn("Middle Half of Countries"),
+        "Largest": st.column_config.TextColumn("Largest Drop"),
+        "Deaths": st.column_config.TextColumn(f"Extra Deaths {FIRST_YEAR}-{str(scn.YEARS[-1])[2:]}")})
+    st.markdown(th.source_html(None, "Drops in percentage points of the people in need, by "
+                                     f"{scn.YEARS[-1]}. Middle half = 25th to 75th percentile across countries. "
+                                     "Deaths = extra deaths over "
+                                     f"{FIRST_YEAR}-{scn.YEARS[-1]}, all countries."), unsafe_allow_html=True)
+
+
+def _country_table(A: pd.DataFrame, iso3: str):
+    """Every country's results in one sortable table, with a CSV download."""
+    G = _with_groups(A)
+    th.section_header("table_view", "Every Country",
+                      help="Click a column header to sort. Central estimates; the range is across parameter values.")
+    T = pd.DataFrame({
+        "Country": G["name"], "WHO Region": G["region"], "Income": G["income"],
+        f"Extra Deaths {FIRST_YEAR}-{str(scn.YEARS[-1])[2:]}": G["deaths_5y"].round(0),
+        "Range Low": G["deaths_5y_lo"].round(0), "Range High": G["deaths_5y_hi"].round(0),
+        "Deaths per 100,000": (G["deaths_5y"] / G["pop"] * 1e5).round(1),
+        **{f"{DISEASE_NAMES[b]} Deaths": G[f"deaths_5y_{b}"].round(0) for b in hm.BUCKETS},
+        "Aid Lost per Year (US$M)": (G["gross_loss_usd"] / 1e6).round(1),
+        "Aid Lost, % of Govt Health Spending": (G["loss_pct_ghes"] * 100).round(1),
+        "People Losing a Service per Year": G["people_lost"].round(0),
+        **({f"ART Coverage Drop {scn.YEARS[-1]} (pts)": G["cov_drop_hiv_art"].round(1)} if "cov_drop_hiv_art" in G else {}),
+    }).sort_values(f"Extra Deaths {FIRST_YEAR}-{str(scn.YEARS[-1])[2:]}", ascending=False)
+    fm = st.column_config.NumberColumn
+    st.dataframe(T, hide_index=True, height=420, **WIDE, column_config={
+        "Country": st.column_config.TextColumn("Country", width="medium", pinned=True),
+        **{c: fm(c, format="localized") for c in T.columns if ("Deaths" in c and "100,000" not in c)
+           or c.startswith("Range") or c.startswith("People")}})
+    st.download_button("Download the Table (CSV)", T.to_csv(index=False).encode(), "all_countries_results.csv",
+                       "text/csv", key="ac_csv")
+
+
+def _world_map(A: pd.DataFrame, iso3: str, world: bool = False, groups: dict | None = None, names: dict | None = None,
+               deaths: bool = False):
     """People losing a service per 100,000 by country. With MOU groups (America First MOUs), countries outside the
     modelled group are drawn in grey: signed without funding data (light) and no MOU (lighter)."""
-    zmax = float(A["people_per_100k"].quantile(0.95))
+    zcol = "deaths_per_100k" if deaths else "people_per_100k"
+    if zcol not in A:
+        A = A.assign(deaths_per_100k=A["deaths_5y"] / A["pop"] * 1e5)
+    zmax = float(A[zcol].quantile(0.95))
     pct = A["loss_pct_ghes_pct"].map(lambda v: "n/a" if pd.isna(v) else f"{v:,.0f}%")
+    bar = (f"Extra Deaths per 100,000, {FIRST_YEAR}-{scn.YEARS[-1]}" if deaths
+           else "People Losing a Service per 100,000 (per Year)")
     fig = go.Figure(go.Choropleth(
-        locations=A["iso3"], z=A["people_per_100k"], locationmode="ISO-3", zmin=0, zmax=zmax,
+        locations=A["iso3"], z=A[zcol], locationmode="ISO-3", zmin=0, zmax=zmax,
         colorscale=[[i / (len(th.MAP_RAMP) - 1), c] for i, c in enumerate(th.MAP_RAMP)],
         marker_line_color=th.SURFACE, marker_line_width=0.5,
-        colorbar=dict(orientation="h", title=dict(text="People Losing a Service per 100,000 (per Year)", side="top",
-                                                  font=dict(size=12, color=MUTED)),
+        colorbar=dict(orientation="h", title=dict(text=bar, side="top", font=dict(size=12, color=MUTED)),
                       thickness=10, len=0.45, x=0.5, xanchor="center", y=0, yanchor="top", ypad=0,
                       tickfont=dict(size=11, color=MUTED), outlinewidth=0),
-        customdata=np.c_[A["name"], A["gross_loss_usd"].map(money), A["people_lost"].map(num), pct],
-        hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[2]} people losing a service a year "
-                      "(%{z:,.0f} per 100,000)<br>aid lost: %{customdata[1]} a year<br>"
+        customdata=np.c_[A["name"], A["gross_loss_usd"].map(money), A["people_lost"].map(num), pct,
+                         A["deaths_5y"].map(num), A["deaths_per_100k"].map(lambda v: f"{v:,.0f}"),
+                         A["people_per_100k"].map(lambda v: f"{v:,.0f}")],
+        hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[4]} extra deaths over five years "
+                      "(%{customdata[5]} per 100,000)<br>%{customdata[2]} people losing a service a year "
+                      "(%{customdata[6]} per 100,000)<br>aid lost: %{customdata[1]} a year<br>"
                       "= %{customdata[3]} of government health spending<extra></extra>"))
     if groups:
         for g, col, txt in ((scn.MOU_GROUP_B, th.blend(th.MUTED, 0.45), "MOU signed; no funding data"),
@@ -2533,7 +2814,9 @@ def _world_map(A: pd.DataFrame, iso3: str, world: bool = False, groups: dict | N
     fig.update_geos(projection_type="natural earth", showframe=False, showcoastlines=False, showcountries=True,
                     countrycolor=th.SURFACE, countrywidth=0.5, showland=True, landcolor=th.RULE,
                     bgcolor=th.SURFACE, **(dict(lataxis_range=[-45, 75]) if world else MAP_FOCUS))
-    _layout(fig, h=470, title=_title(th.title_sub("People Losing a Service per 100,000", "Each year")), margin=dict(l=0, r=0, t=40, b=50))
+    _layout(fig, h=470, title=_title(th.title_sub("Extra Deaths per 100,000", f"{FIRST_YEAR}-{scn.YEARS[-1]}") if deaths
+                                     else th.title_sub("People Losing a Service per 100,000", "Each year")),
+            margin=dict(l=0, r=0, t=40, b=50))
     return fig
 
 

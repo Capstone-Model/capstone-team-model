@@ -32,4 +32,4 @@ opts = ctx["opts"] if ctx.get("preset") == preset and ctx.get("opts") else scn.d
 ptab = pd.read_json(io.StringIO(ptab_json), orient="split")
 sk = scn.scenario_key(scn.build_scenario(preset, opts, I["ci"]))
 ctl = {"preset": preset, "opts": opts, "ptab": ptab, "ptab_json": ptab_json, "fiscal_t": fiscal_t, "trend": trend}
-ms.cross_country(sk, ctl, st.session_state.get("sel_iso3", "KEN"), ALLOWED_COUNTRIES)
+ms.cross_country(sk, ctl, st.session_state.get("sel_iso3", "UGA"), ALLOWED_COUNTRIES)
