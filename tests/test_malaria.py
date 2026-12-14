@@ -140,7 +140,8 @@ def test_service_table_shows_source_and_year(ihme_split):
     r = hm.run_country("KEN", scn.build_scenario("Full US exit", {}, CI), NONE, I, P, n_draws=0)
     rows = ms._service_rows(r["lines"][(r["lines"]["base_usd"] > 0) | (r["lines"]["net_loss_usd"] != 0)])
     html = ms._service_table_html(rows, "Kenya", r["totals"])
-    assert html.count("(MAP 2025)") == 3                       # bednets, spraying, treatment
+    assert "(MAP" not in html                                  # MAP estimates (the usual case) are untagged
+    assert set(rows.loc[rows["line"].isin(["mal_itn", "mal_irs", "mal_cm"]), "cov_source"]) == {"MAP 2025"}
     assert {"mal_itn", "mal_irs"} <= set(rows["line"])         # no longer merged
 
 

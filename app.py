@@ -3,9 +3,6 @@ Health financing dashboard: navigation only. Run:  streamlit run app.py
 
 The pages live in views/ (not pages/, which Streamlit would auto-load and bypass this navigation) (Dashboard, All Countries, Reallocation, Methods; views/3_Validation.py is kept but not in the navigation); theme.py holds the look.
 """
-import base64
-from pathlib import Path
-
 import streamlit as st
 
 import health_model as hm
@@ -36,23 +33,6 @@ if not SHOW_SOURCE_TOGGLE or st.session_state.get("data_source") not in hm.SOURC
     st.session_state["data_source"] = hm.DEFAULT_SOURCE
 st.session_state["data_source"] = st.session_state["data_source"]     # keep the choice across pages
 
-
-# QR code to the live dashboard, fixed in the right margin while presenting: only on wide (computer) screens, where
-# the margin beside the 1150px content column has room for it; hidden on phones, narrow windows and when printing
-_QR = Path(__file__).parent / "assets" / "qr_dashboard.png"
-if _QR.exists():
-    st.markdown(
-        "<div class='ed-qr'><img alt='QR code to the dashboard' src='data:image/png;base64,"
-        + base64.b64encode(_QR.read_bytes()).decode() + "'><span>Scan to explore the dashboard</span></div>"
-        "<style>.ed-qr{display:none}[data-testid='stElementContainer']:has(.ed-qr){position:absolute;height:0}"
-        "@media (min-width:1400px){.ed-qr{display:flex;flex-direction:column;align-items:center;gap:4px;"
-        "position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:999990;"
-        "width:min(150px,calc((100vw - 1150px)/2 - 32px));padding:8px 8px 6px;background:#fff;"
-        "border:1px solid #e3dfe8;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}"
-        ".ed-qr img{width:100%;height:auto;display:block}"
-        ".ed-qr span{font-size:11px;line-height:1.2;color:#6B6478;text-align:center}}"
-        "@media print{.ed-qr{display:none!important}}</style>",
-        unsafe_allow_html=True)
 
 pg = st.navigation([st.Page(path, title=title, icon=icon, default=(i == 0))
                     for i, (path, title, icon) in enumerate(th.PAGES)], position="top")
